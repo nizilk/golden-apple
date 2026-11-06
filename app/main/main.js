@@ -114,6 +114,95 @@ function getSafeDataPath(relativePath, data_root=DATA_ROOT) {
 // ========================================================================================================================
 
 
+/* ============================================================
+   XHS：系统原生媒体文件选择窗口
+   ============================================================ */
+
+ipcMain.handle(
+  "xhs:chooseMediaFiles",
+  async (_event, currentMode = null) => {
+
+    // 只接受合法模式
+    if(
+      currentMode !== null &&
+      currentMode !== "image" &&
+      currentMode !== "video"
+    ){
+      throw new Error("无效的 XHS 媒体模式");
+    }
+
+    // 视频模式已经有一个视频，不允许继续选择
+    if(currentMode === "video"){
+      return [];
+    }
+
+    const imageExtensions = [
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "bmp",
+      "avif"
+    ];
+
+    const videoExtensions = [
+      "mp4",
+      "webm",
+      "mov",
+      "m4v"
+    ];
+
+    // 图片模式只能选择图片
+    // 空模式允许选择图片或视频
+    const extensions =
+      currentMode === "image"
+        ? imageExtensions
+        : [
+            ...imageExtensions,
+            ...videoExtensions
+          ];
+
+    const result =
+      await dialog.showOpenDialog(
+        mainWindow,
+        {
+
+          title: "私人小红书 - 选择媒体",
+
+          // 默认打开已设置的收藏资源文件夹
+          defaultPath:
+            resourceRootPath ||
+            app.getPath("home"),
+
+          properties: [
+            "openFile",
+            "multiSelections"
+          ],
+
+          filters: [
+            {
+              name: "图片和视频",
+              extensions
+            }
+          ]
+
+        }
+      );
+
+    // 用户取消选择
+    if(
+      result.canceled ||
+      result.filePaths.length === 0
+    ){
+      return [];
+    }
+
+    return result.filePaths;
+
+  }
+);
+
 
 
 // ========================================================================================================================

@@ -1863,7 +1863,198 @@ function openReader(id){
 
 function closeReader(){ document.getElementById("readerOverlay").classList.remove("show"); }
 
+
+
+
+/* ============================================================
+   XHS 媒体模式管理
+   ============================================================ */
+
+// 获取当前 Post 的媒体模式
+function getXhsMediaMode(){
+
+  const kinds = new Set(
+    editingMedia.map(m => m.kind)
+  );
+
+  if(kinds.size > 1){
+    return "mixed";
+  }
+
+  if(kinds.has("video")){
+    return "video";
+  }
+
+  if(kinds.has("image")){
+    return "image";
+  }
+
+  return null;
+
+}
+
+
+// 根据文件路径判断媒体类型
+function getXhsMediaKind(filePath){
+
+  const filename = String(filePath)
+    .split(/[\\/]/)
+    .pop();
+
+  if(isVideoName(filename)){
+    return "video";
+  }
+
+  if(/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(filename)){
+    return "image";
+  }
+
+  return null;
+
+}
+
+
+
+/* ============================================================
+   XHS 系统文件选择
+   ============================================================ */
+
+async function chooseXhsMedia(){
+
+  const currentMode = getXhsMediaMode();
+
+  // 历史数据如果已经混合媒体，不允许继续添加
+  if(currentMode === "mixed"){
+
+    showToast(
+      "当前 Post 同时包含图片和视频，请先检查现有媒体"
+    );
+
+    return;
+
+  }
+
+  // 视频只能有一个
+  if(currentMode === "video"){
+
+    showToast(
+      "当前是视频模式，请先删除视频"
+    );
+
+    return;
+
+  }
+
+  try{
+
+    // 打开 Electron 系统文件选择窗口
+    const filePaths =
+      await window.electronAPI.chooseXhsMediaFiles(
+        currentMode
+      );
+
+    // 用户取消选择
+    if(
+      !Array.isArray(filePaths) ||
+      filePaths.length === 0
+    ){
+      return;
+    }
+
+    // 检查所选文件的类型
+    const kinds = filePaths.map(
+      filePath => getXhsMediaKind(filePath)
+    );
+
+    // 拒绝不支持的文件
+    if(kinds.some(kind => !kind)){
+
+      showToast(
+        "选择中包含不支持的文件格式"
+      );
+
+      return;
+
+    }
+
+    // 检查是否同时选择了图片和视频
+    const uniqueKinds = new Set(kinds);
+
+    if(uniqueKinds.size !== 1){
+
+      showToast(
+        "图片和视频不能同时添加，请重新选择"
+      );
+
+      return;
+
+    }
+
+    const selectedMode = kinds[0];
+
+    // 再次检查当前模式
+    if(
+      currentMode &&
+      currentMode !== selectedMode
+    ){
+
+      showToast(
+        "不能混合添加图片和视频"
+      );
+
+      return;
+
+    }
+
+    // 视频只能选择一个
+    if(
+      selectedMode === "video" &&
+      filePaths.length !== 1
+    ){
+
+      showToast(
+        "一个 Post 只能添加一个视频"
+      );
+
+      return;
+
+    }
+
+    // 所有检查通过后，才正式添加
+    filePaths.forEach(filePath=>{
+
+      editingMedia.push({
+
+        type: "asset",
+
+        kind: selectedMode,
+
+        ref: filePath
+
+      });
+
+    });
+
+    renderMediaGallery();
+
+  }catch(error){
+
+    console.error(
+      "XHS 文件选择失败：",
+      error
+    );
+
+    showToast(
+      `文件选择失败：${error.message || error}`
+    );
+
+  }
+
+}
+
+
 /* ================= editor: media gallery (separate from the rich-text body) ================= */
+
 function renderMediaGallery(){
   const el = document.getElementById("mediaGallery");
   el.innerHTML = editingMedia.map((m,i)=>{
@@ -1886,38 +2077,85 @@ document.getElementById("fBody").addEventListener("paste", (e)=>{
   const text = (e.clipboardData || window.clipboardData).getData("text/plain");
   document.execCommand("insertText", false, text);
 });
+
+
+/* ================= XHS media input ================= */
+
+// 粘贴图片
 document.getElementById("editorOverlay").addEventListener("paste", (e)=>{
+
   const items = e.clipboardData && e.clipboardData.items;
+
   if(!items) return;
+
   for(const item of items){
+
     if(item.type && item.type.startsWith("image/")){
+
       const file = item.getAsFile();
+
       if(!file) continue;
+
+      const currentMode = getXhsMediaMode();
+
+      // 视频模式不允许粘贴图片
+      if(
+        currentMode === "video" ||
+        currentMode === "mixed"
+      ){
+
+        showToast(
+          "当前是视频模式，不能添加图片"
+        );
+
+        e.preventDefault();
+
+        return;
+
+      }
+
       const token = genId();
+
       pendingUploads.set(token, file);
-      editingMedia.push({type:"file", kind:"image", ref:token, previewUrl:URL.createObjectURL(file)});
+
+      editingMedia.push({
+
+        type: "file",
+
+        kind: "image",
+
+        ref: token,
+
+        previewUrl: URL.createObjectURL(file)
+
+      });
+
       renderMediaGallery();
+
       e.preventDefault();
+
     }
+
   }
+
 });
-document.getElementById("addFromLibraryBtn").onclick = ()=> openPicker();
-document.getElementById("addUploadBtn").onclick = ()=> document.getElementById("galleryFileInput").click();
-document.getElementById("galleryFileInput").onchange = (e)=>{
-  const files = [...e.target.files];
-  files.forEach(file=>{
-    const token = genId();
-    pendingUploads.set(token, file);
-    editingMedia.push({
-      type:"file",
-      kind: file.type.startsWith("video/") ? "video" : "image",
-      ref: token,
-      previewUrl: URL.createObjectURL(file)
-    });
-  });
-  e.target.value = "";
-  renderMediaGallery();
+
+
+// 从收藏夹添加：改为系统文件选择窗口
+document.getElementById("addFromLibraryBtn").onclick = ()=>{
+
+  chooseXhsMedia();
+
 };
+
+
+// 上传文件：同样使用系统文件选择窗口
+document.getElementById("addUploadBtn").onclick = ()=>{
+
+  chooseXhsMedia();
+
+};
+
 
 /* ================= lazy library picker ================= */
 
