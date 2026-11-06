@@ -7,6 +7,7 @@ const {
 
 const path = require("node:path");
 const fs = require("node:fs/promises");
+const { pathToFileURL } = require("node:url");
 
 let mainWindow = null;
 let resourceRootPath = null;
@@ -199,6 +200,32 @@ ipcMain.handle(
     }
 
     return result.filePaths;
+
+  }
+);
+
+
+
+
+/* ============================================================
+   XHS：获取本地视频的 file URL
+   只用于读取视频帧，不复制、不修改原视频
+   ============================================================ */
+
+ipcMain.handle(
+  "xhs:getLocalFileUrl",
+  async (_event, filePath) => {
+
+    if (
+      typeof filePath !== "string" ||
+      !path.isAbsolute(filePath)
+    ) {
+      throw new Error("无效的本地视频路径");
+    }
+
+    await fs.access(filePath);
+
+    return pathToFileURL(filePath).href;
 
   }
 );

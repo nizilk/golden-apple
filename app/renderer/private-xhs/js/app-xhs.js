@@ -137,55 +137,63 @@ function isManagedXhsMediaRef(
 }
 
 
+
+function isManagedXhsCoverRef(ref) {
+
+  if (typeof ref !== "string") {
+    return false;
+  }
+
+  return /^video-cover-[a-z0-9-]+\.jpg$/i.test(ref);
+
+}
+
+
+
+
 async function deleteRemovedPostMedia(
   oldPost,
   newPost
 ) {
-  if (
-    !oldPost ||
-    !Array.isArray(
-      oldPost.media
-    )
-  ) {
+
+  if (!oldPost) {
     return;
   }
 
-  const newFileRefs =
-    new Set(
-      (newPost.media || [])
-        .filter(
-          m =>
-            m &&
-            m.type === "file" &&
-            isManagedXhsMediaRef(
-              m.ref
-            )
-        )
-        .map(
-          m =>
-            m.ref
-        )
-    );
+  // --------------------------------------------------
+  // 1. 清理被移除的程序托管图片
+  // --------------------------------------------------
 
-  for (
-    const media of oldPost.media
-  ) {
+  const oldMedia = Array.isArray(oldPost.media)
+    ? oldPost.media
+    : [];
+
+  const newMedia = Array.isArray(newPost.media)
+    ? newPost.media
+    : [];
+
+  const newFileRefs = new Set(
+    newMedia
+      .filter(
+        m =>
+          m &&
+          m.type === "file" &&
+          isManagedXhsMediaRef(m.ref)
+      )
+      .map(m => m.ref)
+  );
+
+  for (const media of oldMedia) {
 
     if (
       !media ||
       media.type !== "file" ||
-      !isManagedXhsMediaRef(
-        media.ref
-      )
+      !isManagedXhsMediaRef(media.ref)
     ) {
       continue;
     }
 
-    if (
-      newFileRefs.has(
-        media.ref
-      )
-    ) {
+    if (newFileRefs.has(media.ref)) {
       continue;
     }
 
@@ -198,14 +206,48 @@ async function deleteRemovedPostMedia(
     } catch (error) {
 
       console.warn(
-        "删除更新后废弃的 XHS 媒体失败：",
+        "删除更新后废弃的 XHS 图片失败：",
         media.ref,
         error
       );
 
     }
+
   }
+
+  // --------------------------------------------------
+  // 2. 清理旧视频封面
+  // --------------------------------------------------
+
+  const oldCover = oldPost.cover || null;
+  const newCover = newPost.cover || null;
+
+  if (
+    oldCover &&
+    oldCover !== newCover &&
+    isManagedXhsCoverRef(oldCover)
+  ) {
+
+    try {
+
+      await electronStorage.delete(
+        `media/${oldCover}`
+      );
+
+    } catch (error) {
+
+      console.warn(
+        "删除旧视频封面失败：",
+        oldCover,
+        error
+      );
+
+    }
+
+  }
+
 }
+
 
 
 function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -734,6 +776,34 @@ async function deletePostFromDisk(post){
 
     }
 
+    
+    // 删除程序生成的视频封面
+    // 不删除视频原文件
+
+    if (
+      post.cover &&
+      isManagedXhsCoverRef(post.cover)
+    ) {
+
+      try {
+
+        await electronStorage.delete(
+          `media/${post.cover}`
+        );
+
+      } catch (error) {
+
+        console.warn(
+          "删除 Post 视频封面失败：",
+          post.cover,
+          error
+        );
+
+      }
+
+    }
+
+  
   }
 
 }
@@ -750,6 +820,215 @@ async function writeMediaFile(
   );
 
 }
+
+
+
+/* ============================================================
+   XHS：视频自动封面
+   从本地视频抽取一帧，保存为独立 JPEG
+   ============================================================ */
+
+function waitForVideoEvent(
+  video,
+  eventName,
+  timeout = 15000
+) {
+
+  return new Promise((resolve, reject) => {
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("视频读取超时"));
+    }, timeout);
+
+    function cleanup() {
+
+      clearTimeout(timer);
+
+      video.removeEventListener(
+        eventName,
+        onSuccess
+      );
+
+      video.removeEventListener(
+        "error",
+        onError
+      );
+
+    }
+
+    function onSuccess() {
+      cleanup();
+      resolve();
+    }
+
+    function onError() {
+      cleanup();
+      reject(new Error("无法读取视频"));
+    }
+
+    video.addEventListener(
+      eventName,
+      onSuccess,
+      { once: true }
+    );
+
+    video.addEventListener(
+      "error",
+      onError,
+      { once: true }
+    );
+
+  });
+
+}
+
+
+function videoFrameToJpeg(video) {
+
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+
+  if (!width || !height) {
+    throw new Error("无法获取视频画面尺寸");
+  }
+
+  // 最长边限制为 640px
+  const scale = Math.min(
+    1,
+    640 / Math.max(width, height)
+  );
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = Math.max(
+    1,
+    Math.round(width * scale)
+  );
+
+  canvas.height = Math.max(
+    1,
+    Math.round(height * scale)
+  );
+
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("无法创建封面画布");
+  }
+
+  context.drawImage(
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  return new Promise((resolve, reject) => {
+
+    canvas.toBlob(
+      blob => {
+
+        if (!blob) {
+          reject(new Error("JPEG 封面生成失败"));
+          return;
+        }
+
+        resolve(blob);
+
+      },
+      "image/jpeg",
+      0.82
+    );
+
+  });
+
+}
+
+
+async function generateVideoCover(
+  videoPath,
+  postId
+) {
+
+  const video = document.createElement("video");
+
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+
+  try {
+
+    // 获取本地 file:// URL，不读取整个视频为 Base64
+    const videoUrl =
+      await window.electronAPI.getXhsLocalFileUrl(
+        videoPath
+      );
+
+    const metadataReady =
+      waitForVideoEvent(
+        video,
+        "loadedmetadata"
+      );
+
+    video.src = videoUrl;
+    video.load();
+
+    await metadataReady;
+
+    const duration = video.duration;
+
+    if (
+      !Number.isFinite(duration) ||
+      duration <= 0
+    ) {
+      throw new Error("视频时长无效");
+    }
+
+    // 优先取第 1 秒；不足 1 秒则取中间位置
+    const targetTime = duration > 1
+      ? 1
+      : duration / 2;
+
+    if (targetTime > 0) {
+
+      const seekReady =
+        waitForVideoEvent(
+          video,
+          "seeked"
+        );
+
+      video.currentTime = targetTime;
+
+      await seekReady;
+
+    }
+
+    const blob =
+      await videoFrameToJpeg(video);
+
+    const filename =
+      `video-cover-${postId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+
+    // 保存真正的 JPEG 二进制文件
+    await writeMediaFile(
+      filename,
+      blob
+    );
+
+    return filename;
+
+  } finally {
+
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+
+  }
+
+}
+
 
 
 async function readMediaBlobURL(
@@ -1371,7 +1650,21 @@ function renderGrid(){
   }
   empty.style.display = "none";
   grid.innerHTML = list.map(p => {
-    const firstImg = (p.media||[]).find(m => m.kind !== "video");
+    
+    const firstImg =
+      (p.media || []).find(
+        m => m.kind !== "video"
+      ) ||
+      (
+        p.cover
+          ? {
+              type: "file",
+              kind: "image",
+              ref: p.cover
+            }
+          : null
+      );
+
     const snippet = plainSnippet(p.body);
     const thumbAttr = firstImg ? (firstImg.type === "file" ? "data-file" : "data-asset-path") : null;
     const checked = editPg ? pageIncludesPost(editPg, p) : false;
@@ -2646,7 +2939,65 @@ document.getElementById("saveBtn").onclick = async ()=>{
 
   if(!title && !plainSnippet(body) && editingMedia.length===0){ showToast("标题、正文、图片至少填一个"); return; }
 
+  
   const media = await finalizeMedia(id);
+
+  // 当前 Post 的视频
+  const currentVideo =
+    media.find(
+      m => m && m.kind === "video"
+    ) || null;
+
+  // 原 Post 的视频
+  const oldVideo =
+    existing
+      ? (existing.media || []).find(
+          m => m && m.kind === "video"
+        ) || null
+      : null;
+
+  // 默认保留旧封面
+  let cover =
+    existing?.cover || null;
+
+  // 没有视频：不保留封面
+  if (!currentVideo) {
+
+    cover = null;
+
+  }
+
+  // 有视频，但它是新视频：生成新封面
+  else if (
+    !oldVideo ||
+    oldVideo.type !== currentVideo.type ||
+    oldVideo.ref !== currentVideo.ref
+  ) {
+
+    cover = null;
+
+    try {
+
+      cover = await generateVideoCover(
+        currentVideo.ref,
+        id
+      );
+
+    } catch (error) {
+
+      console.error(
+        "生成视频封面失败：",
+        error
+      );
+
+      showToast(
+        "视频已添加，但自动封面生成失败"
+      );
+
+    }
+
+  }
+
   const post = {
     id,
     title,
@@ -2656,9 +3007,11 @@ document.getElementById("saveBtn").onclick = async ()=>{
     source,
     comments: editingComments,
     media,
+    cover,
     mode: document.getElementById("fLongPost").checked ? "long" : "normal",
     createdAt
   };
+
   await writePostToDisk(post);
 
   if (

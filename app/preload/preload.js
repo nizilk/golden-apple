@@ -84,6 +84,14 @@ contextBridge.exposeInMainWorld(
         ),
 
 
+    getXhsLocalFileUrl:
+      (filePath) =>
+        ipcRenderer.invoke(
+          "xhs:getLocalFileUrl",
+          filePath
+        ),
+
+
 
 // ========================================================================================================================
 // library
