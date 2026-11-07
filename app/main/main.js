@@ -2,7 +2,8 @@ const {
   app,
   BrowserWindow,
   ipcMain,
-  dialog
+  dialog,
+  nativeImage
 } = require("electron");
 
 const path = require("node:path");
@@ -226,6 +227,106 @@ ipcMain.handle(
     await fs.access(filePath);
 
     return pathToFileURL(filePath).href;
+
+  }
+);
+
+
+
+/* ============================================================
+   XHS：通过系统获取视频缩略图并保存为 JPEG
+   不复制、不修改、不删除原视频
+   ============================================================ */
+
+ipcMain.handle(
+  "xhs:generateVideoCover",
+  async (_event, videoPath, postId) => {
+
+    // 检查视频路径
+    if (
+      typeof videoPath !== "string" ||
+      !path.isAbsolute(videoPath)
+    ) {
+      throw new Error("无效的视频路径");
+    }
+
+    // 检查 Post ID，避免文件名注入
+    if (
+      typeof postId !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,80}$/.test(postId)
+    ) {
+      throw new Error("无效的 Post ID");
+    }
+
+    // 只接受当前 XHS 支持的视频格式
+    const ext = path.extname(videoPath).toLowerCase();
+
+    if (
+      ![".mp4", ".webm", ".mov", ".m4v"].includes(ext)
+    ) {
+      throw new Error("不支持的视频格式");
+    }
+
+    // 确认视频确实存在
+    const stat = await fs.stat(videoPath);
+
+    if (!stat.isFile()) {
+      throw new Error("视频文件不存在");
+    }
+
+    // 确认当前 Electron 平台支持系统缩略图接口
+    if (
+      typeof nativeImage.createThumbnailFromPath !== "function"
+    ) {
+      throw new Error("当前系统不支持获取系统视频缩略图");
+    }
+
+    // 请求系统生成缩略图
+    const thumbnail =
+      await nativeImage.createThumbnailFromPath(
+        videoPath,
+        {
+          width: 640,
+          height: 640
+        }
+      );
+
+    // 系统没有提供有效缩略图
+    if (thumbnail.isEmpty()) {
+      throw new Error("系统没有返回有效的视频缩略图");
+    }
+
+    // 编码为 JPEG，质量 82
+    const jpegBuffer = thumbnail.toJPEG(82);
+
+    if (!jpegBuffer || jpegBuffer.length === 0) {
+      throw new Error("视频缩略图 JPEG 编码失败");
+    }
+
+    // 生成独立文件名
+    const filename =
+      `video-cover-${postId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+
+    // 保存到 XHS 自己的媒体目录
+    const mediaDirectory =
+      path.join(XHS_DATA_ROOT, "media");
+
+    await fs.mkdir(
+      mediaDirectory,
+      {
+        recursive: true
+      }
+    );
+
+    const coverPath =
+      path.join(mediaDirectory, filename);
+
+    await fs.writeFile(
+      coverPath,
+      jpegBuffer
+    );
+
+    return filename;
 
   }
 );

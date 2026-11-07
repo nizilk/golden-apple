@@ -823,211 +823,27 @@ async function writeMediaFile(
 
 
 
+
 /* ============================================================
-   XHS：视频自动封面
-   从本地视频抽取一帧，保存为独立 JPEG
+   XHS：通过 Electron 系统缩略图生成视频封面
    ============================================================ */
-
-function waitForVideoEvent(
-  video,
-  eventName,
-  timeout = 15000
-) {
-
-  return new Promise((resolve, reject) => {
-
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error("视频读取超时"));
-    }, timeout);
-
-    function cleanup() {
-
-      clearTimeout(timer);
-
-      video.removeEventListener(
-        eventName,
-        onSuccess
-      );
-
-      video.removeEventListener(
-        "error",
-        onError
-      );
-
-    }
-
-    function onSuccess() {
-      cleanup();
-      resolve();
-    }
-
-    function onError() {
-      cleanup();
-      reject(new Error("无法读取视频"));
-    }
-
-    video.addEventListener(
-      eventName,
-      onSuccess,
-      { once: true }
-    );
-
-    video.addEventListener(
-      "error",
-      onError,
-      { once: true }
-    );
-
-  });
-
-}
-
-
-function videoFrameToJpeg(video) {
-
-  const width = video.videoWidth;
-  const height = video.videoHeight;
-
-  if (!width || !height) {
-    throw new Error("无法获取视频画面尺寸");
-  }
-
-  // 最长边限制为 640px
-  const scale = Math.min(
-    1,
-    640 / Math.max(width, height)
-  );
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width = Math.max(
-    1,
-    Math.round(width * scale)
-  );
-
-  canvas.height = Math.max(
-    1,
-    Math.round(height * scale)
-  );
-
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("无法创建封面画布");
-  }
-
-  context.drawImage(
-    video,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
-
-  return new Promise((resolve, reject) => {
-
-    canvas.toBlob(
-      blob => {
-
-        if (!blob) {
-          reject(new Error("JPEG 封面生成失败"));
-          return;
-        }
-
-        resolve(blob);
-
-      },
-      "image/jpeg",
-      0.82
-    );
-
-  });
-
-}
-
 
 async function generateVideoCover(
   videoPath,
   postId
 ) {
 
-  const video = document.createElement("video");
-
-  video.muted = true;
-  video.playsInline = true;
-  video.preload = "auto";
-
-  try {
-
-    // 获取本地 file:// URL，不读取整个视频为 Base64
-    const videoUrl =
-      await window.electronAPI.getXhsLocalFileUrl(
-        videoPath
-      );
-
-    const metadataReady =
-      waitForVideoEvent(
-        video,
-        "loadedmetadata"
-      );
-
-    video.src = videoUrl;
-    video.load();
-
-    await metadataReady;
-
-    const duration = video.duration;
-
-    if (
-      !Number.isFinite(duration) ||
-      duration <= 0
-    ) {
-      throw new Error("视频时长无效");
-    }
-
-    // 优先取第 1 秒；不足 1 秒则取中间位置
-    const targetTime = duration > 1
-      ? 1
-      : duration / 2;
-
-    if (targetTime > 0) {
-
-      const seekReady =
-        waitForVideoEvent(
-          video,
-          "seeked"
-        );
-
-      video.currentTime = targetTime;
-
-      await seekReady;
-
-    }
-
-    const blob =
-      await videoFrameToJpeg(video);
-
-    const filename =
-      `video-cover-${postId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-
-    // 保存真正的 JPEG 二进制文件
-    await writeMediaFile(
-      filename,
-      blob
+  return await window.electronAPI
+    .generateXhsVideoCover(
+      videoPath,
+      postId
     );
 
-    return filename;
-
-  } finally {
-
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-
-  }
-
 }
+
+
+
+
 
 
 

@@ -92,6 +92,17 @@ contextBridge.exposeInMainWorld(
         ),
 
 
+    
+    generateXhsVideoCover:
+      (videoPath, postId) =>
+        ipcRenderer.invoke(
+          "xhs:generateVideoCover",
+          videoPath,
+          postId
+        ),
+
+
+
 
 // ========================================================================================================================
 // library
