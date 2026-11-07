@@ -824,24 +824,202 @@ async function writeMediaFile(
 
 
 
+
+
+
 /* ============================================================
-   XHS：通过 Electron 系统缩略图生成视频封面
+   XHS：直接从编辑界面的视频预览生成封面
+   不使用系统缩略图，不使用 Base64
    ============================================================ */
 
+// 等待编辑界面的视频真正加载出画面
+function waitForEditorVideoFrame(
+  video,
+  timeout = 15000
+) {
+
+  return new Promise((resolve, reject) => {
+
+    if (
+      video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+      video.videoWidth > 0 &&
+      video.videoHeight > 0
+    ) {
+      resolve();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("等待视频预览画面超时"));
+    }, timeout);
+
+    function cleanup() {
+
+      clearTimeout(timer);
+
+      video.removeEventListener(
+        "loadeddata",
+        checkReady
+      );
+
+      video.removeEventListener(
+        "canplay",
+        checkReady
+      );
+
+      video.removeEventListener(
+        "error",
+        onError
+      );
+
+    }
+
+    function checkReady() {
+
+      if (
+        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        video.videoWidth > 0 &&
+        video.videoHeight > 0
+      ) {
+
+        cleanup();
+        resolve();
+
+      }
+
+    }
+
+    function onError() {
+
+      cleanup();
+
+      reject(
+        new Error("编辑界面的视频预览加载失败")
+      );
+
+    }
+
+    video.addEventListener(
+      "loadeddata",
+      checkReady
+    );
+
+    video.addEventListener(
+      "canplay",
+      checkReady
+    );
+
+    video.addEventListener(
+      "error",
+      onError
+    );
+
+    // 防止注册事件时视频已经加载完成
+    checkReady();
+
+  });
+
+}
+
+
+// 从编辑界面已经显示的视频提取当前画面
 async function generateVideoCover(
   videoPath,
   postId
 ) {
 
-  return await window.electronAPI
-    .generateXhsVideoCover(
-      videoPath,
-      postId
-    );
+  // 找到编辑界面中对应的那个视频元素
+  const videoElements = [
+    ...document.querySelectorAll(
+      "#mediaGallery video[data-asset-path]"
+    )
+  ];
+
+  const video = videoElements.find(
+    el =>
+      el.getAttribute("data-asset-path") === videoPath
+  );
+
+  if (!video) {
+    throw new Error("没有找到编辑界面的视频预览");
+  }
+
+  // 等待视频画面准备好
+  await waitForEditorVideoFrame(video);
+
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+
+  // 最长边限制为 640px
+  const scale = Math.min(
+    1,
+    640 / Math.max(width, height)
+  );
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = Math.max(
+    1,
+    Math.round(width * scale)
+  );
+
+  canvas.height = Math.max(
+    1,
+    Math.round(height * scale)
+  );
+
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("无法创建封面画布");
+  }
+
+  // 直接绘制编辑界面当前显示的视频帧
+  context.drawImage(
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  // 转换成独立 JPEG Blob
+  const blob = await new Promise(
+    (resolve, reject) => {
+
+      canvas.toBlob(
+        result => {
+
+          if (!result) {
+            reject(
+              new Error("视频封面 JPEG 生成失败")
+            );
+            return;
+          }
+
+          resolve(result);
+
+        },
+        "image/jpeg",
+        0.82
+      );
+
+    }
+  );
+
+  const filename =
+    `video-cover-${postId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+
+  // 使用原有的二进制文件保存函数
+  await writeMediaFile(
+    filename,
+    blob
+  );
+
+  return filename;
 
 }
-
-
 
 
 
@@ -1017,17 +1195,83 @@ ${carouselScript}
 
 }
 
+
+
 async function hydrateMedia(containerEl){
-  const els = containerEl.querySelectorAll("[data-file], [data-asset-path]");
+
+  const els = containerEl.querySelectorAll(
+    "[data-file], [data-asset-path]"
+  );
+
   let missing = 0;
+
   for(const el of els){
+
     try{
-      if(el.hasAttribute("data-file")) el.setAttribute("src", await readMediaBlobURL(el.getAttribute("data-file")));
-      else el.setAttribute("src", await readLibraryBlobURL(el.getAttribute("data-asset-path")));
-    }catch(e){ missing++; }
+
+      // 视频：直接使用本地 file:// URL
+      // 不再读取整个视频并转换成 Data URL
+      if(
+        el.tagName === "VIDEO" &&
+        el.hasAttribute("data-asset-path")
+      ){
+
+        const filePath =
+          el.getAttribute("data-asset-path");
+
+        const fileUrl =
+          await window.electronAPI.getXhsLocalFileUrl(
+            filePath
+          );
+
+        el.src = fileUrl;
+
+        continue;
+
+      }
+
+      // 程序托管图片
+      if(el.hasAttribute("data-file")){
+
+        el.src = await readMediaBlobURL(
+          el.getAttribute("data-file")
+        );
+
+      }
+
+      // 收藏文件夹中的图片
+      else if(el.hasAttribute("data-asset-path")){
+
+        el.src = await readLibraryBlobURL(
+          el.getAttribute("data-asset-path")
+        );
+
+      }
+
+    }catch(error){
+
+      missing++;
+
+      console.warn(
+        "XHS 媒体加载失败：",
+        el,
+        error
+      );
+
+    }
+
   }
-  if(missing > 0) showToast(`有 ${missing} 个素材未能显示，原文件可能被移动或删除了`);
+
+  if(missing > 0){
+
+    showToast(
+      `有 ${missing} 个素材未能显示，原文件可能被移动或删除了`
+    );
+
+  }
+
 }
+
 
 
 
@@ -1694,12 +1938,31 @@ function renderCommentsReadonly(comments){
   return `<div class="discuss"><h3>共 ${count} 条评论</h3>${comments.map(c=>renderOne(c,1)).join("")}</div>`;
 }
 function getQuickAuthor(){ return localStorage.getItem("myXHS_commentAuthor") || "我"; }
+
+
 function mediaTagHtml(m){
-  const attr = m.type === "file" ? "data-file" : "data-asset-path";
+
+  const attr =
+    m.type === "file"
+      ? "data-file"
+      : "data-asset-path";
+
   return m.kind === "video"
-    ? `<video controls ${attr}="${escapeHtml(m.ref)}"></video>`
-    : `<img ${attr}="${escapeHtml(m.ref)}">`;
+
+    ? `<video
+        controls
+        playsinline
+        preload="metadata"
+        ${attr}="${escapeHtml(m.ref)}"
+      ></video>`
+
+    : `<img
+        ${attr}="${escapeHtml(m.ref)}"
+      >`;
+
 }
+
+
 function fitMediaWidth(sheet, mediaEls){
   const MIN_LEFT = 460, MAX_LEFT = 680, RIGHT = 460;
   if(!mediaEls || mediaEls.length === 0) return;
