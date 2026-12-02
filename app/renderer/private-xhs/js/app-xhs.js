@@ -1,81 +1,26 @@
+// ============================================================
+// import
+// ============================================================
+import { 
+  joinPath,
+} from "./utils.js";
+
+import {
+  path_media,
+  electronStorage,
+  deleteRemovedPostMedia,
+  getAllPostsFromDisk,
+  writePostToDisk,
+  deletePostFromDisk,
+  writeMediaFile,
+} from "./db.js";
+
+
+
 
 // ============================================================
-// path
+// 
 // ============================================================
-
-function joinPath(...parts) {
-    return parts
-        .filter(p => p !== undefined && p !== null && p !== '')
-        .map((p, i) => {
-            p = String(p);
-            if (i === 0) return p.replace(/[\\/]+$/, '');
-            return p.replace(/^[\\/]+|[\\/]+$/g, '');
-        })
-        .join('/');
-}
-
-const path_xhs = 'private-xhs'
-const path_media = joinPath(path_xhs, "media")
-
-// ============================================================
-// Electron 本地数据存储
-// ============================================================
-
-const electronStorage = {
-
-  async readText(path) {
-
-    path = joinPath(path_xhs, path)
-
-    return await window.electronAPI
-      .readDataFile(path);
-
-  },
-
-
-  async writeText(path, text) {
-
-    path = joinPath(path_xhs, path)
-
-    return await window.electronAPI
-      .writeDataFile(
-        path,
-        text
-      );
-
-  },
-
-
-  async delete(path) {
-
-    path = joinPath(path_xhs, path)
-
-    return await window.electronAPI
-      .deleteDataFile(path);
-
-  },
-
-
-  async mkdir(path) {
-
-    path = joinPath(path_xhs, path)
-
-    return await window.electronAPI
-      .createDataDirectory(path);
-
-  },
-
-
-  async list(path) {
-
-    path = joinPath(path_xhs, path)
-
-    return await window.electronAPI
-      .listDataDirectory(path);
-
-  }
-
-};
 
 
 
@@ -103,150 +48,6 @@ let editingCommentId = null;
 
 const pendingUploads = new Map();
 
-
-function isManagedXhsMediaRef(
-  ref
-) {
-  if (!ref) {
-    return false;
-  }
-
-  const p =
-    String(ref)
-      .trim()
-      .replace(/\\/g, "/");
-
-  /*
-   * XHS 的 file ref 只能是 media/
-   * 目录中的程序生成文件名。
-   *
-   * 绝对路径、用户资源路径、其他路径
-   * 一律不允许删除。
-   */
-  if (
-    !p ||
-    p.includes("/") ||
-    p.includes("\\") ||
-    p === "." ||
-    p === ".."
-  ) {
-    return false;
-  }
-
-  return true;
-}
-
-
-
-function isManagedXhsCoverRef(ref) {
-
-  if (typeof ref !== "string") {
-    return false;
-  }
-
-  return /^video-cover-[a-z0-9-]+\.jpg$/i.test(ref);
-
-}
-
-
-
-
-async function deleteRemovedPostMedia(
-  oldPost,
-  newPost
-) {
-
-  if (!oldPost) {
-    return;
-  }
-
-  // --------------------------------------------------
-  // 1. 清理被移除的程序托管图片
-  // --------------------------------------------------
-
-  const oldMedia = Array.isArray(oldPost.media)
-    ? oldPost.media
-    : [];
-
-  const newMedia = Array.isArray(newPost.media)
-    ? newPost.media
-    : [];
-
-  const newFileRefs = new Set(
-    newMedia
-      .filter(
-        m =>
-          m &&
-          m.type === "file" &&
-          isManagedXhsMediaRef(m.ref)
-      )
-      .map(m => m.ref)
-  );
-
-  for (const media of oldMedia) {
-
-    if (
-      !media ||
-      media.type !== "file" ||
-      !isManagedXhsMediaRef(media.ref)
-    ) {
-      continue;
-    }
-
-    if (newFileRefs.has(media.ref)) {
-      continue;
-    }
-
-    try {
-
-      await electronStorage.delete(
-        `media/${media.ref}`
-      );
-
-    } catch (error) {
-
-      console.warn(
-        "删除更新后废弃的 XHS 图片失败：",
-        media.ref,
-        error
-      );
-
-    }
-
-  }
-
-  // --------------------------------------------------
-  // 2. 清理旧视频封面
-  // --------------------------------------------------
-
-  const oldCover = oldPost.cover || null;
-  const newCover = newPost.cover || null;
-
-  if (
-    oldCover &&
-    oldCover !== newCover &&
-    isManagedXhsCoverRef(oldCover)
-  ) {
-
-    try {
-
-      await electronStorage.delete(
-        `media/${oldCover}`
-      );
-
-    } catch (error) {
-
-      console.warn(
-        "删除旧视频封面失败：",
-        oldCover,
-        error
-      );
-
-    }
-
-  }
-
-}
 
 
 
@@ -315,73 +116,47 @@ async function connectFolder(
 
   try{
 
-    let selectedPath =
-        existingPath;
+    let selectedPath = existingPath;
 
     if(!selectedPath){
-
-        selectedPath =
-            await window.electronAPI.chooseResourceFolder();
-
-        if(!selectedPath){
-
-            return;
-
-        }
-
+        selectedPath = await window.electronAPI.chooseResourceFolder();
+        if(!selectedPath) { return; }
     }
 
-    resourceRootPath =
-        selectedPath;
+    resourceRootPath = selectedPath;
 
+    const pagesData = await loadPagesData();
 
-    const pagesData =
-      await loadPagesData();
+    pages = pagesData.list || [];
 
+    homePageId = pagesData.home || null;
 
-    pages =
-      pagesData.list || [];
-
-    homePageId =
-      pagesData.home || null;
-
-
-    activePage =
-      homePageId || null;
-
+    activePage = homePageId || null;
 
     const currentFolderName =
       document.getElementById(
         "currentFolderName"
       );
 
-    currentFolderName.textContent =
-      `📁 ${selectedPath.split("\\").pop()}`;
+    currentFolderName.textContent = `📁 ${selectedPath.split("\\").pop()}`;
 
-    currentFolderName.onclick = () => {
-      connectFolder();
-    };
-
+    currentFolderName.onclick = () => { connectFolder(); };
 
     await reload();
 
   }catch(err){
 
     console.error(err);
-
-    showToast(
-      `初始化失败：${err.message || err.name}`
-    );
+    showToast( `初始化失败：${err.message || err.name}` );
 
   }
-
 }
 
 
 /* ================= lazy media library ================= */
 
-function isMediaName(name){
-  return /\.(png|jpe?g|gif|webp|bmp|avif|mp4|webm|mov|m4v)$/i.test(name);
+function isImageName(name){
+  return /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(name);
 }
 
 function isVideoName(name){
@@ -389,87 +164,7 @@ function isVideoName(name){
 }
 
 
-async function getPickerChildrenFromDisk(
-  prefix
-){
 
-  const entries =
-    await window.electronAPI
-      .listResourceDirectory(
-        prefix
-      );
-
-
-  const folders = [];
-  const files = [];
-
-
-  for(const entry of entries){
-
-    const fullPath =
-      prefix
-        ? `${prefix}/${entry.name}`
-        : entry.name;
-
-
-    if(entry.isDirectory){
-
-      folders.push({
-
-        name: entry.name,
-
-        path:
-          `${fullPath}/`
-
-      });
-
-    }
-
-
-    else if(
-      entry.isFile &&
-      isMediaName(entry.name)
-    ){
-
-      files.push({
-
-        name: entry.name,
-
-        path: fullPath,
-
-        absolutePath: `${resourceRootPath}/${fullPath}`
-
-      });
-
-    }
-
-  }
-
-
-  folders.sort(
-    (a,b) =>
-      a.name.localeCompare(
-        b.name,
-        "zh-CN"
-      )
-  );
-
-
-  files.sort(
-    (a,b) =>
-      a.name.localeCompare(
-        b.name,
-        "zh-CN"
-      )
-  );
-
-
-  return {
-    folders,
-    files
-  };
-
-}
 
 
 async function loadPagesData(){
@@ -571,254 +266,6 @@ async function togglePageMembership(pg, p){
   if(wasIn) pg.excludes.push(p.id);
   else pg.includes.push(p.id);
   await savePagesData();
-}
-
-
-/* ================= disk I/O: posts stored as JSON ================= */
-
-async function getAllPostsFromDisk(){
-
-  const posts = [];
-
-  try{
-
-    const entries =
-      await electronStorage.list("posts");
-
-    for(const entry of entries){
-
-      if(
-        !entry.isFile ||
-        !entry.name.toLowerCase().endsWith(".json")
-      ){
-
-        continue;
-
-      }
-
-      try{
-
-        const text =
-          await electronStorage.readText(
-            `posts/${entry.name}`
-          );
-
-        const post =
-          JSON.parse(text);
-
-        /*
-         * 兼容性保护：
-         * 不主动删除任何未知字段。
-         * 只给旧/缺失字段提供默认值。
-         */
-
-        if(!post.id){
-
-          post.id =
-            entry.name.replace(
-              /\.json$/i,
-              ""
-            );
-
-        }
-
-        if(!Array.isArray(post.tags)){
-          post.tags = [];
-        }
-
-        if(!Array.isArray(post.comments)){
-          post.comments = [];
-        }
-
-        if(!Array.isArray(post.media)){
-          post.media = [];
-        }
-
-        posts.push(post);
-
-      }catch(error){
-
-        console.error(
-          `读取帖子 JSON 失败：${entry.name}`,
-          error
-        );
-
-      }
-
-    }
-
-  }catch(error){
-
-    console.error(
-      "读取 posts 目录失败：",
-      error
-    );
-
-  }
-
-  posts.sort(
-    (a,b) =>
-      (b.createdAt || 0) -
-      (a.createdAt || 0)
-  );
-
-  return posts;
-
-}
-
-
-async function writePostToDisk(post){
-
-  if(!post || !post.id){
-
-    throw new Error(
-      "无法保存帖子：缺少 post.id"
-    );
-
-  }
-
-  /*
-   * 保证基本字段存在，但不删除任何其他字段。
-   */
-
-  if(!Array.isArray(post.tags)){
-    post.tags = [];
-  }
-
-  if(!Array.isArray(post.comments)){
-    post.comments = [];
-  }
-
-  if(!Array.isArray(post.media)){
-    post.media = [];
-  }
-
-  if(!post.createdAt){
-
-    post.createdAt =
-      Date.now();
-
-  }
-
-  post.updatedAt =
-    Date.now();
-
-
-  await electronStorage.writeText(
-
-    `posts/${post.id}.json`,
-
-    JSON.stringify(
-      post,
-      null,
-      2
-    )
-
-  );
-
-}
-
-
-
-async function deletePostFromDisk(post){
-
-  if(!post || !post.id) return;
-
-  try{
-
-    await electronStorage.delete(
-      `posts/${post.id}.json`
-    );
-
-  }catch(error){
-
-    console.warn(
-      "删除帖子 JSON 失败：",
-      error
-    );
-
-  }
-
-
-  /*
-   * 只删除本程序自己保存到 media/
-   * 的媒体文件。
-   *
-   * type === "asset" 的资源永远不能删除，
-   * 因为它属于用户自己的资源文件夹。
-   */
-
-  for(
-    const m of (post.media || [])
-  ){
-
-    if(
-      m &&
-      m.type === "file" &&
-      m.ref
-    ){
-
-      try{
-
-        await electronStorage.delete(
-          `media/${m.ref}`
-        );
-
-      }catch(error){
-
-        console.warn(
-          "删除本地媒体失败：",
-          m.ref,
-          error
-        );
-
-      }
-
-    }
-
-    
-    // 删除程序生成的视频封面
-    // 不删除视频原文件
-
-    if (
-      post.cover &&
-      isManagedXhsCoverRef(post.cover)
-    ) {
-
-      try {
-
-        await electronStorage.delete(
-          `media/${post.cover}`
-        );
-
-      } catch (error) {
-
-        console.warn(
-          "删除 Post 视频封面失败：",
-          post.cover,
-          error
-        );
-
-      }
-
-    }
-
-  
-  }
-
-}
-
-
-async function writeMediaFile(
-  filename,
-  blob
-){
-
-  await window.electronAPI.writeDataBinary(
-    joinPath(path_media, filename),
-    blob
-  );
-
 }
 
 
@@ -1077,13 +524,7 @@ async function getMediaFile(m){
 
 }
 
-function fileToDataURL(file){
-  return new Promise((resolve)=>{
-    const r = new FileReader();
-    r.onload = ()=> resolve(r.result);
-    r.readAsDataURL(file);
-  });
-}
+
 function themeSafeBodyHtml(html){
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   doc.querySelectorAll("[style]").forEach(el=>{
@@ -1098,22 +539,7 @@ function themeSafeBodyHtml(html){
   return doc.body.innerHTML;
 }
 
-function renderCommentsStatic(comments){
-  if(!comments || !comments.length) return "";
-  function one(c, depth=1){
-    const avatar = depth === 1 ? 30 : 24;
-    const fs = depth === 1 ? 12.5 : 10.5;
-    return `<div style="display:flex;gap:${depth===1?10:8}px;margin-bottom:14px;">
-      <div style="width:${avatar}px;height:${avatar}px;border-radius:50%;background:${colorFor(c.author)};color:#fff;display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:600;flex-shrink:0;">${escapeHtml((c.author||"匿").charAt(0))}</div>
-      <div>
-        <div style="font-weight:600;font-size:13px;">${escapeHtml(c.author||"匿名")}</div>
-        <div style="font-size:13.5px;line-height:1.6;">${c.replyToAuthor ? `回复 <span style="color:#9A8F86;">${escapeHtml(c.replyToAuthor)}</span>: ` : ""}${escapeHtml(c.text)}</div>
-        ${(c.replies && c.replies.length && depth===1) ? `<div style="margin-top:10px;padding-left:0;border-left:0;">${c.replies.map(r=>one(r,2)).join("")}</div>` : ""}
-      </div>
-    </div>`;
-  }
-  return `<div style="margin-top:16px;border-top:1px solid #EEE3DD;padding-top:16px;">${comments.map(c => one(c, 1)).join("")}</div>`;
-}
+
 
 async function exportPostSnapshot(p){
   showToast("正在导出…");
@@ -1916,6 +1342,7 @@ document.getElementById("renameSave").onclick = async ()=>{
   renderCategorySidebar();
 };
 
+
 /* ================= reader ================= */
 function renderCommentsReadonly(comments){
   if(!comments || !comments.length) return "";
@@ -1937,7 +1364,7 @@ function renderCommentsReadonly(comments){
   const count = (comments||[]).reduce((n,c)=>n+1+(c.replies||[]).length,0);
   return `<div class="discuss"><h3>共 ${count} 条评论</h3>${comments.map(c=>renderOne(c,1)).join("")}</div>`;
 }
-function getQuickAuthor(){ return localStorage.getItem("myXHS_commentAuthor") || "我"; }
+
 
 
 function mediaTagHtml(m){
@@ -2159,13 +1586,6 @@ function openReader(id){
   cancelBtn.onclick = collapseComposer;
 
 
-  // /* 点击输入框外部，自动收起 */
-  // document.addEventListener("mousedown", (event)=>{
-  //   if (!composer.contains(event.target)) {
-  //     collapseComposer();
-  //   }
-  // });
-
   sheet.querySelectorAll(".delete-comment").forEach(el=>{
     el.onclick = async ()=>{
       const id = el.dataset.deleteId;
@@ -2277,7 +1697,7 @@ function getXhsMediaKind(filePath){
     return "video";
   }
 
-  if(/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(filename)){
+  if(isImageName(filename)){
     return "image";
   }
 
@@ -2292,38 +1712,27 @@ function getXhsMediaKind(filePath){
    ============================================================ */
 
 async function chooseXhsMedia(){
-
+  
   const currentMode = getXhsMediaMode();
 
   // 历史数据如果已经混合媒体，不允许继续添加
-  if(currentMode === "mixed"){
-
-    showToast(
-      "当前 Post 同时包含图片和视频，请先检查现有媒体"
-    );
-
+  if(currentMode === "mixed")
+  {
+    showToast( "当前 Post 同时包含图片和视频，请先检查现有媒体" );
     return;
-
   }
 
   // 视频只能有一个
-  if(currentMode === "video"){
-
-    showToast(
-      "当前是视频模式，请先删除视频"
-    );
-
+  if(currentMode === "video")
+  {
+    showToast( "当前是视频模式，请先删除视频" );
     return;
-
   }
 
   try{
 
     // 打开 Electron 系统文件选择窗口
-    const filePaths =
-      await window.electronAPI.chooseXhsMediaFiles(
-        currentMode
-      );
+    const filePaths = await window.electronAPI.chooseXhsMediaFiles( currentMode );
 
     // 用户取消选择
     if(
@@ -2334,19 +1743,12 @@ async function chooseXhsMedia(){
     }
 
     // 检查所选文件的类型
-    const kinds = filePaths.map(
-      filePath => getXhsMediaKind(filePath)
-    );
+    const kinds = filePaths.map( filePath => getXhsMediaKind(filePath) );
 
     // 拒绝不支持的文件
-    if(kinds.some(kind => !kind)){
-
-      showToast(
-        "选择中包含不支持的文件格式"
-      );
-
+    if(kinds.some(kind => !kind)){ 
+      showToast( "选择中包含不支持的文件格式" );
       return;
-
     }
 
     // 检查是否同时选择了图片和视频
@@ -2354,9 +1756,7 @@ async function chooseXhsMedia(){
 
     if(uniqueKinds.size !== 1){
 
-      showToast(
-        "图片和视频不能同时添加，请重新选择"
-      );
+      showToast( "图片和视频不能同时添加，请重新选择" );
 
       return;
 
@@ -2370,9 +1770,7 @@ async function chooseXhsMedia(){
       currentMode !== selectedMode
     ){
 
-      showToast(
-        "不能混合添加图片和视频"
-      );
+      showToast( "不能混合添加图片和视频" );
 
       return;
 
@@ -2384,9 +1782,7 @@ async function chooseXhsMedia(){
       filePaths.length !== 1
     ){
 
-      showToast(
-        "一个 Post 只能添加一个视频"
-      );
+      showToast( "一个 Post 只能添加一个视频" );
 
       return;
 
@@ -2521,272 +1917,7 @@ document.getElementById("addFromLibraryBtn").onclick = ()=>{
 };
 
 
-// 上传文件：同样使用系统文件选择窗口
-document.getElementById("addUploadBtn").onclick = ()=>{
 
-  chooseXhsMedia();
-
-};
-
-
-/* ================= lazy library picker ================= */
-
-let pickerPath = "";
-
-/*
- * 打开选择器时，只把根目录作为当前目录。
- * 此时不会读取根目录内容，真正读取发生在 renderPickerList()。
- */
-function openPicker(){
-  pickerPath = "";
-
-  document.getElementById("pickerSearch").value = "";
-  document.getElementById("pickerOverlay").classList.add("show");
-
-  renderPickerList("");
-}
-
-function pickerLabel(path){
-  const parts = path.split("/");
-  const nameNoExt = parts[parts.length - 1].replace(/\.[^.]+$/, "");
-  return parts.length > 1
-    ? `${parts[0]} / ${nameNoExt}`
-    : nameNoExt;
-}
-
-function fileThumbHtml(f, attr, showPath){
-  const label = showPath
-    ? pickerLabel(f.path)
-    : f.name.replace(/\.[^.]+$/, "");
-
-  return `
-    <div class="picker-thumb" ${attr}>
-      ${
-        isVideoName(f.name)
-          ? `<video data-asset-path="${escapeHtml(f.path)}" muted></video>`
-          : `<img data-asset-path="${escapeHtml(f.path)}">`
-      }
-      <div class="picker-label">${escapeHtml(label)}</div>
-    </div>
-  `;
-}
-
-/*
- * 只读取当前目录的一层。
- *
- * 注意：
- * 这里没有递归。
- * 用户点进哪个文件夹，才读取哪个文件夹。
- */
-async function renderPickerList(term){
-  const grid = document.getElementById("pickerGrid");
-  const backBtn = document.getElementById("pickerBack");
-
-  grid.innerHTML = `<div class="hint">正在读取当前文件夹…</div>`;
-
-  try{
-    const {folders, files} =
-      await getPickerChildrenFromDisk(pickerPath);
-
-    /*
-     * 搜索现在只搜索当前已经打开的这一层。
-     * 不再为了搜索而扫描整个硬盘文件夹。
-     */
-    if(term){
-      backBtn.style.display = pickerPath ? "inline-flex" : "none";
-
-      const lower = term.toLowerCase();
-
-      const filteredFiles = files.filter(f =>
-        f.name.toLowerCase().includes(lower)
-      );
-
-      const filteredFolders = folders.filter(f =>
-        f.name.toLowerCase().includes(lower)
-      );
-
-      if(filteredFiles.length === 0 && filteredFolders.length === 0){
-        grid.innerHTML = `<div class="hint">当前文件夹里没有找到匹配项</div>`;
-        return;
-      }
-
-      const folderTiles = filteredFolders.map(f => `
-        <div
-          class="picker-thumb picker-folder"
-          data-folder="${escapeHtml(f.name)}"
-        >
-          📁
-          <div class="picker-label">${escapeHtml(f.name)}</div>
-        </div>
-      `).join("");
-
-      const fileTiles = filteredFiles.map((f,i) =>
-        fileThumbHtml(f, `data-file-idx="${i}"`, true)
-      ).join("");
-
-      grid.innerHTML = `
-        <div class="picker-thumb-grid">
-          ${folderTiles}
-          ${fileTiles}
-        </div>
-      `;
-
-      grid.querySelectorAll("[data-folder]").forEach(el=>{
-        el.onclick = async ()=>{
-          const folder = filteredFolders.find(
-            f => f.name === el.dataset.folder
-          );
-
-          if(!folder) return;
-
-          pickerPath = folder.path;
-
-          document.getElementById("pickerSearch").value = "";
-
-          await renderPickerList("");
-        };
-      });
-
-      grid.querySelectorAll("[data-file-idx]").forEach(el=>{
-        el.onclick = ()=>{
-          pickLibraryFile(
-            filteredFiles[Number(el.dataset.fileIdx)]
-          );
-        };
-      });
-
-      hydrateMedia(grid);
-      return;
-    }
-
-    backBtn.style.display =
-      pickerPath ? "inline-flex" : "none";
-
-    if(folders.length === 0 && files.length === 0){
-      grid.innerHTML =
-        `<div class="hint">这个文件夹里没有图片/视频</div>`;
-      return;
-    }
-
-    const folderTiles = folders.map(f => `
-      <div
-        class="picker-thumb picker-folder"
-        data-folder="${escapeHtml(f.name)}"
-      >
-        📁
-        <div class="picker-label">${escapeHtml(f.name)}</div>
-      </div>
-    `).join("");
-
-    const fileTiles = files.map((f,i) =>
-      fileThumbHtml(f, `data-file-idx="${i}"`, false)
-    ).join("");
-
-    grid.innerHTML = `
-      <div class="picker-thumb-grid">
-        ${folderTiles}
-        ${fileTiles}
-      </div>
-    `;
-
-    grid.querySelectorAll("[data-folder]").forEach(el=>{
-      el.onclick = async ()=>{
-        const folder = folders.find(
-          f => f.name === el.dataset.folder
-        );
-
-        if(!folder) return;
-
-        pickerPath = folder.path;
-
-        document.getElementById("pickerSearch").value = "";
-
-        await renderPickerList("");
-      };
-    });
-
-    grid.querySelectorAll("[data-file-idx]").forEach(el=>{
-      el.onclick = ()=>{
-        pickLibraryFile(
-          files[Number(el.dataset.fileIdx)]
-        );
-      };
-    });
-
-    hydrateMedia(grid);
-
-  }catch(err){
-    console.error(err);
-    grid.innerHTML =
-      `<div class="hint">读取文件夹失败：${escapeHtml(err.name || "未知错误")}</div>`;
-  }
-}
-
-document.getElementById(
-  "pickerBack"
-).onclick = async () => {
-
-  if(!pickerPath) return;
-
-
-  const parts =
-    pickerPath
-      .split("/")
-      .filter(Boolean);
-
-
-  parts.pop();
-
-
-  pickerPath =
-    parts.length
-      ? parts.join("/") + "/"
-      : "";
-
-
-  document.getElementById(
-    "pickerSearch"
-  ).value = "";
-
-
-  await renderPickerList("");
-
-};
-
-document.getElementById("pickerSearch").oninput = (e)=>{
-  renderPickerList(e.target.value);
-};
-
-document.getElementById("pickerClose").onclick = ()=>{
-  document.getElementById("pickerOverlay").classList.remove("show");
-};
-
-document.getElementById("pickerOverlay").addEventListener("click",(e)=>{
-  if(e.target.id === "pickerOverlay"){
-    document.getElementById("pickerOverlay").classList.remove("show");
-  }
-});
-
-
-function pickLibraryFile(f){
-
-  editingMedia.push({
-
-    type:"asset",
-
-    kind:isVideoName(f.name)
-      ? "video"
-      : "image",
-
-    ref:f.absolutePath
-
-  });
-
-  document.getElementById("pickerOverlay").classList.remove("show");
-
-  renderMediaGallery();
-
-}
 
 /* ================= editor ================= */
 function openEditor(id){

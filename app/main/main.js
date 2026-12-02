@@ -1085,11 +1085,15 @@ function createWindow() {
 
         contextIsolation: true,
 
-        nodeIntegration: false
+        nodeIntegration: false,
 
       }
 
     });
+
+  
+  // 打开开发者工具
+  mainWindow.webContents.openDevTools();
 
 
   // 删除 Electron 默认菜单栏

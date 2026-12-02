@@ -77,7 +77,6 @@
         <div class="media-gallery" id="mediaGallery"></div>
         <div class="media-buttons">
           <button class="btn btn-ghost" type="button" id="addFromLibraryBtn">从收藏文件夹选择</button>
-          <button class="btn btn-ghost" type="button" id="addUploadBtn">上传新文件</button>
         </div>
         <input type="file" id="galleryFileInput" accept="image/*,video/*" style="display:none" multiple>
       </div>
@@ -148,21 +147,10 @@
   </div>
 </div>
 
-<div class="overlay" id="pickerOverlay">
-  <div class="sheet" style="max-width:560px;">
-    <button class="sheet-close" id="pickerClose">✕</button>
-    <h3 class="serif" style="margin-top:0;">从收藏文件夹选择</h3>
-    <div id="pickerBrowse">
-      <input type="text" id="pickerSearch" placeholder="搜索文件名 / 路径...">
-      <button class="btn btn-ghost" id="pickerBack" style="display:none;margin-bottom:10px;">⬅ 上一级</button>
-      <div id="pickerGrid"></div>
-    </div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app-xhs.js"></script>
+<script type="module" src="js/app-xhs.js"></script>
 
 </body>
 </html>
