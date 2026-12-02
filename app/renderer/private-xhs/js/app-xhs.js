@@ -1111,10 +1111,152 @@ window.addEventListener("resize", ()=>{
   masonryResizeTimer = setTimeout(layoutMasonry, 150);
 });
 
+
+
+
+
+
+
+/* ================= grid 局部更新 ================= */
+
+// 新增卡片
+function addGridCard(p, editPg, oldCard = null){
+
+  const grid = document.getElementById("grid");
+
+  const firstImg =
+    (p.media || []).find(m => m.kind !== "video") ||
+    (
+      p.cover
+        ? {type:"file", kind:"image", ref:p.cover}
+        : null
+    );
+
+  const snippet = plainSnippet(p.body);
+  const thumbAttr = firstImg
+    ? (firstImg.type === "file" ? "data-file" : "data-asset-path")
+    : null;
+
+  const checked = editPg ? pageIncludesPost(editPg, p) : false;
+
+  const card = document.createElement("div");
+
+  card.className = `card ${firstImg ? "" : "no-media-card"}`;
+  card.dataset.id = p.id;
+
+  card.innerHTML = `
+    ${editPg ? `<div class="select-check ${checked?"checked":""}">${checked?"✓":""}</div>` : ""}
+
+    ${firstImg
+      ? `<img class="thumb" ${thumbAttr}="${escapeHtml(firstImg.ref)}" data-open-post="${p.id}">`
+      : ""
+    }
+
+    <div class="card-body">
+
+      ${p.title && p.title.trim()
+        ? `<div class="card-title" data-open-post="${p.id}">${escapeHtml(p.title.trim())}</div>`
+        : ""
+      }
+
+      ${!firstImg && snippet
+        ? `<p class="card-snippet">${escapeHtml(snippet)}</p>`
+        : ""
+      }
+
+    </div>
+  `;
+
+  // 记录当前卡片的数据状态
+  card.dataset.renderKey = JSON.stringify([
+    p.title || "",
+    p.body || "",
+    p.media || [],
+    p.cover || null,
+    editPg?.id || null,
+    checked
+  ]);
+
+  // 原来的事件绑定逻辑
+  if(editPg){
+
+    card.onclick = async (e)=>{
+      e.stopPropagation();
+
+      await togglePageMembership(
+        editPg,
+        allPosts.find(x=>x.id===card.dataset.id)
+      );
+
+      renderGrid();
+      updateSelectionCount();
+    };
+
+  }else{
+
+    card.querySelectorAll("[data-open-post]").forEach(el=>{
+      el.onclick = (e)=>{
+        e.stopPropagation();
+        openReader(el.dataset.openPost);
+      };
+    });
+
+  }
+
+  // 新增，或者替换指定卡片
+  if(oldCard){
+    oldCard.replaceWith(card);
+  }else{
+    grid.appendChild(card);
+  }
+
+  // 原来的图片加载和瀑布流处理
+  layoutMasonryCard(card);
+
+  card.querySelectorAll("img.thumb").forEach(img=>{
+    img.addEventListener(
+      "load",
+      ()=>layoutMasonryCard(card),
+      {once:true}
+    );
+  });
+
+  // 只加载这张卡片的媒体
+  hydrateMedia(card);
+
+  return card;
+}
+
+
+// 修改卡片
+function updateGridCard(p, editPg, oldCard){
+
+  return addGridCard(p, editPg, oldCard);
+
+}
+
+
+// 删除卡片
+function deleteGridCard(card){
+
+  card.remove();
+
+}
+
+
+
+
+
+
+
 function renderGrid(){
   const grid = document.getElementById("grid");
   const empty = document.getElementById("emptyState");
   const editPg = editingPageId ? pages.find(x=>x.id===editingPageId) : null;
+
+  // ==========================================
+  // 筛选数据
+  // ==========================================
   
   let list = sessionOrder
     .map(id => allPosts.find(p => p.id === id))
@@ -1128,79 +1270,86 @@ function renderGrid(){
     if(searchTerm) list = list.filter(p => matchesSearch(p, searchTerm));
   }
 
+  // ==========================================
+  // 空列表提示，
+  // ==========================================
+
   if(list.length === 0){
-    grid.innerHTML = "";
+
+    grid.querySelectorAll(".card").forEach(card=>{
+      deleteGridCard(card);
+    });
+
     empty.style.display = "block";
-    empty.querySelector("div:last-child").textContent = allPosts.length===0 ? "还没有收藏，点右下角 ＋ 添加第一条" : "没有符合条件的收藏";
+    empty.querySelector("div:last-child").textContent =
+      allPosts.length===0
+        ? "还没有收藏，点右下角 ＋ 添加第一条"
+        : "没有符合条件的收藏";
+
     return;
   }
+
   empty.style.display = "none";
-  grid.innerHTML = list.map(p => {
-    
-    const firstImg =
-      (p.media || []).find(
-        m => m.kind !== "video"
-      ) ||
-      (
-        p.cover
-          ? {
-              type: "file",
-              kind: "image",
-              ref: p.cover
-            }
-          : null
-      );
 
-    const snippet = plainSnippet(p.body);
-    const thumbAttr = firstImg ? (firstImg.type === "file" ? "data-file" : "data-asset-path") : null;
-    const checked = editPg ? pageIncludesPost(editPg, p) : false;
-    return `
-      <div class="card ${firstImg ? "" : "no-media-card"}" data-id="${p.id}">
-        ${editPg ? `<div class="select-check ${checked?"checked":""}">${checked?"✓":""}</div>` : ""}
+  // ==========================================
+  // 新增：删除已经不在筛选结果中的卡片
+  // ==========================================
 
-        ${firstImg
-          ? `<img class="thumb" ${thumbAttr}="${escapeHtml(firstImg.ref)}" data-open-post="${p.id}">`
-          : ""
-        }
+  const wantedIds = new Set(list.map(p => p.id));
 
-        <div class="card-body">
+  grid.querySelectorAll(".card").forEach(card=>{
 
-          ${p.title && p.title.trim()
-            ? `<div class="card-title" data-open-post="${p.id}">${escapeHtml(p.title.trim())}</div>`
-            : ""
-          }
-          
+    if(!wantedIds.has(card.dataset.id)){
+      deleteGridCard(card);
+    }
 
-          ${!firstImg && snippet
-            ? `<p class="card-snippet">${escapeHtml(snippet)}</p>`
-            : ""}
-
-        </div>
-      </div>`;
-  }).join("");
-
-  if(editPg){
-    grid.querySelectorAll(".card").forEach(card=>{
-      card.onclick = async (e)=>{
-        e.stopPropagation();
-        await togglePageMembership(editPg, allPosts.find(x=>x.id===card.dataset.id));
-        renderGrid();
-        updateSelectionCount();
-      };
-    });
-  } else {
-    grid.querySelectorAll("[data-open-post]").forEach(el=>{
-      el.onclick = (e)=>{
-        e.stopPropagation();
-        openReader(el.dataset.openPost);
-      };
-    });
-  }
-  layoutMasonry();
-  grid.querySelectorAll("img.thumb").forEach(img=>{
-    img.addEventListener("load", ()=> layoutMasonryCard(img.closest(".card")), {once:true});
   });
-  hydrateMedia(grid);
+
+  // ==========================================
+  // 新增：逐张检查卡片
+  // ==========================================
+
+  list.forEach((p, index)=>{
+
+    let card = [...grid.querySelectorAll(".card")]
+      .find(el => el.dataset.id === p.id);
+
+    const checked = editPg ? pageIncludesPost(editPg, p) : false;
+
+    const renderKey = JSON.stringify([
+      p.title || "",
+      p.body || "",
+      p.media || [],
+      p.cover || null,
+      editPg?.id || null,
+      checked
+    ]);
+
+    // 不存在：新增
+    if(!card){
+
+      card = addGridCard(p, editPg);
+
+    }
+
+    // 内容变化：只修改这一张
+    else if(card.dataset.renderKey !== renderKey){
+
+      card = updateGridCard(p, editPg, card);
+
+    }
+
+    // 保持原来的排列顺序
+    const current = grid.children[index];
+
+    if(current !== card){
+      grid.insertBefore(card, current || null);
+    }
+
+  });
+
+  // 原有逻辑：瀑布流布局
+  layoutMasonry();
 }
 
 function enterPageSelectionMode(pageId){
