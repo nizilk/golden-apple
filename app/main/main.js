@@ -110,6 +110,76 @@ function getSafeDataPath(relativePath, data_root=DATA_ROOT) {
 }
 
 
+// ============================================================
+// 创建窗口
+// ============================================================
+
+function createWindow() {
+
+  mainWindow =
+    new BrowserWindow({
+
+      show: false,
+
+      icon:
+        path.join(
+          APP_ROOT,
+          "build",
+          "icon.ico"
+        ),
+
+      minWidth: 1000,
+
+      minHeight: 700,
+
+      webPreferences: {
+
+        preload:
+          path.join(
+            APP_ROOT,
+            "preload",
+            "preload.js"
+          ),
+
+        contextIsolation: true,
+
+        nodeIntegration: false,
+
+      }
+
+    });
+
+  
+  // 打开开发者工具
+  // mainWindow.webContents.openDevTools();
+
+
+  // 删除 Electron 默认菜单栏
+  mainWindow.setMenu(null);
+
+
+  // 加载 GoldenApple 首页
+  mainWindow.loadFile(
+    path.join(
+      APP_ROOT,
+      "renderer",
+      "index.html"
+    )
+  );
+
+  mainWindow.maximize();
+  mainWindow.show();
+
+}
+
+
+
+
+
+
+
+
+
 
 // ========================================================================================================================
 // XHS
@@ -336,6 +406,494 @@ ipcMain.handle(
 // ========================================================================================================================
 // library
 // ========================================================================================================================
+
+
+// ============================================================
+// 读取所有文章
+// ============================================================
+
+ipcMain.handle(
+  "library:listArticles",
+  async () => {
+
+    await fs.mkdir(
+      LIB_ARTICLES_ROOT,
+      {
+        recursive: true
+      }
+    );
+
+    const files =
+      await fs.readdir(
+        LIB_ARTICLES_ROOT
+      );
+
+    const articles = [];
+
+    for(const file of files){
+
+      if(
+        !file.toLowerCase().endsWith(".json")
+      ){
+        continue;
+      }
+
+      try{
+
+        const fullPath =
+          path.join(
+            LIB_ARTICLES_ROOT,
+            file
+          );
+
+        const text =
+          await fs.readFile(
+            fullPath,
+            "utf8"
+          );
+
+        const article =
+          JSON.parse(text);
+
+        if(article && article.id){
+          articles.push(article);
+        }
+
+      }catch(error){
+
+        console.warn(
+          "无法读取 Library JSON:",
+          file,
+          error
+        );
+
+      }
+
+    }
+
+    return articles;
+
+  }
+);
+
+
+// ============================================================
+// 保存单篇文章
+// ============================================================
+
+ipcMain.handle(
+  "library:saveArticle",
+  async (
+    event,
+    article
+  ) => {
+
+    if(
+      !article ||
+      typeof article !== "object" ||
+      !article.id
+    ){
+
+      throw new Error(
+        "无效的 Library 文章数据。"
+      );
+
+    }
+
+    await fs.mkdir(
+      LIB_ARTICLES_ROOT,
+      {
+        recursive: true
+      }
+    );
+
+    const filename =
+      `${article.id}.json`;
+
+    const filePath =
+      path.join(
+        LIB_ARTICLES_ROOT,
+        filename
+      );
+
+    await fs.writeFile(
+      filePath,
+      JSON.stringify(
+        article,
+        null,
+        2
+      ),
+      "utf8"
+    );
+
+    return true;
+
+  }
+);
+
+
+// ============================================================
+// 删除文章
+// ============================================================
+
+ipcMain.handle(
+  "library:deleteArticle",
+  async (
+    event,
+    articleId
+  ) => {
+
+    if(
+      typeof articleId !== "string" ||
+      !articleId
+    ){
+
+      throw new Error(
+        "无效的文章 ID。"
+      );
+
+    }
+
+    const filePath =
+      path.join(
+        LIB_ARTICLES_ROOT,
+        `${articleId}.json`
+      );
+
+    try{
+
+      await fs.unlink(
+        filePath
+      );
+
+    }catch(error){
+
+      if(error.code !== "ENOENT"){
+        throw error;
+      }
+
+    }
+
+    return true;
+
+  }
+);
+
+
+// ============================================================
+// Pages
+// ============================================================
+
+ipcMain.handle(
+  "library:readPages",
+  async () => {
+
+    try {
+
+      const text =
+        await fs.readFile(
+          LIB_PAGES_FILE,
+          "utf8"
+        );
+
+      const data =
+        JSON.parse(text);
+
+      return {
+        home:
+          data?.home || null,
+
+        list:
+          Array.isArray(data?.list)
+            ? data.list
+            : []
+      };
+
+    } catch(error) {
+
+      if(error.code === "ENOENT") {
+
+        return {
+          home: null,
+          list: []
+        };
+
+      }
+
+      throw error;
+
+    }
+
+  }
+);
+
+
+ipcMain.handle(
+  "library:savePages",
+  async (
+    _event,
+    pagesData
+  ) => {
+
+    if(
+      !pagesData ||
+      typeof pagesData !== "object"
+    ){
+
+      throw new Error(
+        "Library pages 数据无效。"
+      );
+
+    }
+
+    const data = {
+      home:
+        pagesData.home || null,
+
+      list:
+        Array.isArray(pagesData.list)
+          ? pagesData.list
+          : []
+    };
+
+    await fs.mkdir(
+      LIB_DATA_ROOT,
+      {
+        recursive: true
+      }
+    );
+
+    await fs.writeFile(
+      LIB_PAGES_FILE,
+      JSON.stringify(
+        data,
+        null,
+        2
+      ),
+      "utf8"
+    );
+
+    return true;
+
+  }
+);
+
+
+ipcMain.handle(
+  "library:chooseCoverFile",
+  async () => {
+
+    const result =
+      await dialog.showOpenDialog(
+        mainWindow,
+        {
+          properties:[
+            "openFile"
+          ],
+          filters:[
+            {
+              name:"图片",
+              extensions:[
+                "png",
+                "jpg",
+                "jpeg",
+                "gif",
+                "webp",
+                "bmp",
+                "avif"
+              ]
+            }
+          ]
+        }
+      );
+
+    if(
+      result.canceled ||
+      result.filePaths.length === 0
+    ){
+      return null;
+    }
+
+    return result.filePaths[0];
+
+  }
+);
+
+
+ipcMain.handle(
+  "library:saveCoverFile",
+  async (
+    _event,
+    filePath
+  ) => {
+
+    if(
+      typeof filePath !== "string" ||
+      !filePath
+    ){
+      throw new Error(
+        "无效的头图文件路径。"
+      );
+    }
+
+    const ext =
+      path.extname(filePath)
+        .toLowerCase();
+
+    const allowed =
+      [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".bmp",
+        ".avif"
+      ];
+
+    if(!allowed.includes(ext)){
+      throw new Error(
+        "不支持的头图格式。"
+      );
+    }
+
+    await fs.mkdir(
+      LIB_DATA_ROOT,
+      {
+        recursive:true
+      }
+    );
+
+    const files =
+      await fs.readdir(
+        LIB_DATA_ROOT
+      );
+
+    for(const file of files){
+
+      if(
+        /^cover\.(png|jpg|jpeg|gif|webp|bmp|avif)$/i
+          .test(file)
+      ){
+
+        await fs.rm(
+          path.join(
+            LIB_DATA_ROOT,
+            file
+          ),
+          {
+            force:true
+          }
+        );
+
+      }
+
+    }
+
+    const targetPath =
+      path.join(
+        LIB_DATA_ROOT,
+        `cover${ext}`
+      );
+
+    await fs.copyFile(
+      filePath,
+      targetPath
+    );
+
+    return `cover${ext}`;
+  }
+);
+
+
+ipcMain.handle(
+  "library:chooseArticleFile",
+  async () => {
+
+    const result =
+      await dialog.showOpenDialog(
+        mainWindow,
+        {
+          properties: [
+            "openFile"
+          ],
+
+          filters: [
+            {
+              name: "Word 文档",
+              extensions: [
+                "docx"
+              ]
+            }
+          ]
+
+        }
+      );
+
+    if(
+      result.canceled ||
+      result.filePaths.length === 0
+    ){
+
+      return null;
+
+    }
+
+    const filePath =
+      result.filePaths[0];
+
+    const buffer =
+      await fs.readFile(
+        filePath
+      );
+
+    return {
+      path: filePath,
+      name: path.basename(filePath),
+      data: buffer.toString(
+        "base64"
+      )
+    };
+
+  }
+);
+
+
+ipcMain.handle(
+  "library:readArticleFile",
+  async (
+    _event,
+    filePath
+  ) => {
+
+    if(
+      typeof filePath !== "string" ||
+      !filePath
+    ){
+      throw new Error(
+        "无效的文章文件路径。"
+      );
+    }
+
+    return await fs.readFile(
+      filePath
+    );
+
+  }
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1052,67 +1610,7 @@ ipcMain.handle(
 );
 
 
-// ============================================================
-// 创建窗口
-// ============================================================
 
-function createWindow() {
-
-  mainWindow =
-    new BrowserWindow({
-
-      show: false,
-
-      icon:
-        path.join(
-          APP_ROOT,
-          "build",
-          "icon.ico"
-        ),
-
-      minWidth: 1000,
-
-      minHeight: 700,
-
-      webPreferences: {
-
-        preload:
-          path.join(
-            APP_ROOT,
-            "preload",
-            "preload.js"
-          ),
-
-        contextIsolation: true,
-
-        nodeIntegration: false,
-
-      }
-
-    });
-
-  
-  // 打开开发者工具
-  mainWindow.webContents.openDevTools();
-
-
-  // 删除 Electron 默认菜单栏
-  mainWindow.setMenu(null);
-
-
-  // 加载 GoldenApple 首页
-  mainWindow.loadFile(
-    path.join(
-      APP_ROOT,
-      "renderer",
-      "index.html"
-    )
-  );
-
-  mainWindow.maximize();
-  mainWindow.show();
-
-}
 
 
 // ============================================================
@@ -1241,476 +1739,3 @@ ipcMain.handle(
 
 
 
-// ============================================================
-// 读取所有文章
-// ============================================================
-
-ipcMain.handle(
-  "library:listArticles",
-  async () => {
-
-    await fs.mkdir(
-      LIB_ARTICLES_ROOT,
-      {
-        recursive: true
-      }
-    );
-
-    const files =
-      await fs.readdir(
-        LIB_ARTICLES_ROOT
-      );
-
-    const articles = [];
-
-    for(const file of files){
-
-      if(
-        !file.toLowerCase().endsWith(".json")
-      ){
-        continue;
-      }
-
-      try{
-
-        const fullPath =
-          path.join(
-            LIB_ARTICLES_ROOT,
-            file
-          );
-
-        const text =
-          await fs.readFile(
-            fullPath,
-            "utf8"
-          );
-
-        const article =
-          JSON.parse(text);
-
-        if(article && article.id){
-          articles.push(article);
-        }
-
-      }catch(error){
-
-        console.warn(
-          "无法读取 Library JSON:",
-          file,
-          error
-        );
-
-      }
-
-    }
-
-    return articles;
-
-  }
-);
-
-
-// ============================================================
-// 保存单篇文章
-// ============================================================
-
-ipcMain.handle(
-  "library:saveArticle",
-  async (
-    event,
-    article
-  ) => {
-
-    if(
-      !article ||
-      typeof article !== "object" ||
-      !article.id
-    ){
-
-      throw new Error(
-        "无效的 Library 文章数据。"
-      );
-
-    }
-
-    await fs.mkdir(
-      LIB_ARTICLES_ROOT,
-      {
-        recursive: true
-      }
-    );
-
-    const filename =
-      `${article.id}.json`;
-
-    const filePath =
-      path.join(
-        LIB_ARTICLES_ROOT,
-        filename
-      );
-
-    await fs.writeFile(
-      filePath,
-      JSON.stringify(
-        article,
-        null,
-        2
-      ),
-      "utf8"
-    );
-
-    return true;
-
-  }
-);
-
-
-// ============================================================
-// 删除文章
-// ============================================================
-
-ipcMain.handle(
-  "library:deleteArticle",
-  async (
-    event,
-    articleId
-  ) => {
-
-    if(
-      typeof articleId !== "string" ||
-      !articleId
-    ){
-
-      throw new Error(
-        "无效的文章 ID。"
-      );
-
-    }
-
-    const filePath =
-      path.join(
-        LIB_ARTICLES_ROOT,
-        `${articleId}.json`
-      );
-
-    try{
-
-      await fs.unlink(
-        filePath
-      );
-
-    }catch(error){
-
-      if(error.code !== "ENOENT"){
-        throw error;
-      }
-
-    }
-
-    return true;
-
-  }
-);
-
-
-// ============================================================
-// Pages
-// ============================================================
-
-ipcMain.handle(
-  "library:readPages",
-  async () => {
-
-    try {
-
-      const text =
-        await fs.readFile(
-          LIB_PAGES_FILE,
-          "utf8"
-        );
-
-      const data =
-        JSON.parse(text);
-
-      return {
-        home:
-          data?.home || null,
-
-        list:
-          Array.isArray(data?.list)
-            ? data.list
-            : []
-      };
-
-    } catch(error) {
-
-      if(error.code === "ENOENT") {
-
-        return {
-          home: null,
-          list: []
-        };
-
-      }
-
-      throw error;
-
-    }
-
-  }
-);
-
-
-ipcMain.handle(
-  "library:savePages",
-  async (
-    _event,
-    pagesData
-  ) => {
-
-    if(
-      !pagesData ||
-      typeof pagesData !== "object"
-    ){
-
-      throw new Error(
-        "Library pages 数据无效。"
-      );
-
-    }
-
-    const data = {
-      home:
-        pagesData.home || null,
-
-      list:
-        Array.isArray(pagesData.list)
-          ? pagesData.list
-          : []
-    };
-
-    await fs.mkdir(
-      LIB_DATA_ROOT,
-      {
-        recursive: true
-      }
-    );
-
-    await fs.writeFile(
-      LIB_PAGES_FILE,
-      JSON.stringify(
-        data,
-        null,
-        2
-      ),
-      "utf8"
-    );
-
-    return true;
-
-  }
-);
-
-
-ipcMain.handle(
-  "library:chooseCoverFile",
-  async () => {
-
-    const result =
-      await dialog.showOpenDialog(
-        mainWindow,
-        {
-          properties:[
-            "openFile"
-          ],
-          filters:[
-            {
-              name:"图片",
-              extensions:[
-                "png",
-                "jpg",
-                "jpeg",
-                "gif",
-                "webp",
-                "bmp",
-                "avif"
-              ]
-            }
-          ]
-        }
-      );
-
-    if(
-      result.canceled ||
-      result.filePaths.length === 0
-    ){
-      return null;
-    }
-
-    return result.filePaths[0];
-
-  }
-);
-
-
-ipcMain.handle(
-  "library:saveCoverFile",
-  async (
-    _event,
-    filePath
-  ) => {
-
-    if(
-      typeof filePath !== "string" ||
-      !filePath
-    ){
-      throw new Error(
-        "无效的头图文件路径。"
-      );
-    }
-
-    const ext =
-      path.extname(filePath)
-        .toLowerCase();
-
-    const allowed =
-      [
-        ".png",
-        ".jpg",
-        ".jpeg",
-        ".gif",
-        ".webp",
-        ".bmp",
-        ".avif"
-      ];
-
-    if(!allowed.includes(ext)){
-      throw new Error(
-        "不支持的头图格式。"
-      );
-    }
-
-    await fs.mkdir(
-      LIB_DATA_ROOT,
-      {
-        recursive:true
-      }
-    );
-
-    const files =
-      await fs.readdir(
-        LIB_DATA_ROOT
-      );
-
-    for(const file of files){
-
-      if(
-        /^cover\.(png|jpg|jpeg|gif|webp|bmp|avif)$/i
-          .test(file)
-      ){
-
-        await fs.rm(
-          path.join(
-            LIB_DATA_ROOT,
-            file
-          ),
-          {
-            force:true
-          }
-        );
-
-      }
-
-    }
-
-    const targetPath =
-      path.join(
-        LIB_DATA_ROOT,
-        `cover${ext}`
-      );
-
-    await fs.copyFile(
-      filePath,
-      targetPath
-    );
-
-    return `cover${ext}`;
-  }
-);
-
-
-ipcMain.handle(
-  "library:chooseArticleFile",
-  async () => {
-
-    const result =
-      await dialog.showOpenDialog(
-        mainWindow,
-        {
-          properties: [
-            "openFile"
-          ],
-
-          filters: [
-            {
-              name: "Word 文档",
-              extensions: [
-                "docx"
-              ]
-            }
-          ]
-
-        }
-      );
-
-    if(
-      result.canceled ||
-      result.filePaths.length === 0
-    ){
-
-      return null;
-
-    }
-
-    const filePath =
-      result.filePaths[0];
-
-    const buffer =
-      await fs.readFile(
-        filePath
-      );
-
-    return {
-      path: filePath,
-      name: path.basename(filePath),
-      data: buffer.toString(
-        "base64"
-      )
-    };
-
-  }
-);
-
-
-ipcMain.handle(
-  "library:readArticleFile",
-  async (
-    _event,
-    filePath
-  ) => {
-
-    if(
-      typeof filePath !== "string" ||
-      !filePath
-    ){
-      throw new Error(
-        "无效的文章文件路径。"
-      );
-    }
-
-    return await fs.readFile(
-      filePath
-    );
-
-  }
-);

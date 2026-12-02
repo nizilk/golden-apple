@@ -257,8 +257,16 @@ async function savePagesData(){
 function pageIncludesPost(pg, p){
   if((pg.excludes||[]).includes(p.id)) return false;
   if((pg.includes||[]).includes(p.id)) return true;
-  return (p.tags||[]).some(t => (pg.tags||[]).includes(t));
+  const tags = p.tags || [];
+  // 必须符合至少一个包含的 Tag
+  const hasIncludedTag = tags.some(t => (pg.includedTags || []).includes(t));
+
+  // 不能符合任何排除的 Tag
+  const hasExcludedTag = tags.some(t => (pg.excludedTags || []).includes(t));
+
+  return hasIncludedTag && !hasExcludedTag;
 }
+
 async function togglePageMembership(pg, p){
   const wasIn = pageIncludesPost(pg, p);
   pg.includes = (pg.includes||[]).filter(id => id !== p.id);
@@ -1361,19 +1369,37 @@ function enterPageSelectionMode(pageId){
 function renderPageConfigBar(){
   const pg = pages.find(x=>x.id===editingPageId);
   if(!pg) return;
+
   const allTags = [...new Set(allPosts.flatMap(p=>p.tags||[]))].sort();
   const tagsEl = document.getElementById("pageConfigTags");
+
   tagsEl.innerHTML = allTags.map(t=>{
-    const on = (pg.tags||[]).includes(t);
-    return `<span class="cfg-tag-chip ${on?"on":""}" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`;
+    const included = pg.includedTags.includes(t);
+    const excluded = pg.excludedTags.includes(t);
+
+    const state = included ? "on" : excluded ? "excluded" : "";
+
+    return `<span class="cfg-tag-chip ${state}" data-tag="${escapeHtml(t)}">${excluded?"−":"#"}${escapeHtml(t)}</span>`;
   }).join("") || `<span class="hint">还没有标签</span>`;
+
   tagsEl.querySelectorAll(".cfg-tag-chip").forEach(chip=>{
     chip.onclick = async ()=>{
-      pg.tags = pg.tags || [];
       const t = chip.dataset.tag;
-      pg.tags = pg.tags.includes(t) ? pg.tags.filter(x=>x!==t) : [...pg.tags, t];
+
+      if(pg.includedTags.includes(t)){
+        pg.includedTags = pg.includedTags.filter(x=>x!==t);
+        pg.excludedTags = [...pg.excludedTags, t];
+      }
+      else if(pg.excludedTags.includes(t)){
+        pg.excludedTags = pg.excludedTags.filter(x=>x!==t);
+      }
+      else{
+        pg.includedTags = [...pg.includedTags, t];
+      }
+
       pg.includes = [];
       pg.excludes = [];
+      
       await savePagesData();
       renderPageConfigBar();
       renderGrid();
@@ -1471,7 +1497,8 @@ document.getElementById("renameSave").onclick = async ()=>{
   const pg = {
     id: genId(),
     name,
-    tags: [],
+    includedTags: [],
+    excludedTags: [],
     includes: [],
     excludes: []
   };
@@ -1671,6 +1698,7 @@ function openReader(id){
   `;
 
   document.getElementById("readerOverlay").classList.add("show");
+  document.documentElement.classList.add("modal-open");
 
   const menuBtn = document.getElementById("readerMenuBtn");
   const dd = document.getElementById("readerMenuDropdown");
@@ -1802,7 +1830,10 @@ function openReader(id){
   hydrateMedia(sheet).then(()=> fitMediaWidth(sheet, [...sheet.querySelectorAll(".carousel-track .slide img, .carousel-track .slide video")]));
 }
 
-function closeReader(){ document.getElementById("readerOverlay").classList.remove("show"); }
+function closeReader(){ 
+  document.getElementById("readerOverlay").classList.remove("show"); 
+  document.documentElement.classList.remove("modal-open");
+}
 
 
 
@@ -2109,8 +2140,13 @@ function openEditor(id){
   renderMediaGallery();
   renderCommentEditList();
   document.getElementById("editorOverlay").classList.add("show");
+  document.documentElement.classList.add("modal-open");
 }
-function closeEditor(){ document.getElementById("editorOverlay").classList.remove("show"); }
+
+function closeEditor(){
+  document.getElementById("editorOverlay").classList.remove("show");
+  document.documentElement.classList.remove("modal-open");
+}
 
 
 
@@ -2389,8 +2425,8 @@ document.getElementById("saveBtn").onclick = async ()=>{
     ];
   }
 
-  closeEditor();
   await reload();
+  closeEditor();
   
   showToast(editingId ? "已更新" : "已收藏");
 };
@@ -2399,8 +2435,8 @@ document.getElementById("deleteBtn").onclick = async ()=>{
   if(!confirm("确定删除这条收藏吗？此操作不可撤销。")) return;
   const p = allPosts.find(x=>x.id===editingId);
   await deletePostFromDisk(p);
-  closeEditor();
   await reload();
+  closeEditor();
   showToast("已删除");
 };
 document.getElementById("addBtn").onclick = ()=> openEditor(null);
