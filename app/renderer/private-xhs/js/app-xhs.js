@@ -2232,9 +2232,6 @@ document.getElementById("saveBtn").onclick = async ()=>{
       post
     );
   }
-
-  closeEditor();
-  await reload();
   
   if(!editingId){
     sessionOrder = [
@@ -2242,7 +2239,10 @@ document.getElementById("saveBtn").onclick = async ()=>{
       ...sessionOrder.filter(id => id !== post.id)
     ];
   }
-  renderGrid();
+
+  closeEditor();
+  await reload();
+  
   showToast(editingId ? "已更新" : "已收藏");
 };
 document.getElementById("deleteBtn").onclick = async ()=>{
