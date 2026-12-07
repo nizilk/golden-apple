@@ -1567,8 +1567,11 @@ function mediaTagHtml(m){
 
 
 function fitMediaWidth(sheet, mediaEls){
-  const MIN_LEFT = 450, MAX_LEFT = 600, RIGHT = 500;
-  const buffer = 30;
+  const MIN_LEFT = 500, MAX_LEFT = 600, RIGHT = 520;
+  const BUFFER_LMIN = 60; // 左栏低于最小值的弹性范围
+  const BUFFER_LMAX = 30; // 左栏高于最大值的弹性范围
+  const BUFFER_RMAX = 0; // 右栏高于默认宽度的弹性范围
+
   if(!mediaEls || mediaEls.length === 0) return;
   const ready = mediaEls.map(el => new Promise(resolve=>{
     if(el.tagName === "IMG"){
@@ -1590,14 +1593,19 @@ function fitMediaWidth(sheet, mediaEls){
     if(!ratio || !isFinite(ratio)) return;
 
     const firstWidth = h * ratio;
-    const left = Math.max(
-      firstWidth < MIN_LEFT - buffer ? MIN_LEFT : MIN_LEFT - buffer,
-      Math.min(
-        firstWidth > MAX_LEFT + buffer ? MAX_LEFT : MAX_LEFT + buffer,
-        firstWidth
-      )
+
+    // 左栏
+    const left = firstWidth < MIN_LEFT
+      ? (firstWidth >= MIN_LEFT - BUFFER_LMIN ? firstWidth : MIN_LEFT)
+      : firstWidth > MAX_LEFT
+        ? (firstWidth <= MAX_LEFT + BUFFER_LMAX ? firstWidth : MAX_LEFT)
+        : firstWidth;
+
+    // 右栏
+    const right = Math.min(
+      left,
+      left > RIGHT && left <= RIGHT + BUFFER_RMAX ? left : RIGHT
     );
-    const right = Math.abs(left - RIGHT) <= buffer ? left : RIGHT;
     
     const width = Math.min(window.innerWidth*0.94, left + right);
     sheet.style.width = `${width}px`;
