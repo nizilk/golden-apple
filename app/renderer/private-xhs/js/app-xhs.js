@@ -1568,6 +1568,7 @@ function mediaTagHtml(m){
 
 function fitMediaWidth(sheet, mediaEls){
   const MIN_LEFT = 450, MAX_LEFT = 600, RIGHT = 500;
+  const buffer = 30;
   if(!mediaEls || mediaEls.length === 0) return;
   const ready = mediaEls.map(el => new Promise(resolve=>{
     if(el.tagName === "IMG"){
@@ -1589,14 +1590,21 @@ function fitMediaWidth(sheet, mediaEls){
     if(!ratio || !isFinite(ratio)) return;
 
     const firstWidth = h * ratio;
-    const left = Math.max(MIN_LEFT, Math.min(MAX_LEFT, firstWidth));
+    const left = Math.max(
+      firstWidth < MIN_LEFT - buffer ? MIN_LEFT : MIN_LEFT - buffer,
+      Math.min(
+        firstWidth > MAX_LEFT + buffer ? MAX_LEFT : MAX_LEFT + buffer,
+        firstWidth
+      )
+    );
+    const right = Math.abs(left - RIGHT) <= buffer ? left : RIGHT;
     
-    const width = Math.min(window.innerWidth*0.94, left + RIGHT);
+    const width = Math.min(window.innerWidth*0.94, left + right);
     sheet.style.width = `${width}px`;
-    sheet.style.gridTemplateColumns = `${left}px ${RIGHT}px`;
+    sheet.style.gridTemplateColumns = `${left}px ${right}px`;
     const p = allPosts.find(x => x.id === document.getElementById("readerSheet")?.dataset.postId);
-    if(p && Math.abs((p.readerWidth||0) - (left+RIGHT)) > 1){
-      p.readerWidth = left + RIGHT;
+    if(p && Math.abs((p.readerWidth||0) - (left+right)) > 1){
+      p.readerWidth = left + right;
       writePostToDisk(p).catch(()=>{});
     }
   });
