@@ -1567,7 +1567,7 @@ function mediaTagHtml(m){
 
 
 function fitMediaWidth(sheet, mediaEls){
-  const MIN_LEFT = 460, MAX_LEFT = 680, RIGHT = 460;
+  const MIN_LEFT = 450, MAX_LEFT = 600, RIGHT = 500;
   if(!mediaEls || mediaEls.length === 0) return;
   const ready = mediaEls.map(el => new Promise(resolve=>{
     if(el.tagName === "IMG"){
