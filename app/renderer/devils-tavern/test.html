@@ -2,5015 +2,1444 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>恶魔酒馆</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深夜酒馆 · 墙面贴吧</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;500;600&family=UnifrakturCook:wght@700&display=swap');
-
 :root {
-  --ink: #30241e;
-  --paper: #eee0c0;
-  --wood-dark: #302019;
-  --wood: #54372a;
-  --wood-mid: #765039;
-  --wood-light: #a4774e;
-
-  --wall-top: #342c29;
-  --wall-mid: #4a3c36;
-  --wall-bottom: #2b2522;
-
-  --shadow: rgba(20, 13, 10, .42);
+  --tavern-wall: #12100e;
+  --board-bg: #1c1a18;
+  --board-border: #332c25;
+  --paper-color: #292521;
+  --paper-alt: #25221e;
+  --ink-main: #e8e0d5;
+  --ink-sub: #9e9384;
+  --ink-faint: #6b6257;
+  --chalk-line: rgba(232,224,213,.14);
+  --amber-glow: #d4a36a;
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  height: 100%;
   margin: 0;
-  overflow: hidden;
-}
-
-body {
-  color: var(--ink);
-
-  background:
-    radial-gradient(
-      ellipse at 50% 18%,
-      rgba(190, 142, 87, .16),
-      transparent 45%
-    ),
-    linear-gradient(
-      180deg,
-      #2c2522 0%,
-      #171311 100%
-    );
-
-  font-family:
-    "Segoe UI",
-    "PingFang SC",
-    "Hiragino Sans GB",
-    "Microsoft YaHei",
-    sans-serif;
-}
-
-button,
-input {
-  font: inherit;
-}
-
-button {
-  border: 0;
+  padding: 0;
 }
 
 [hidden] {
   display: none !important;
 }
 
-/* =========================================================
-   MAIN
-   ========================================================= */
-
-#app {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+body {
+  min-height: 100vh;
+  padding: 36px 16px 80px;
+  background-color: var(--tavern-wall);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(212,163,106,.1), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.01) 0 2px, transparent 2px 18px);
+  color: var(--ink-main);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
-.shop-stage {
-  position: relative;
-
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-
-  overflow: hidden;
+button, input, textarea {
+  font: inherit;
 }
 
-.wall-scene {
-  position: relative;
+button {
+  cursor: pointer;
+}
 
-  width: 100%;
-  height: 100%;
-
-  overflow: hidden;
-
-  background:
-
-    /* 最远处：中央暖光 */
-    radial-gradient(
-      ellipse 42% 55% at 50% 38%,
-      rgba(188, 133, 70, .12),
-      transparent 72%
-    ),
-
-    /* 左后方：模糊壁灯光 */
-    radial-gradient(
-      ellipse 18% 28% at 17% 34%,
-      rgba(193, 132, 65, .15) 0%,
-      rgba(157, 101, 51, .06) 35%,
-      transparent 72%
-    ),
-
-    /* 右后方：另一盏远处灯 */
-    radial-gradient(
-      ellipse 18% 28% at 83% 31%,
-      rgba(193, 132, 65, .13) 0%,
-      rgba(157, 101, 51, .05) 35%,
-      transparent 72%
-    ),
-
-    /* 核心墙面 */
-    linear-gradient(
-      180deg,
-      #15110f 0%,
-      #211914 35%,
-      #291d16 55%,
-      #1a130f 78%,
-      #0d0a08 100%
-    ),
-
-    /* 老木墙的竖向纹理 */
-    repeating-linear-gradient(
-      90deg,
-      rgba(255,255,255,.014) 0,
-      rgba(255,255,255,.014) 1px,
-      transparent 1px,
-      transparent 68px
-    ),
-
-    /* 墙面纵深：上暗、中亮、下暗 */
-    linear-gradient(
-      180deg,
-      #211a17 0%,
-      #3d3029 30%,
-      #4b392e 52%,
-      #332721 76%,
-      #1b1512 100%
-    );
-
+.physical-board {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--board-bg);
+  border: 6px solid #28211b;
+  border-radius: 4px;
   box-shadow:
-    inset 0 0 150px rgba(0,0,0,.58),
-    inset 0 -80px 100px rgba(0,0,0,.35);
+    0 20px 50px rgba(0,0,0,.75),
+    inset 0 0 40px rgba(0,0,0,.5);
+  position: relative;
+  padding: 28px 26px 40px;
 }
 
-.wall-scene::before {
-  content: "";
-
+.nail {
   position: absolute;
-  inset: 0;
-
-  pointer-events: none;
-
-  opacity: .28;
-
-  background:
-
-    /* 很远的墙面光斑 */
-    radial-gradient(
-      ellipse 7% 11% at 18% 34%,
-      rgba(214, 157, 82, .20),
-      transparent 72%
-    ),
-
-    radial-gradient(
-      ellipse 7% 11% at 82% 31%,
-      rgba(214, 157, 82, .17),
-      transparent 72%
-    ),
-
-    /* 老木墙细微颗粒 */
-    radial-gradient(
-      circle at 20% 30%,
-      rgba(196,145,90,.10) 0 1px,
-      transparent 2px
-    ),
-
-    radial-gradient(
-      circle at 80% 60%,
-      rgba(196,145,90,.08) 0 1px,
-      transparent 2px
-    );
-
-  background-size:
-    auto,
-    auto,
-    85px 75px,
-    120px 100px;
-
-  filter: blur(.6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0b982, #5c4326);
+  box-shadow: 0 2px 4px rgba(0,0,0,.8);
 }
 
-.wall-seam {
-  position: absolute;
+.nail.tl { top: 10px; left: 10px; }
+.nail.tr { top: 10px; right: 10px; }
+.nail.bl { bottom: 10px; left: 10px; }
+.nail.br { bottom: 10px; right: 10px; }
 
-  top: 0;
-  bottom: 0;
 
-  width: 1px;
-
-  opacity: .08;
-
-  background: #c3a077;
-
-  pointer-events: none;
+.board-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 2px dashed var(--chalk-line);
 }
-
-.wall-seam.one {
-  left: 17%;
-}
-
-.wall-seam.two {
-  left: 83%;
-}
-
-
-
-/* =========================================================
-   TITLE SIGN
-   ========================================================= */
 
 .title-sign-frame {
-  position: absolute;
-  z-index: 40;
-
-  top: 10px;
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  width: 800px;
-  /* height: 155px; */
-
-  margin: 0;
-  padding: 0;
-
-  border: 0;
-  background: transparent;
-
-  pointer-events: none;
-}
-
-
-/* =========================================================
-   SHELF SCROLL
-   ========================================================= */
-
-.shelf-scroll-area {
-  position: absolute;
-  z-index: 20;
-
-  top: 120px;
-  left: 0px;
-  right: 0px;
-  bottom: 120px;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  scrollbar-width: none;
-
-  padding:
-    8px
-    10px
-    0;
-}
-
-.shelf-scroll-area::-webkit-scrollbar {
-  display: none;
-}
-
-
-/* =========================================================
-   DYNAMIC SHELF ROWS
-   ========================================================= */
-
-.shelf-rows {
-  width: 100%;
-  min-height: 100%;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 20px;
-
-  /* padding-bottom: 36px; */
-}
-
-
-
-/* =========================================================
-   COCKTAIL RACK
-   ========================================================= */
-
-.shelf-row {
-  position: relative;
-  width: 100%;
-  height: 180px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 10px 18px;
-}
-
-
-.shelf-frame {
-
-  position: absolute;
-
-  z-index: 1;
-
-  left: 50%;
-
-  bottom: -103px;
-
-  transform: translateX(-50%);
-
   display: block;
-
-  width: 1300px;
-
-  height: 170px;
-
-  margin: 0;
-
+  width: min(800px, 100%);
+  height: 155px;
   border: 0;
-
   background: transparent;
-
   pointer-events: none;
-
 }
 
-
-
-
-/* =========================================================
-   COCKTAIL SLOT
-   ========================================================= */
-
-.bottle-slot {
-  position: relative;
-  z-index: 4;
-
-  width: 90px;
-  bottom: 5px;
-
+.header-actions {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-
-  flex: 0 0 125px;
-
-  transform:
-    rotate(var(--tilt, 0deg))
-    translateY(var(--lift, 0px));
+  width: 100%;
 }
 
-.bottle-card {
-  position: relative;
-
-  width: 90px;
-  height: 145px;
-
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-
-  cursor: pointer;
-  user-select: none;
-
-  transition:
-    transform .18s ease,
-    filter .18s ease;
-}
-
-.bottle-card:hover {
-  filter: brightness(1.05);
-}
-
-
-
-
-
-
-
-
-/* =========================================================
-   LABEL
-   ========================================================= */
-
-.bottle-label {
-  position: absolute;
-  z-index: 15;
-
-  left: 50%;
-  bottom: 18px;
-
-  transform:
-    translateX(-50%)
-    rotate(-1deg);
-
-  width: 78px;
-  min-height: 25px;
-
-  padding:
-    4px 6px 3px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  color: #493326;
-
-  background:
-    linear-gradient(
-      180deg,
-      #e7d0a2,
-      #c9aa71
-    );
-
-  border:
-    1px solid rgba(73,48,28,.30);
-
+.new-post-button {
+  background: #332b23;
+  color: var(--amber-glow);
+  border: 1px solid rgba(212,163,106,.4);
+  padding: 7px 14px;
+  font-size: 12px;
   border-radius: 2px;
+}
 
-  box-shadow:
-    0 2px 4px rgba(0,0,0,.22);
+.new-post-button:hover {
+  background: #493a2b;
+}
 
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
+.new-post-button {
+  background: #332b23;
+  color: var(--amber-glow);
+  border: 1px solid rgba(212,163,106,.4);
+  padding: 7px 14px;
+  font-size: 12px;
+  border-radius: 2px;
+}
 
-  font-size: 13px;
-  line-height: 1.15;
+.new-post-button:hover {
+  background: #493a2b;
+}
 
+.tieba-floors {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.floor-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px dashed rgba(255,255,255,.07);
+  padding-bottom: 22px;
+  gap: 18px;
+}
+
+.floor-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.floor-author {
+  width: 110px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  padding-top: 6px;
 }
 
-/* =========================================================
-   ACTIONS
-   ========================================================= */
-
-.bottle-actions {
-  position: absolute;
-
-  z-index: 30;
-
-  top: 0;
-  right: -1px;
-
+.author-avatar {
+  width: 58px;
+  height: 58px;
+  background: #161412;
+  border: 1px solid rgba(255,255,255,.1);
   display: flex;
-  gap: 4px;
-
-  opacity: 0;
-
-  pointer-events: none;
-
-  transform: translateY(3px);
-
-  transition:
-    opacity .15s ease,
-    transform .15s ease;
-}
-
-.bottle-card:hover .bottle-actions {
-  opacity: 1;
-
-  pointer-events: auto;
-
-  transform: translateY(0);
-}
-
-.bottle-action {
-  width: 25px;
-  height: 25px;
-
-  display: flex;
-  justify-content: center;
   align-items: center;
-
-  color: #ead5aa;
-
-  background:
-    rgba(44,29,21,.88);
-
-  border-radius: 50%;
-
-  cursor: pointer;
-
-  box-shadow:
-    0 3px 5px rgba(0,0,0,.28);
-}
-
-.bottle-action:hover {
-  background:
-    rgba(73,46,29,.96);
-}
-
-.bottle-action svg {
-  width: 13px;
-  height: 13px;
-
-  fill: none;
-
-  stroke: currentColor;
-  stroke-width: 1.7;
-
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.bottle-card.dragging {
-  opacity: .5;
-}
-
-
-
-.cocktail-glass-svg {
-  position: absolute;
-  left: 50%;
-
-  width: 90px;
-  height: auto;
-
-  display: block;
-
-  transform: translateX(-50%);
-
-  overflow: visible;
-
-  pointer-events: none;
-  user-select: none;
-
-  flex: 0 0 auto;
-}
-
-
-/* =========================================================
-   COCKTAIL GLASS
-   ========================================================= */
-
-.bottle-visual {
-  position: relative;
-
-  /* width: 108px;
-  height: 158px; */
-
-  display: flex;
   justify-content: center;
-  align-items: flex-end;
-
-  transition:
-    transform .22s cubic-bezier(.2,.8,.25,1),
-    filter .22s ease;
+  box-shadow: 0 3px 8px rgba(0,0,0,.4);
+  margin-bottom: 8px;
+  color: var(--amber-glow);
+  font-family: serif;
+  font-size: 20px;
 }
 
-.bottle-card:hover .bottle-visual {
-  transform:
-    translateY(-12px)
-    rotate(var(--hover-rotate, 0deg))
-    scale(1.045);
-
-  filter:
-    drop-shadow(
-      0 15px 10px rgba(0,0,0,.30)
-    );
-}
-
-
-/* =========================================================
-   BOTTOM ACTION BUTTONS
-   ========================================================= */
-
-.cauldron-stage {
-  position: absolute;
-
-  z-index: 50;
-
-  left: 50%;
-  bottom: 20px;
-
-  transform: translateX(-50%);
-
-  /* width: 430px;
-  height: 260px; */
-
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-
-  gap: 250px;
-
-  pointer-events: none;
-}
-
-
-/* =========================================================
-   BUTTON
-   ========================================================= */
-
-.cauldron-button {
-  position: relative;
-
-  flex: 0 0 150px;
-
-  width: 150px;
-  height: auto;
-
-  margin: 0;
-  padding: 0;
-
-  border: 0;
-
-  background: transparent;
-
-  cursor: pointer;
-
-  pointer-events: auto;
-
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-
-  transform: translateY(0);
-
-  transition:
-    transform .22s ease,
-    filter .22s ease;
-}
-
-
-/* =========================================================
-   SHAKER IMAGE
-   ========================================================= */
-
-.cauldron-image {
-  display: block;
-
-  width: 150px;
-  height: auto;
-
-  max-height: 260px;
-
-  object-fit: contain;
-  object-position: center bottom;
-
-  user-select: none;
-
-  -webkit-user-drag: none;
-
-  pointer-events: none;
-
-}
-
-
-/* =========================================================
-   HOVER
-   ========================================================= */
-
-.cauldron-button:hover {
-  transform: translateY(-9px);
-}
-
-
-/* =========================================================
-   MODAL
-   ========================================================= */
-
-.cocktail-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px;
-  min-height: 0;
-  background:
-    rgba(20,14,11,.52);
-  backdrop-filter: blur(3px);
-}
-
-
-
-/* ================================
-   羊皮纸信笺：编辑 / 阅读共用
-   ================================ */
-
-.parchment {
-  position: relative;
-
-  width: 520px;
-  max-width: 760px;
-
-  height: min(100%, 100vh - 80px);
-  min-height: 0;
-  max-height: none;
-
-  display: flex;
-  flex-direction: column;
-
-  padding: 40px 40px 40px;
-
-  /* 羊皮纸底色 + 纸张自然晕染 */
-  background:
-    radial-gradient(
-      ellipse at 18% 12%,
-      rgba(255, 248, 214, 0.72) 0%,
-      rgba(255, 248, 214, 0) 34%
-    ),
-    radial-gradient(
-      ellipse at 84% 88%,
-      rgba(116, 69, 25, 0.13) 0%,
-      rgba(116, 69, 25, 0) 42%
-    ),
-    radial-gradient(
-      ellipse at 50% 50%,
-      rgba(255, 250, 222, 0.45) 0%,
-      rgba(196, 153, 82, 0.10) 100%
-    ),
-    linear-gradient(
-      135deg,
-      #e8d39e 0%,
-      #f2dfad 28%,
-      #ead29b 55%,
-      #dfc38a 100%
-    );
-
-  /* 完全去掉黑色边框 */
-  border: none;
-  outline: none;
-
-  /*
-   * 不使用厚重黑色外框。
-   * 这里只保留很轻的纸张接触感，
-   * 主要依靠 inset 表现纸张厚度。
-   */
-  box-shadow:
-    inset 0 0 42px rgba(105, 65, 25, 0.16),
-    inset 0 0 9px rgba(91, 53, 20, 0.10),
-    0 10px 24px rgba(45, 27, 13, 0.16);
-
-  color: #4a321e;
-
-  overflow: hidden;
-
-  /*
-   * 轻微的不规则纸边。
-   * 不使用硬直角黑框。
-   */
-  border-radius:
-    2px 3px 4px 2px /
-    3px 2px 3px 4px;
-}
-
-
-/* 羊皮纸内部的旧纸纹理 */
-.parchment::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(103, 69, 29, 0.025) 0px,
-      rgba(103, 69, 29, 0.025) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 250, 220, 0.035) 0px,
-      rgba(255, 250, 220, 0.035) 1px,
-      transparent 1px,
-      transparent 7px
-    );
-
-  mix-blend-mode: multiply;
-  opacity: 0.72;
-}
-
-
-/* 四周自然的旧纸边缘 */
-.parchment::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-
-  background:
-    linear-gradient(
-      to right,
-      rgba(103, 61, 22, 0.14),
-      transparent 7%,
-      transparent 93%,
-      rgba(103, 61, 22, 0.13)
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(103, 61, 22, 0.13),
-      transparent 8%,
-      transparent 92%,
-      rgba(103, 61, 22, 0.16)
-    );
-
-  box-shadow:
-    inset 0 0 35px rgba(91, 52, 18, 0.12);
-
-  opacity: 0.75;
-}
-
-
-
-.modal-close {
-  position: absolute;
-
-  z-index: 10;
-
-  top: 15px;
-  right: 17px;
-
-  width: 34px;
-  height: 34px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  color: #67513b;
-
-  background: transparent;
-
-  font-family: Georgia, serif;
-  font-size: 27px;
-  line-height: 1;
-
-  cursor: pointer;
-}
-
-.modal-close:hover {
-  color: #34251a;
-
-  transform:
-    rotate(5deg);
-}
-
-/* =========================================================
-   VIEW
-   ========================================================= */
-
-.view-panel {
-  flex: 1 1 auto;
-
-  display: flex;
-  flex-direction: column;
-
-  min-height: 0;
-  height: auto;
-
-  overflow: hidden;
-}
-
-
-#viewTitle {
-  margin:
-    0
-    0
-    25px;
-
-  padding:
-    0
-    0
-    17px;
-
-  color: #4b3929;
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.35;
-
-  position: relative;
-}
-
-#viewTitle::after {
-  content: "";
-
-  position: absolute;
-
-  left: 0;
-  bottom: 0;
-
-  width: 46%;
-  height: 7px;
-
-  background:
-    radial-gradient(
-      ellipse at 50% 50%,
-      rgba(101,75,43,.48) 0 20%,
-      rgba(101,75,43,.22) 21% 45%,
-      transparent 46%
-    );
-
-  background-size: 13px 5px;
-
-  transform: rotate(-.6deg);
-
-  opacity: .72;
-}
-
-
-.view-content {
-  flex: 1 1 auto;
-  min-height: 0;
-
-  color: #49392b;
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: clamp(16px, 1.35vw, 18px);
-  line-height: 1.9;
-
-  word-break: break-word;
+.author-drink-name {
+  font-size: 12px;
+  color: var(--amber-glow);
+  margin-bottom: 4px;
+  max-width: 110px;
   overflow-wrap: anywhere;
+}
 
+.level-badge {
+  font-size: 10px;
+  color: var(--ink-sub);
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.torn-paper-wrapper {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  filter: drop-shadow(0 5px 10px rgba(0,0,0,.45));
+}
+
+.washi-tape {
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 64px;
+  height: 16px;
+  background: rgba(212,163,106,.22);
+  border-left: 1px dotted rgba(255,255,255,.2);
+  border-right: 1px dotted rgba(255,255,255,.2);
+  transform: rotate(-2deg);
+  z-index: 2;
+}
+
+.torn-paper {
+  background: var(--paper-color);
+  padding: 18px 20px 22px;
+  position: relative;
+  background-image:
+    linear-gradient(135deg,var(--board-bg) 5px,transparent 0),
+    linear-gradient(225deg,var(--board-bg) 5px,transparent 0),
+    linear-gradient(45deg,var(--board-bg) 5px,transparent 0),
+    linear-gradient(315deg,var(--board-bg) 5px,transparent 0);
+  background-position: top left,top left,bottom left,bottom left;
+  background-size: 10px 10px;
+  background-repeat: repeat-x;
+}
+
+.paper-title {
+  color: var(--amber-glow);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.paper-text {
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-main);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+
+.paper-text img {
   max-width: 100%;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  padding-right: 8px;
-
-  scrollbar-width: none;
+  max-height: 360px;
+  object-fit: contain;
+  display: block;
+  margin: 12px 0;
 }
 
-.view-content::-webkit-scrollbar {
-  display: none;
+.paper-text p {
+  margin: 0 0 8px;
 }
 
+.paper-text a {
+  color: var(--amber-glow);
+}
 
-.view-source {
-  flex: 0 0 auto;
+.paper-text blockquote {
+  border-left: 2px solid var(--amber-glow);
+  padding-left: 12px;
+  color: var(--ink-sub);
+}
 
-  min-height: 25px;
+.polaroid-clip {
+  display: inline-block;
+  background: #1f1c19;
+  padding: 6px 6px 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 3px 8px rgba(0,0,0,.4);
+  margin-bottom: 12px;
+  max-width: 100%;
+}
 
-  margin-top: 16px;
-  padding-top: 10px;
+.polaroid-clip img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
 
+.tieba-tail {
   display: flex;
   justify-content: flex-end;
-  align-items: flex-end;
-
-  color:
-    rgba(75,56,39,.70);
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: 14px;
-  line-height: 1.4;
-
-  text-align: right;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  border-top: 1px dotted rgba(255,255,255,.06);
+  padding-top: 8px;
 }
 
-.view-source span {
-  position: relative;
-
-  padding-bottom: 5px;
+.floor-num {
+  color: var(--ink-sub);
+  font-weight: 600;
 }
 
-.view-source span::after {
-  content: "";
-
-  position: absolute;
-
-  left: 0;
-  right: 0;
-  bottom: 0;
-
-  height: 4px;
-
-  background:
-    radial-gradient(
-      ellipse,
-      rgba(94,68,39,.38) 0 28%,
-      transparent 30%
-    );
-
-  background-size: 11px 4px;
-
-  transform: rotate(-.5deg);
+.post-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
 }
 
-/* =========================================================
-   EDITOR
-   ========================================================= */
-
-.editor-title-wrap {
-  position: relative;
-
-  flex: 0 0 auto;
-
-  margin-bottom: 24px;
-  padding-bottom: 11px;
-}
-
-.editor-title {
-  display: block;
-
-  width: 100%;
-
-  padding:
-    0
-    0
-    5px;
-
-  color: #4b3929;
-
+.post-action {
   background: transparent;
-
-  border: 0;
-  outline: none;
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: 18px;
-  font-weight: 400;
-
-  line-height: 1.5;
+  color: var(--ink-faint);
+  font-size: 11px;
+  padding: 2px;
 }
 
-.editor-title-wrap::after {
-  content: "";
+.post-action:hover {
+  color: var(--amber-glow);
+}
 
-  position: absolute;
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-faint);
+  font-size: 13px;
+}
 
-  left: 0;
-  bottom: 0;
+/* 编辑器 */
 
-  width: 52%;
-  height: 7px;
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
 
-  background:
-    radial-gradient(
-      ellipse at 50% 50%,
-      rgba(102,75,43,.45) 0 20%,
-      rgba(102,75,43,.20) 21% 45%,
-      transparent 46%
-    );
+.editor-modal {
+  width: 100%;
+  max-width: 620px;
+  background: #24201c;
+  border: 1px solid rgba(212,163,106,.3);
+  box-shadow: 0 20px 70px rgba(0,0,0,.7);
+  padding: 25px;
+  position: relative;
+}
 
-  background-size: 13px 5px;
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed var(--chalk-line);
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
 
-  transform: rotate(-.5deg);
+.modal-header h2 {
+  font-size: 17px;
+  font-weight: normal;
+  color: var(--amber-glow);
+}
+
+.close-button {
+  background: transparent;
+  color: var(--ink-sub);
+  font-size: 22px;
+}
+
+.form-field {
+  margin-bottom: 17px;
+}
+
+.form-field label {
+  display: block;
+  color: var(--ink-sub);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  background: #171412;
+  color: var(--ink-main);
+  border: 1px solid rgba(255,255,255,.12);
+  padding: 10px 12px;
+  outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--amber-glow);
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.editor-toolbar button {
+  min-width: 32px;
+  padding: 6px 9px;
+  background: #332b23;
+  color: var(--ink-sub);
+  border: 1px solid rgba(255,255,255,.08);
+  font-size: 12px;
+}
+
+.editor-toolbar button:hover {
+  color: var(--amber-glow);
 }
 
 .editor-content {
-  flex: 1 1 auto;
-  min-height: 180px;
-
-  padding: 3px 8px 3px 0;
-
-  outline: none;
-
-  color: #49392b;
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: clamp(16px, 1.35vw, 18px);
-  line-height: 1.9;
-
-  word-break: break-word;
-
-  overflow-x: hidden;
+  min-height: 220px;
+  max-height: 45vh;
   overflow-y: auto;
-
-  scrollbar-width: none;
+  background: #171412;
+  border: 1px solid rgba(255,255,255,.12);
+  padding: 12px;
+  color: var(--ink-main);
+  font-size: 14px;
+  line-height: 1.8;
+  outline: none;
+  overflow-wrap: anywhere;
 }
 
-.editor-content::-webkit-scrollbar {
-  display: none;
+.editor-content:focus {
+  border-color: var(--amber-glow);
 }
 
-
-.editor-content img,
-.view-content img {
-  display: block;
-
-  width: auto;
+.editor-content img {
   max-width: 100%;
-  height: auto;
-
-  margin: 16px auto;
-
-  border-radius: 2px;
-  border: none;
-  box-shadow: none;
-
+  max-height: 300px;
   object-fit: contain;
 }
 
-
-.editor-source-row {
-  position: relative;
-
-  flex: 0 0 auto;
-
+.editor-footer {
   display: flex;
-  justify-content: flex-end;
-
-  margin-top: 10px;
-
-  padding-bottom: 7px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
 }
 
-.editor-source {
-  width: min(260px, 50%);
+.editor-hint {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
 
-  padding:
-    0
-    0
-    5px;
+.save-button {
+  background: #735537;
+  color: #fff0d6;
+  padding: 9px 22px;
+  border: 1px solid rgba(212,163,106,.4);
+  font-size: 13px;
+}
 
-  color:
-    rgba(74,55,39,.72);
+.save-button:hover {
+  background: #8a6742;
+}
 
+.cancel-button {
+  background: #332b23;
+  color: var(--ink-sub);
+  padding: 9px 18px;
+  font-size: 13px;
+}
+
+.view-modal {
+  max-width: 700px;
+}
+
+.view-content {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.view-content img {
+  max-width: 100%;
+}
+
+@media (max-width:600px) {
+  body {
+    padding: 15px 8px 40px;
+  }
+
+  .physical-board {
+    padding: 22px 13px 28px;
+  }
+
+  .floor-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .floor-author {
+    width: 100%;
+    flex-direction: row;
+    gap: 10px;
+    text-align: left;
+    align-items: center;
+  }
+
+  .author-avatar {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .author-drink-name {
+    margin: 0;
+  }
+
+  .torn-paper {
+    padding: 18px 13px 18px;
+  }
+
+  .tieba-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .editor-modal {
+    padding: 17px;
+  }
+
+  .editor-footer {
+    flex-wrap: wrap;
+  }
+}
+
+
+
+
+
+/* ==============================
+   贴吧底部发帖区域
+============================== */
+
+.board-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 0 8px;
+  margin-top: 8px;
+  border-top: 1px dashed rgba(255,255,255,.08);
+}
+
+.board-footer .new-post-button {
+  min-width: 150px;
+  padding: 11px 24px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.board-footer-note {
+  color: var(--ink-faint);
+  font-size: 11px;
+}
+
+/* ==============================
+   深色编辑窗口
+============================== */
+
+.editor-modal {
+  width: 100%;
+  max-width: 680px;
+  height: min(680px, 85vh);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px;
+  background: #24211e;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 20px 70px rgba(0,0,0,.7);
+  color: var(--ink-main);
+}
+
+.modal-header {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  border: 0;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.close-button {
   background: transparent;
+  color: var(--ink-faint);
+  font-size: 25px;
+}
 
+.close-button:hover {
+  color: var(--amber-glow);
+}
+
+/* 标题输入 */
+
+.editor-title-field {
+  margin-bottom: 12px;
+}
+
+.editor-title-field input {
+  width: 100%;
+  padding: 5px 0 12px;
+  color: var(--amber-glow);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  outline: none;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.editor-title-field input:focus {
+  border-bottom-color: rgba(212,163,106,.35);
+}
+
+/* 发布者 */
+
+.editor-author-field {
+  margin-bottom: 12px;
+}
+
+.editor-author-field input {
+  width: 100%;
+  padding: 4px 0;
+  color: var(--ink-sub);
+  background: transparent;
   border: 0;
   outline: none;
+  font-size: 12px;
+}
 
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
+/* 正文 */
 
-  font-size: 14px;
+.editor-body-field {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
 
+.editor-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.editor-toolbar button {
+  min-width: 26px;
+  padding: 5px;
+  color: var(--ink-sub);
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+}
+
+.editor-toolbar button:hover {
+  color: var(--amber-glow);
+}
+
+.editor-content {
+  flex: 1;
+  min-height: 150px;
+  max-height: none;
+  overflow-y: auto;
+  padding: 4px 0;
+  color: var(--ink-main);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.editor-content:focus {
+  border: 0;
+  outline: none;
+}
+
+/* 来源 */
+
+.editor-source-field {
+  margin-bottom: 12px;
+}
+
+.editor-source-field input {
+  width: 100%;
+  padding: 8px 0;
+  color: var(--ink-sub);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.08);
+  outline: none;
+  font-size: 12px;
   text-align: right;
 }
 
-.editor-source-row::after {
-  content: "";
-
-  position: absolute;
-
-  right: 0;
-  bottom: 0;
-
-  width: var(--source-line-width, 86px);
-  height: 6px;
-
-  background:
-    radial-gradient(
-      ellipse,
-      rgba(94,68,39,.38) 0 28%,
-      transparent 30%
-    );
-
-  background-size: 11px 4px;
-
-  transform: rotate(-.5deg);
-
-  pointer-events: none;
-}
-
-.source-measure {
-  position: absolute;
-
-  visibility: hidden;
-
-  white-space: pre;
-
-  font-family:
-    "STKaiti",
-    "KaiTi",
-    "FangSong",
-    serif;
-
-  font-size: 14px;
-}
-
-
-.editor-panel {
-  flex: 1 1 auto;
-
-  display: flex;
-  flex-direction: column;
-
-  min-height: 0;
-  height: auto;
-
-  overflow: hidden;
-}
-
-
-.editor-image-wrap {
-  position: relative;
-
-  display: block;
-
-  width: fit-content;
-  max-width: 100%;
-
-  margin: 16px auto;
-}
-
-.editor-image-wrap img {
-  display: block;
-
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-
-  margin: 0;
-
-  border: none;
-  box-shadow: none;
-  border-radius: 2px;
-}
-
-.editor-image-wrap.selected {
-  outline: 1px dashed rgba(103, 72, 39, .42);
-  outline-offset: 4px;
-}
-
-.editor-image-resize-handle {
-  position: absolute;
-
-  right: -6px;
-  bottom: -6px;
-
-  width: 14px;
-  height: 14px;
-
-  border-radius: 50%;
-
-  background: #795638;
-
-  box-shadow:
-    0 1px 3px rgba(50, 31, 19, .25);
-
-  cursor: nwse-resize;
-
-  opacity: 0;
-  transition: opacity .15s ease;
-}
-
-.editor-image-wrap.selected
-.editor-image-resize-handle {
-  opacity: 1;
-}
-
-
-/* =========================================================
-   EDITOR
-   ========================================================= */
+/* 底部操作 */
 
 .editor-footer {
   flex: 0 0 auto;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 14px;
-
-  margin-top: 8px;
-}
-
-.editor-footer .style-choices {
-  flex: 1 1 auto;
-
-  min-width: 0;
-
-  margin-top: 0;
-  padding-top: 0;
-}
-
-.editor-footer .editor-actions {
-  flex: 0 0 auto;
-
-  margin-top: 0;
-}
-
-
-/* =========================================================
-   ACTIONS
-   ========================================================= */
-
-.editor-actions {
-  flex: 0 0 auto;
-
   display: flex;
   justify-content: flex-end;
-  align-items: center;
-
-  gap: 8px;
-
+  gap: 10px;
   margin-top: 8px;
 }
 
-.icon-button {
-  width: 38px;
-  height: 38px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  color: #654d35;
-
-  background:
-    rgba(111,81,47,.08);
-
-  border-radius: 50%;
-
-  cursor: pointer;
-
-  transition:
-    background .15s ease,
-    transform .15s ease;
+@media (max-width: 600px) {
+  .editor-modal {
+    height: 85vh;
+    padding: 20px 17px;
+  }
 }
-
-.icon-button:hover {
-  background:
-    rgba(111,81,47,.17);
-
-  transform:
-    translateY(-1px);
-}
-
-.icon-button svg {
-  width: 18px;
-  height: 18px;
-
-  fill: none;
-
-  stroke: currentColor;
-  stroke-width: 1.5;
-
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* =========================================================
-   STYLE CHOICES
-   ========================================================= */
-
-.style-choices {
-  flex: 0 0 auto;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-
-  gap: 6px;
-
-  margin-top: 8px;
-  padding-top: 8px;
-
-  min-height: 40px;
-
-  overflow: visible;
-}
-
-.style-choices::-webkit-scrollbar {
-  display: none;
-}
-
-
-.style-choice {
-  position: relative;
-
-  flex: 0 0 32px;
-
-  width: 32px;
-  height: 32px;
-
-  padding: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #76563b;
-
-  background: transparent;
-
-  border:
-    1px solid transparent;
-
-  border-radius: 5px;
-
-  cursor: pointer;
-
-  transition:
-    color .14s ease,
-    background .14s ease,
-    border-color .14s ease;
-}
-
-.style-choice:hover {
-  color: #4d3522;
-
-  background:
-    rgba(92,66,38,.055);
-
-  border-color:
-    rgba(92,66,38,.12);
-}
-
-.style-choice.active {
-  color: #432d1c;
-
-  background:
-    rgba(92,66,38,.09);
-
-  border-color:
-    rgba(92,66,38,.25);
-}
-
-.style-choice.active::after {
-  content: "";
-
-  position: absolute;
-
-  left: 7px;
-  right: 7px;
-  bottom: 2px;
-
-  height: 2px;
-
-  border-radius: 1px;
-
-  background:
-    rgba(91,62,33,.42);
-}
-
-
-/* =========================================================
-   平面酒杯图标
-   使用完整 SVG mask，避免伪元素错位
-   ========================================================= */
-
-.style-glyph {
-  display: block;
-
-  width: 20px;
-  height: 20px;
-
-  flex: 0 0 20px;
-
-  background: currentColor;
-
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-
-/* 马天尼杯 */
-
-.martini-glyph {
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18M3 4l9 8 9-8M12 12v7M7 20h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18M3 4l9 8 9-8M12 12v7M7 20h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-
-/* Coupe */
-
-.coupe-glyph {
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 5c2 5 17 5 19 0M4 5h16M12 9v9M7 20h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 5c2 5 17 5 19 0M4 5h16M12 9v9M7 20h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-
-/* Highball */
-
-.highball-glyph {
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h12l-1.5 17h-9L6 3zM7 6h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h12l-1.5 17h-9L6 3zM7 6h10' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-
-/* Rocks */
-
-.rocks-glyph {
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16l-1 14H5L4 6zM5 9h14' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16l-1 14H5L4 6zM5 9h14' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-
-
-
-/* =========================================================
-   平面酒液颜色
-   ========================================================= */
-
-.color-glyph {
-  display: block;
-
-  width: 18px;
-  height: 12px;
-
-  flex: 0 0 18px;
-
-  border-radius: 2px;
-
-  border: none;
-
-  box-shadow: none;
-
-  transform: none;
-}
-
-
-/* 红 */
-
-.color-ruby {
-  background: #b83b4b;
-}
-
-
-/* 琥珀 */
-
-.color-amber {
-  background: #c78328;
-}
-
-
-/* 翡翠 */
-
-.color-emerald {
-  background: #3f8757;
-}
-
-
-/* 海蓝 */
-
-.color-ocean {
-  background: #397f9d;
-}
-
-
-/* 紫 */
-
-.color-violet {
-  background: #79508d;
-}
-
-
-/* 杯型与颜色之间的细分隔 */
-
-.style-divider {
-  width: 1px;
-  height: 17px;
-
-  flex: 0 0 1px;
-
-  margin:
-    0 4px;
-
-  background:
-    rgba(105,76,44,.14);
-}
-
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-
-
-
-#titleInput,
-#viewTitle {
-  color: #4b301b;
-}
-
-
-
-#editorContent {
-  color: #4a321e;
-  max-width: 100%;
-
-  max-height: none;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  padding-right: 8px;
-
-  scrollbar-width: none;
-}
-
-#viewContent {
-  color: #4a321e;
-  max-width: 100%;
-
-  max-height: none;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  padding-right: 8px;
-
-  scrollbar-width: none;
-}
-
-#editorContent::-webkit-scrollbar,
-#viewContent::-webkit-scrollbar {
-  display: none;
-}
-
-
-
-/******************** 返回 **********************/
-
-.back-home{
-  position:fixed;
-  top:20px;
-  right:20px;
-  z-index:100;
-  width:32px;
-  height:32px;
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-radius:8px;
-  color:#9A8F86;
-  text-decoration:none;
-  font-size:18px;
-  line-height:1;
-}
-
 
 </style>
 </head>
 
 <body>
 
-<div id="app">
+<div class="physical-board">
 
-  <main class="shop-stage">
+  <div class="nail tl"></div>
+  <div class="nail tr"></div>
+  <div class="nail bl"></div>
+  <div class="nail br"></div>
 
-    <section class="wall-scene" id="wallScene">
+  <header class="board-header">
 
-      <a class="back-home" href="../index.html" title="返回首页">⌂</a>
-
-      <div class="wall-seam one"></div>
-      <div class="wall-seam two"></div>
-
-      <!-- =====================================================
-           HANGING SIGN
-           ===================================================== -->
-
-      <iframe
+    <iframe
         class="title-sign-frame"
         src="assets/title-sign.html"
         title="恶魔酒馆木牌"
         scrolling="no"
-      ></iframe>
+    ></iframe>
 
-      <!-- =====================================================
-           COCKTAIL SHELVES
-           ===================================================== -->
 
-      <div
-        id="shelfScroll"
-        class="shelf-scroll-area"
-        aria-label="恶魔酒馆酒架"
-      >
-        <div
-          id="shelfRows"
-          class="shelf-rows"
-        ></div>
-      </div>
+    </header>
 
-      
+  <main class="tieba-floors" id="floorList"></main>
 
-      <!-- =====================================================
-           COCKTAIL SHAKER
-           ===================================================== -->
-
-      <div class="cauldron-stage">
-
-        <button
-          id="newCocktailButton"
-          class="cauldron-button"
-          type="button"
-          aria-label="调制新的记忆"
-          title="调制新的记忆"
-        >
-
-          <img
-            class="cauldron-image"
-            src="assets/shaker-1.png"
-            alt=""
-            draggable="false"
-          >
-
-        </button>
-
-        <button
-          id="newCocktailButton-2"
-          class="cauldron-button"
-          type="button"
-          aria-label="调制新的记忆"
-          title="调制新的记忆"
-        >
-
-          <img
-            class="cauldron-image"
-            src="assets/shaker-2.png"
-            alt=""
-            draggable="false"
-          >
-
-        </button>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- =======================================================
-       MODAL
-       ======================================================= -->
-
-  <div
-    id="cocktailModal"
-    class="cocktail-modal"
-    hidden
-  >
-
-    <div class="parchment">
-
-      <button
-        id="modalClose"
-        class="modal-close"
-        type="button"
-        aria-label="关闭"
-        title="关闭"
-      >×</button>
-
-      <!-- =====================================================
-           VIEW
-           ===================================================== -->
-
-      <section
-        id="viewPanel"
-        class="view-panel"
-        hidden
-      >
-
-        <h2 id="viewTitle"></h2>
-
-        <div
-          id="viewContent"
-          class="view-content"
-        ></div>
-
-        <div
-          id="viewSource"
-          class="view-source"
-        ></div>
-
-      </section>
-
-      <!-- =====================================================
-           EDITOR
-           ===================================================== -->
-
-      <section
-        id="editorPanel"
-        class="editor-panel"
-        hidden
-      >
-
-        <div class="editor-title-wrap">
-
-          <input
-            id="titleInput"
-            class="editor-title"
-            type="text"
-            autocomplete="off"
-          />
-
-        </div>
-
-        <div
-          id="editorContent"
-          class="editor-content"
-          contenteditable="true"
-          spellcheck="false"
-        ></div>
-
-        <div class="editor-source-row">
-
-          <input
-            id="sourceInput"
-            class="editor-source"
-            type="text"
-            autocomplete="off"
-          />
-
-          <span
-            id="sourceMeasure"
-            class="source-measure"
-            aria-hidden="true"
-          ></span>
-
-        </div>
-
-
-
-        <div class="editor-footer">
-
-          <div class="style-choices">
-
-            <button
-              class="style-choice active"
-              type="button"
-              data-shape="martini"
-              aria-label="马天尼杯"
-              title="马天尼杯"
-            >
-              <span class="style-glyph glass-glyph martini-glyph"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-shape="coupe"
-              aria-label="鸡尾酒杯"
-              title="鸡尾酒杯"
-            >
-              <span class="style-glyph glass-glyph coupe-glyph"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-shape="highball"
-              aria-label="长杯"
-              title="长杯"
-            >
-              <span class="style-glyph glass-glyph highball-glyph"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-shape="rocks"
-              aria-label="古典杯"
-              title="古典杯"
-            >
-              <span class="style-glyph glass-glyph rocks-glyph"></span>
-            </button>
-
-
-            <span class="style-divider"></span>
-
-
-            <button
-              class="style-choice active"
-              type="button"
-              data-color="ruby"
-              aria-label="红色"
-              title="红色"
-            >
-              <span class="color-glyph color-ruby"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-color="amber"
-              aria-label="琥珀色"
-              title="琥珀色"
-            >
-              <span class="color-glyph color-amber"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-color="emerald"
-              aria-label="翡翠色"
-              title="翡翠色"
-            >
-              <span class="color-glyph color-emerald"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-color="ocean"
-              aria-label="海蓝色"
-              title="海蓝色"
-            >
-              <span class="color-glyph color-ocean"></span>
-            </button>
-
-            <button
-              class="style-choice"
-              type="button"
-              data-color="violet"
-              aria-label="紫色"
-              title="紫色"
-            >
-              <span class="color-glyph color-violet"></span>
-            </button>
-
-          </div>
-
-            <div class="editor-actions">
-
-            <!-- image -->
-
-            <button
-              id="imageButton"
-              class="icon-button"
-              type="button"
-              aria-label="添加图片"
-              title="添加图片"
-            >
-
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3"
-                  y="4"
-                  width="18"
-                  height="16"
-                  rx="2"
-                ></rect>
-
-                <circle
-                  cx="8.5"
-                  cy="9"
-                  r="1.5"
-                ></circle>
-
-                <path
-                  d="M4.5 18l5.2-5.3 3.4 3.1 2.2-2.3 4.2 4.5"
-                ></path>
-              </svg>
-
-            </button>
-
-            <!-- save -->
-
-            <button
-              id="saveButton"
-              class="icon-button"
-              type="button"
-              aria-label="保存"
-              title="保存"
-            >
-
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="M5 4h12l3 3v13H4V4z"
-                ></path>
-
-                <path
-                  d="M8 4v6h8V4"
-                ></path>
-
-                <path
-                  d="M8 20v-6h8v6"
-                ></path>
-              </svg>
-
-            </button>
-
-          </div>
-
-        </div>
-
-        
-
-        <input
-          id="imageInput"
-          type="file"
-          accept="image/*"
-          hidden
-        />
-
-        <!--
-          保留上一版选择区域。
-          shape / color 现在对应不同鸡尾酒杯视觉。
-        -->
-
-        
-
-      </section>
-
-    </div>
-
+  <div class="board-footer">
+    <button class="new-post-button" id="newPostButton">
+        + 发表新帖
+    </button>
   </div>
 
 </div>
 
+<!-- 编辑窗口 -->
+
+<div class="modal-backdrop" id="editorModal" hidden>
+
+  <div class="editor-modal">
+
+    <div class="modal-header">
+        <button class="close-button" id="closeEditor">×</button>
+    </div>
+
+    <div class="form-field editor-title-field">
+        <input
+        id="postTitle"
+        maxlength="100"
+        autocomplete="off"
+        >
+    </div>
+
+    <div class="form-field editor-author-field">
+        <input
+        id="postAuthor"
+        maxlength="30"
+        autocomplete="off"
+        >
+    </div>
+
+    <div class="form-field editor-body-field">
+
+        <div class="editor-toolbar">
+        <button type="button" data-command="bold"><b>B</b></button>
+        <button type="button" data-command="italic"><i>I</i></button>
+        <button type="button" data-command="underline"><u>U</u></button>
+        <button type="button" data-command="insertUnorderedList">☷</button>
+        <button type="button" data-command="formatBlock" data-value="blockquote">❝</button>
+        <button type="button" id="insertImageButton">图片</button>
+        </div>
+
+        <div
+        class="editor-content"
+        id="postContent"
+        contenteditable="true"
+        spellcheck="false"
+        ></div>
+
+        <input type="file" id="imageInput" accept="image/*" hidden>
+
+    </div>
+
+    <div class="form-field editor-source-field">
+        <input
+        id="postSource"
+        autocomplete="off"
+        >
+    </div>
+
+    <div class="editor-footer">
+        <button class="cancel-button" id="cancelEditor">取消</button>
+        <button class="save-button" id="savePost">发表</button>
+    </div>
+
+    </div>
+</div>
+
+<!-- 阅读窗口 -->
+
+<div class="modal-backdrop" id="viewModal" hidden>
+
+  <div class="editor-modal view-modal">
+
+    <div class="modal-header">
+      <h2 id="viewTitle"></h2>
+      <button class="close-button" id="closeView">×</button>
+    </div>
+
+    <div class="view-content paper-text" id="viewContent"></div>
+
+    <div class="tieba-tail">
+      <span id="viewSource"></span>
+      <span id="viewTime"></span>
+    </div>
+
+    <div class="editor-footer">
+      <button class="cancel-button" id="viewDelete">撕掉纸条</button>
+      <button class="save-button" id="viewEdit">重新编辑</button>
+    </div>
+
+  </div>
+</div>
+
 <script>
 (() => {
-  "use strict";
+"use strict";
 
-  /* =========================================================
-     DATA
-     English-only path
-     ========================================================= */
+/* =========================
+   数据配置
+========================= */
 
-  const DATA_PATH =
-    "devils-tavern/cocktails.json";
+const DATA_PATH = "devils-tavern/cocktails.json";
+const IMAGE_DIR = "devils-tavern/images";
+const LOCAL_KEY = "devils-tavern-posts";
 
-  const IMAGE_DIR =
-    "devils-tavern/images";
+let posts = [];
+let editingId = null;
+let viewingId = null;
 
-  let cocktails = [];
+const $ = id => document.getElementById(id);
 
-  const pendingUploads = new Map();
+const els = {
+  floorList: $("floorList"),
+  editorModal: $("editorModal"),
+  viewModal: $("viewModal"),
+  title: $("postTitle"),
+  category: $("postCategory"),
+  author: $("postAuthor"),
+  content: $("postContent"),
+  source: $("postSource"),
+  imageInput: $("imageInput")
+};
 
-  let currentCocktailId = null;
 
-  let currentOriginalContent = "";
+function makeId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 9);
+}
 
-  let currentShape = "martini";
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-  let currentColor = "ruby";
+function formatTime(value) {
+  const date = new Date(value || Date.now());
 
-  let draggedCocktailId = null;
-
-  const els = {
-
-    shelfRows:
-      document.getElementById(
-        "shelfRows"
-      ),
-
-    shelfScroll:
-      document.getElementById(
-        "shelfScroll"
-      ),
-
-    newCocktailButton:
-      document.getElementById(
-        "newCocktailButton"
-      ),
-
-    cocktailModal:
-      document.getElementById(
-        "cocktailModal"
-      ),
-
-    modalClose:
-      document.getElementById(
-        "modalClose"
-      ),
-
-    viewPanel:
-      document.getElementById(
-        "viewPanel"
-      ),
-
-    viewTitle:
-      document.getElementById(
-        "viewTitle"
-      ),
-
-    viewContent:
-      document.getElementById(
-        "viewContent"
-      ),
-
-    viewSource:
-      document.getElementById(
-        "viewSource"
-      ),
-
-    editorPanel:
-      document.getElementById(
-        "editorPanel"
-      ),
-
-    titleInput:
-      document.getElementById(
-        "titleInput"
-      ),
-
-    editorContent:
-      document.getElementById(
-        "editorContent"
-      ),
-
-    sourceInput:
-      document.getElementById(
-        "sourceInput"
-      ),
-
-    sourceMeasure:
-      document.getElementById(
-        "sourceMeasure"
-      ),
-
-    imageButton:
-      document.getElementById(
-        "imageButton"
-      ),
-
-    imageInput:
-      document.getElementById(
-        "imageInput"
-      ),
-
-    saveButton:
-      document.getElementById(
-        "saveButton"
-      ),
-
-    styleChoices:
-      document.querySelector(
-        ".style-choices"
-      )
-
-  };
-
-  /* =========================================================
-     HELPERS
-     ========================================================= */
-
-  function makeId() {
-
-    return (
-      Date.now().toString(36) +
-      Math.random()
-        .toString(36)
-        .slice(2, 8)
-    );
-
+  if (Number.isNaN(date.getTime())) {
+    return "";
   }
 
-  function normalizeImagePath(src) {
+  const pad = n => String(n).padStart(2, "0");
 
-    if (!src) return "";
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
-    let p =
-      String(src).trim();
+/* =========================
+   数据读取和保存
+========================= */
 
-    if (
-      p.startsWith("data:")
-    ) {
-      return p;
-    }
-
-    p =
-      p.replace(/^\/+/, "");
-
-    p =
-      p.replace(
-        /^data\//,
-        ""
-      );
-
-    return p;
-
-  }
-
-
-  function isManagedImagePath(path) {
-    if (!path) {
-      return false;
-    }
-
-    const p =
-      String(path).trim()
-        .replace(/\\/g, "/");
-
-    const prefix =
-      `${IMAGE_DIR}/`;
-
-    /*
-    * 只允许删除：
-    * devils-tavern/images/xxx.webp
-    *
-    * 绝对路径、用户资源路径、
-    * 其他目录、data URL 一律禁止。
-    */
-    if (!p.startsWith(prefix)) {
-      return false;
-    }
-
-    const ref =
-      p.slice(prefix.length);
-
-    /*
-    * 只允许 images 目录下面的直接文件。
-    * 不允许 ../、子目录、绝对路径。
-    */
-    if (
-      !ref ||
-      ref.includes("/") ||
-      ref.includes("\\") ||
-      ref === "." ||
-      ref === ".."
-    ) {
-      return false;
-    }
-
-    return true;
-  }
-
-  function collectManagedImagePaths(
-    root
-  ) {
-    const paths =
-      new Set();
-
-    if (!root) {
-      return paths;
-    }
-
-    let container =
-      root;
-
-    if (
-      typeof root ===
-      "string"
-    ) {
-      const doc =
-        new DOMParser()
-          .parseFromString(
-            root,
-            "text/html"
-          );
-
-      container =
-        doc.body;
-    }
-
-    container
-      .querySelectorAll("img")
-      .forEach(img => {
-
-        const path =
-          normalizeImagePath(
-            img.dataset.localSrc ||
-            img.getAttribute("src") ||
-            ""
-          );
-
-        if (
-          isManagedImagePath(path)
-        ) {
-          paths.add(path);
-        }
-
-      });
-
-    return paths;
-  }
-
-  async function deleteUnusedManagedImages(
-    oldContent,
-    newContent
-  ) {
-    const oldPaths =
-      collectManagedImagePaths(
-        oldContent
-      );
-
-    const newPaths =
-      collectManagedImagePaths(
-        newContent
-      );
-
-    for (
-      const oldPath of oldPaths
-    ) {
-
-      if (
-        newPaths.has(oldPath)
-      ) {
-        continue;
-      }
-
-      if (
-        !isManagedImagePath(oldPath)
-      ) {
-        continue;
-      }
-
-      try {
-
-        await window.electronAPI
-          .deleteDataFile(
-            oldPath
-          );
-
-      } catch (error) {
-
-        console.warn(
-          "删除已废弃的本地图片失败：",
-          oldPath,
-          error
-        );
-
-      }
-    }
-  }
-
-
-
-  function escapeHtml(value) {
-
-    return String(
-      value ?? ""
-    )
-      .replace(
-        /&/g,
-        "&amp;"
-      )
-      .replace(
-        /</g,
-        "&lt;"
-      )
-      .replace(
-        />/g,
-        "&gt;"
-      )
-      .replace(
-        /"/g,
-        "&quot;"
-      )
-      .replace(
-        /'/g,
-        "&#039;"
-      );
-
-  }
-
-  function randomBetween(
-    min,
-    max
-  ) {
-
-    return Math.random() *
-      (max - min) +
-      min;
-
-  }
-
-  /* =========================================================
-     ELECTRON DATA
-     ========================================================= */
-
-  async function ensureDataDirs() {
-
-    if (!window.electronAPI) {
-      return;
-    }
-
+async function loadPosts() {
+  if (window.electronAPI) {
     try {
+      const raw = await window.electronAPI.readDataFile(DATA_PATH);
+      const parsed = JSON.parse(raw || "[]");
 
-      await window.electronAPI
-        .createDataDirectory(
-          "devils-tavern"
-        );
-
-    } catch {}
-
-    try {
-
-      await window.electronAPI
-        .createDataDirectory(
-          IMAGE_DIR
-        );
-
-    } catch {}
-
-  }
-
-  async function loadCocktails() {
-
-    if (!window.electronAPI) {
-
-      cocktails = [];
-
+      posts = Array.isArray(parsed) ? parsed : [];
       return;
-
+    } catch (error) {
+      console.error("读取酒馆数据失败", error);
     }
-
-    try {
-
-      const raw =
-        await window.electronAPI
-          .readDataFile(
-            DATA_PATH
-          );
-
-      const parsed =
-        JSON.parse(
-          raw || "[]"
-        );
-
-      cocktails =
-        Array.isArray(parsed)
-          ? parsed
-          : [];
-
-    } catch {
-
-      cocktails = [];
-
-    }
-
   }
 
-  async function saveCocktails() {
-
-    if (!window.electronAPI) {
-      return;
-    }
-
-    await window.electronAPI
-      .writeDataFile(
-        DATA_PATH,
-        JSON.stringify(
-          cocktails,
-          null,
-          2
-        )
-      );
-
+  try {
+    posts = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+    if (!Array.isArray(posts)) posts = [];
+  } catch {
+    posts = [];
   }
+}
 
-  /* =========================================================
-     IMAGE HANDLING
-     ========================================================= */
+async function savePosts() {
+  const json = JSON.stringify(posts, null, 2);
 
-  function fileToDataURL(file) {
-
-    return new Promise(
-      (resolve, reject) => {
-
-        const reader =
-          new FileReader();
-
-        reader.onload =
-          () => resolve(
-            reader.result
-          );
-
-        reader.onerror =
-          reject;
-
-        reader.readAsDataURL(
-          file
-        );
-
-      }
-    );
-
+  if (window.electronAPI) {
+    await window.electronAPI.writeDataFile(DATA_PATH, json);
+  } else {
+    localStorage.setItem(LOCAL_KEY, json);
   }
+}
 
-  function dataURLToBlob(
-    dataURL
-  ) {
+async function ensureDirectories() {
+  if (!window.electronAPI) return;
 
-    const parts =
-      dataURL.split(",");
-
-    const mimeMatch =
-      parts[0].match(
-        /:(.*?);/
-      );
-
-    const mime =
-      mimeMatch
-        ? mimeMatch[1]
-        : "image/png";
-
-    const binary =
-      atob(parts[1]);
-
-    const bytes =
-      new Uint8Array(
-        binary.length
-      );
-
-    for (
-      let i = 0;
-      i < binary.length;
-      i++
-    ) {
-
-      bytes[i] =
-        binary.charCodeAt(i);
-
-    }
-
-    return new Blob(
-      [bytes],
-      {
-        type: mime
-      }
-    );
-
+  try {
+    await window.electronAPI.createDataDirectory("devils-tavern");
+    await window.electronAPI.createDataDirectory(IMAGE_DIR);
+  } catch (error) {
+    console.warn("创建数据目录失败", error);
   }
+}
 
-  async function imageToBlob(
-    file
-  ) {
+/* =========================
+   图片处理
+========================= */
 
-    const dataURL =
-      await fileToDataURL(
-        file
-      );
+async function imageToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
 
-    const img =
-      new Image();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
 
+    reader.readAsDataURL(file);
+  });
+}
+
+async function insertImage(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+
+  try {
+    const dataURL = await imageToDataURL(file);
+
+    const img = document.createElement("img");
     img.src = dataURL;
+    img.alt = file.name || "图片";
 
-    await img.decode();
+    els.content.focus();
 
-    const max = 2200;
+    const selection = window.getSelection();
 
-    const scale =
-      Math.min(
-        1,
-        max /
-          img.naturalWidth,
-        max /
-          img.naturalHeight
-      );
-
-    const canvas =
-      document.createElement(
-        "canvas"
-      );
-
-    canvas.width =
-      Math.max(
-        1,
-        Math.round(
-          img.naturalWidth *
-          scale
-        )
-      );
-
-    canvas.height =
-      Math.max(
-        1,
-        Math.round(
-          img.naturalHeight *
-          scale
-        )
-      );
-
-    const ctx =
-      canvas.getContext(
-        "2d"
-      );
-
-    ctx.drawImage(
-      img,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-
-    const webp =
-      await new Promise(
-        resolve => {
-
-          canvas.toBlob(
-            resolve,
-            "image/webp",
-            .90
-          );
-
-        }
-      );
-
-    if (webp) {
-
-      return {
-
-        blob: webp,
-
-        dataURL:
-          canvas.toDataURL(
-            "image/webp",
-            .90
-          )
-
-      };
-
-    }
-
-    return {
-
-      blob:
-        dataURLToBlob(
-          dataURL
-        ),
-
-      dataURL
-
-    };
-
-  }
-
-
-  /* =========================================================
-     HYDRATE IMAGES
-     ========================================================= */
-
-  async function hydrateImages(
-    root
-  ) {
-
-    if (!root) return;
-
-    const images =
-      [
-        ...root.querySelectorAll(
-          "img"
-        )
-      ];
-
-    for (
-      const img of images
-    ) {
-
-      const localPath =
-        normalizeImagePath(
-          img.dataset.localSrc ||
-          img.getAttribute(
-            "src"
-          ) ||
-          ""
-        );
-
-      if (
-        !localPath ||
-        localPath.startsWith(
-          "data:"
-        )
-      ) {
-        continue;
-      }
-
-      img.dataset.localSrc =
-        localPath;
-
-      if (
-        window.electronAPI &&
-        window.electronAPI.readDataURL
-      ) {
-
-        try {
-
-          const dataURL =
-            await window.electronAPI
-              .readDataURL(
-                localPath
-              );
-
-          img.src =
-            dataURL;
-
-        } catch {}
-
-      }
-
-    }
-
-  }
-
-  async function finalizePendingUploads(
-    root,
-    potionId
-  ) {
-    const images =
-      [
-        ...root.querySelectorAll(
-          "img[data-pending-upload]"
-        )
-      ];
-
-    for (
-      const img of images
-    ) {
-      const token =
-        img.dataset.pendingUpload;
-
-      const pending =
-        pendingUploads.get(
-          token
-        );
-
-      if (!pending) {
-        continue;
-      }
-
-      const path =
-        `${IMAGE_DIR}/${potionId}-${Date.now()}-${makeId()}.webp`;
-
-      await window.electronAPI
-        .writeDataBinary(
-          path,
-          pending.blob
-        );
-
-      img.dataset.localSrc =
-        path;
-
-      img.removeAttribute(
-        "data-pending-upload"
-      );
-
-      pendingUploads.delete(
-        token
-      );
-    }
-  }
-
-  function normalizeEditorImages(
-    root
-  ) {
-
-    const clone =
-      root.cloneNode(true);
-
-    clone
-      .querySelectorAll(
-        ".editor-image-resize-handle"
-      )
-      .forEach(
-        handle => {
-          handle.remove();
-        }
-      );
-
-    clone
-      .querySelectorAll(
-        ".editor-image-wrap"
-      )
-      .forEach(
-        wrap => {
-
-          const img =
-            wrap.querySelector(
-              "img"
-            );
-
-          if (!img) {
-            wrap.remove();
-            return;
-          }
-
-          wrap.parentNode.insertBefore(
-            img,
-            wrap
-          );
-
-          wrap.remove();
-
-        }
-      );
-
-    clone
-      .querySelectorAll(
-        "img"
-      )
-      .forEach(
-        img => {
-
-          const local =
-            img.dataset.localSrc ||
-            normalizeImagePath(
-              img.getAttribute(
-                "src"
-              ) || ""
-            );
-
-          if (
-            local &&
-            !local.startsWith(
-              "data:"
-            )
-          ) {
-
-            img.setAttribute(
-              "src",
-              local
-            );
-
-          }
-
-          img.removeAttribute(
-            "data-local-src"
-          );
-
-        }
-      );
-
-    return clone.innerHTML;
-
-  }
-
-  /* =========================================================
-     COCKTAIL DATA
-     ========================================================= */
-
-  function getDrinkClass(
-    color
-  ) {
-
-    return {
-      ruby:
-        "drink-ruby",
-
-      amber:
-        "drink-amber",
-
-      emerald:
-        "drink-emerald",
-
-      ocean:
-        "drink-ocean",
-
-      violet:
-        "drink-violet"
-
-    }[
-      color
-    ] || "drink-ruby";
-
-  }
-
-
-const SHELF_WIDTH = 1300;
-/*
- * 木架两端不给酒杯使用的安全区域。
- * 酒杯最外侧必须留出这部分距离。
- */
-const SHELF_SIDE_PADDING = 55;
-
-/*
- * 每个酒杯占用的水平空间。
- * 包括酒杯本身 + 杯与杯之间的间距。
- */
-const GLASS_SLOT_WIDTH = 125;
-
-/*
- * 每排最少酒杯。
- */
-const MIN_GLASS_COUNT = 6;
-
-/*
- * 每排最多酒杯。
- */
-const MAX_GLASS_COUNT = 12;
-
-function getBottleSlotCount() {
-
-  /*
-   * 木架真正可以摆放酒杯的区域。
-   *
-   * 左右各扣掉 SHELF_SIDE_PADDING。
-   */
-  const usableWidth =
-    SHELF_WIDTH -
-    SHELF_SIDE_PADDING * 2;
-
-  /*
-   * 根据可用宽度自动计算数量。
-   */
-  const count =
-    Math.floor(
-      usableWidth / GLASS_SLOT_WIDTH
-    );
-
-  return Math.max(
-    MIN_GLASS_COUNT,
-    Math.min(
-      MAX_GLASS_COUNT,
-      count
-    )
-  );
-}
-
-
-/* =========================================================
-   COCKTAIL GLASS SVG SYSTEM
-   ========================================================= */
-
-let cocktailGlassSpritePromise = null;
-
-function loadCocktailGlassSprite() {
-  if (cocktailGlassSpritePromise) {
-    return cocktailGlassSpritePromise;
-  }
-
-  cocktailGlassSpritePromise = fetch(
-    "assets/cocktail-glasses.svg"
-  )
-    .then(response => {
-      if (!response.ok) {
-        throw new Error(
-          `无法加载酒杯 SVG：${response.status}`
-        );
-      }
-
-      return response.text();
-    })
-
-    .then(text => {
-      const parser = new DOMParser();
-
-      const parsedDocument =
-        parser.parseFromString(
-          text,
-          "image/svg+xml"
-        );
-
-      /*
-       * XML / SVG 解析失败时，
-       * Chromium 会返回 parsererror 文档。
-       */
-      const parserError =
-        parsedDocument.querySelector(
-          "parsererror"
-        );
-
-      if (parserError) {
-        console.error(
-          "[Devils Tavern] SVG XML 解析错误：",
-          parserError.textContent
-        );
-
-        throw new Error(
-          "cocktail-glasses.svg XML 解析失败"
-        );
-      }
-
-      const svg =
-        parsedDocument.documentElement;
-
-      if (
-        !svg ||
-        svg.namespaceURI !==
-          "http://www.w3.org/2000/svg" ||
-        svg.localName !== "svg"
-      ) {
-        throw new Error(
-          "cocktail-glasses.svg 根节点不是 SVG"
-        );
-      }
-
-      /*
-       * 把 SVG 文件中的 defs / symbols
-       * 导入当前 HTML 文档。
-       */
-      const sprite =
-        window.document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "svg"
-        );
-
-      sprite.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
-      sprite.setAttribute(
-        "width",
-        "0"
-      );
-
-      sprite.setAttribute(
-        "height",
-        "0"
-      );
-
-      sprite.style.position =
-        "absolute";
-
-      sprite.style.width =
-        "0";
-
-      sprite.style.height =
-        "0";
-
-      sprite.style.overflow =
-        "hidden";
-
-      sprite.style.pointerEvents =
-        "none";
-
-      /*
-       * 不使用 display:none。
-       * 保证 SVG paint server / symbol
-       * 在 Chromium 中保持可解析状态。
-       */
-      for (
-        const child of svg.childNodes
-      ) {
-        sprite.appendChild(
-          window.document.importNode(
-            child,
-            true
-          )
-        );
-      }
-
-      window.document.body.appendChild(
-        sprite
-      );
-
-      console.log(
-        "[Devils Tavern] 酒杯 SVG sprite 已加载"
-      );
-
-      return sprite;
-    })
-
-    .catch(error => {
-      cocktailGlassSpritePromise = null;
-
-      console.error(
-        "[Devils Tavern] 酒杯 SVG 加载失败",
-        error
-      );
-
-      throw error;
-    });
-
-  return cocktailGlassSpritePromise;
-}
-
-
-function createCocktailGlass(cocktail) {
-  const allowedShapes = new Set([
-    "martini",
-    "coupe",
-    "highball",
-    "rocks"
-  ]);
-
-  const shape =
-    allowedShapes.has(cocktail.shape)
-      ? cocktail.shape
-      : "martini";
-
-  const svg =
-    document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "svg"
-    );
-
-  svg.classList.add(
-    "cocktail-glass-svg"
-  );
-
-  svg.setAttribute(
-    "viewBox",
-    "0 0 108 158"
-  );
-
-  svg.setAttribute(
-    "aria-hidden",
-    "true"
-  );
-
-  svg.setAttribute(
-    "focusable",
-    "false"
-  );
-
-  const drinkColors = {
-    ruby: "#a9474f",
-    amber: "#c28a3f",
-    emerald: "#557f68",
-    ocean: "#4b8993",
-    violet: "#805f80"
-  };
-
-  const color =
-    drinkColors[cocktail.color]
-      ? cocktail.color
-      : "ruby";
-
-  svg.style.setProperty(
-    "--drink-color",
-    drinkColors[color]
-  );
-
-  const use =
-    document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "use"
-    );
-
-  const symbolId =
-    `#glass-${shape}`;
-
-  use.setAttribute(
-    "href",
-    symbolId
-  );
-
-  use.setAttributeNS(
-    "http://www.w3.org/1999/xlink",
-    "xlink:href",
-    symbolId
-  );
-
-  svg.appendChild(use);
-
-  return svg;
-}
-
-
-
-  /* =========================================================
-     COCKTAIL CARD
-     ========================================================= */
-
-  function createBottleCard(
-    cocktail
-  ) {
-
-    const slot =
-      document.createElement(
-        "div"
-      );
-
-    slot.className =
-      "bottle-slot";
-
-    slot.style.setProperty(
-      "--tilt",
-      `${randomBetween(-2.3, 2.3).toFixed(2)}deg`
-    );
-
-    slot.style.setProperty(
-      "--lift",
-      `${randomBetween(-3, 3).toFixed(1)}px`
-    );
-
-    const card =
-      document.createElement(
-        "div"
-      );
-
-    card.className =
-      "bottle-card";
-
-    card.draggable = true;
-
-    card.dataset.id =
-      cocktail.id;
-
-    const visual =
-      document.createElement(
-        "div"
-      );
-
-    visual.className =
-      "bottle-visual";
-
-    visual.style.setProperty(
-      "--hover-rotate",
-      `${randomBetween(-1.5, 1.5).toFixed(2)}deg`
-    );
-
-    visual.appendChild(
-      createCocktailGlass(
-        cocktail
-      )
-    );
-
-    if (
-      cocktail.title
-    ) {
-      
-      /*  这是一杯酒的标题小标签，不好看，我暂时注释掉，回头再琢磨怎么改。
-
-      const label =
-        document.createElement(
-          "div"
-        );
-
-      label.className =
-        "bottle-label";
-
-      label.textContent =
-        cocktail.title;
-
-      visual.appendChild(
-        label
-      );
-
-      */
-
-    }
-
-    const actions =
-      document.createElement(
-        "div"
-      );
-
-    actions.className =
-      "bottle-actions";
-
-    actions.innerHTML = `
-
-      <button
-        class="bottle-action edit-action"
-        type="button"
-        title="编辑"
-        aria-label="编辑"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M4 20h4L19 9l-4-4L4 16v4z"></path>
-          <path d="M13.5 6.5l4 4"></path>
-        </svg>
-      </button>
-
-      <button
-        class="bottle-action delete-action"
-        type="button"
-        title="删除"
-        aria-label="删除"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M5 7h14"></path>
-          <path d="M9 7V4h6v3"></path>
-          <path d="M7 7l1 13h8l1-13"></path>
-          <path d="M10 11v5"></path>
-          <path d="M14 11v5"></path>
-        </svg>
-      </button>
-
-    `;
-
-    card.appendChild(
-      visual
-    );
-
-    card.appendChild(
-      actions
-    );
-
-    slot.appendChild(
-      card
-    );
-
-    card.addEventListener(
-      "click",
-      event => {
-
-        if (
-          event.target.closest(
-            ".bottle-action"
-          )
-        ) {
-          return;
-        }
-
-        openView(
-          cocktail.id
-        );
-
-      }
-    );
-
-    card
-      .querySelector(
-        ".edit-action"
-      )
-      .addEventListener(
-        "click",
-        event => {
-
-          event.stopPropagation();
-
-          openEditor(
-            cocktail.id
-          );
-
-        }
-      );
-
-    card
-      .querySelector(
-        ".delete-action"
-      )
-      .addEventListener(
-        "click",
-        async event => {
-
-          event.stopPropagation();
-
-          await deleteCocktail(
-            cocktail.id
-          );
-
-        }
-      );
-
-    /* =====================================================
-       DRAG
-       ===================================================== */
-
-    card.addEventListener(
-      "dragstart",
-      event => {
-
-        draggedCocktailId =
-          cocktail.id;
-
-        card.classList.add(
-          "dragging"
-        );
-
-        event.dataTransfer
-          .effectAllowed =
-          "move";
-
-        event.dataTransfer
-          .setData(
-            "text/plain",
-            cocktail.id
-          );
-
-      }
-    );
-
-    card.addEventListener(
-      "dragend",
-      () => {
-
-        draggedCocktailId =
-          null;
-
-        card.classList.remove(
-          "dragging"
-        );
-
-      }
-    );
-
-    return slot;
-
-  }
-
-
-
-/* =========================================================
-   SHELF
-   ========================================================= */
-
-function renderShelf() {
-
-  els.shelfRows.innerHTML = "";
-
-  const perRow = getBottleSlotCount();
-
-  if (!cocktails.length) {
-    return;
-  }
-
-  for (
-    let i = 0;
-    i < cocktails.length;
-    i += perRow
-  ) {
-
-    const row = document.createElement("div");
-
-    row.className = "shelf-row";
-
-
-    /*
-     * 酒架
-     * 放在后面，只负责提供置物面。
-     */
-    const shelfFrame = document.createElement("iframe");
-
-    shelfFrame.className = "shelf-frame";
-    shelfFrame.src = "assets/shelf.html";
-    shelfFrame.title = "恶魔酒馆酒架";
-    shelfFrame.setAttribute("scrolling", "no");
-
-    row.appendChild(shelfFrame);
-
-
-    /*
-     * 酒瓶
-     * 放在酒架前面。
-     */
-    const group = cocktails.slice(
-      i,
-      i + perRow
-    );
-
-    group.forEach(
-      cocktail => {
-
-        const bottle = createBottleCard(
-          cocktail
-        );
-
-        row.appendChild(bottle);
-
-      }
-    );
-
-    els.shelfRows.appendChild(row);
-
-  }
-
-}
-
-  /* =========================================================
-     DRAG / DROP
-     ========================================================= */
-
-  els.shelfScroll.addEventListener(
-    "dragover",
-    event => {
-
-      event.preventDefault();
-
-      event.dataTransfer.dropEffect =
-        "move";
-
-    }
-  );
-
-
-  let shelfWheelLocked = false;
-  let shelfCurrentRow = 0;
-
-  els.shelfScroll.addEventListener(
-    "wheel",
-    event => {
-
-      if (event.deltaY === 0) {
-        return;
-      }
-
-      event.preventDefault();
-
-      if (shelfWheelLocked) {
-        return;
-      }
-
-      const rows = [
-        ...els.shelfRows.querySelectorAll(
-          ".shelf-row"
-        )
-      ];
-
-      if (!rows.length) {
-        return;
-      }
-
-      /*
-      * 一次显示三行。
-      *
-      * 最后允许到达的位置：
-      * 倒数第三行在顶部。
-      */
-      const maxRow =
-        Math.max(
-          0,
-          rows.length - 3
-        );
-
-      const direction =
-        event.deltaY > 0 ? 1 : -1;
-
-      const nextRow =
-        Math.max(
-          0,
-          Math.min(
-            maxRow,
-            shelfCurrentRow + direction
-          )
-        );
-
-      /*
-      * 已经到最顶部或最底部：
-      * 完全不移动。
-      */
-      if (nextRow === shelfCurrentRow) {
-        return;
-      }
-
-      shelfCurrentRow = nextRow;
-
-      shelfWheelLocked = true;
-
-      els.shelfScroll.scrollTo({
-        top: rows[shelfCurrentRow].offsetTop,
-        behavior: "smooth"
-      });
-
-      setTimeout(
-        () => {
-          shelfWheelLocked = false;
-        },
-        450
-      );
-
-    },
-    {
-      passive: false
-    }
-  );
-
-  
-  els.shelfScroll.addEventListener(
-    "drop",
-    async event => {
-
-      event.preventDefault();
-
-      const sourceId =
-        event.dataTransfer
-          .getData(
-            "text/plain"
-          ) ||
-        draggedCocktailId;
-
-      if (!sourceId) {
-        return;
-      }
-
-      const cards =
-        [
-          ...els.shelfRows
-            .querySelectorAll(
-              ".bottle-card"
-            )
-        ];
-
-      let targetCard =
-        null;
-
-      let bestDistance =
-        Infinity;
-
-      for (
-        const card of cards
-      ) {
-
-        if (
-          card.dataset.id ===
-          sourceId
-        ) {
-          continue;
-        }
-
-        const rect =
-          card.getBoundingClientRect();
-
-        const centerX =
-          rect.left +
-          rect.width / 2;
-
-        const centerY =
-          rect.top +
-          rect.height / 2;
-
-        const distance =
-          Math.hypot(
-            event.clientX -
-              centerX,
-            event.clientY -
-              centerY
-          );
-
-        if (
-          distance <
-          bestDistance
-        ) {
-
-          bestDistance =
-            distance;
-
-          targetCard =
-            card;
-
-        }
-
-      }
-
-      if (
-        !targetCard
-      ) {
-        return;
-      }
-
-      const targetId =
-        targetCard.dataset.id;
-
-      const sourceIndex =
-        cocktails.findIndex(
-          p =>
-            p.id ===
-            sourceId
-        );
-
-      if (
-        sourceIndex < 0
-      ) {
-        return;
-      }
-
-      const [
-        moved
-      ] =
-        cocktails.splice(
-          sourceIndex,
-          1
-        );
-
-      let targetIndex =
-        cocktails.findIndex(
-          p =>
-            p.id ===
-            targetId
-        );
-
-      if (
-        targetIndex < 0
-      ) {
-
-        cocktails.push(
-          moved
-        );
-
-      } else {
-
-        const rect =
-          targetCard
-            .getBoundingClientRect();
-
-        const before =
-          event.clientX <
-          rect.left +
-          rect.width / 2;
-
-        if (
-          !before
-        ) {
-          targetIndex += 1;
-        }
-
-        cocktails.splice(
-          targetIndex,
-          0,
-          moved
-        );
-
-      }
-
-      await saveCocktails();
-
-      renderShelf();
-
-    }
-  );
-
-  /* =========================================================
-     MODAL
-     ========================================================= */
-
-  function openModal() {
-
-    els.cocktailModal.hidden =
-      false;
-
-    document.body.style.overflow =
-      "hidden";
-
-  }
-
-
-function fitParchmentToContent(root, panel) {
-  const parchment =
-    els.cocktailModal.querySelector(
-      ".parchment"
-    );
-
-  if (!parchment || !root || !panel) {
-    return;
-  }
-
-  /*
-   * --------------------------------------------------
-   * 1. 根据图片决定纸张宽度
-   * --------------------------------------------------
-   */
-
-  parchment.style.width = "auto";
-  parchment.style.height = "auto";
-
-  const images = [
-    ...root.querySelectorAll("img")
-  ];
-
-  let imageWidth = 0;
-
-  images.forEach(img => {
-    const inlineWidth =
-      parseFloat(
-        img.style.width
-      );
-
-    const naturalWidth =
-      img.naturalWidth || 0;
-
-    const actualWidth =
-      Number.isFinite(inlineWidth)
-        ? inlineWidth
-        : (
-            naturalWidth ||
-            img.getBoundingClientRect().width
-          );
-
-    imageWidth =
-      Math.max(
-        imageWidth,
-        actualWidth || 0
-      );
-  });
-
-  const horizontalPadding = 116;
-
-  const desiredWidth =
-    imageWidth > 0
-      ? imageWidth + horizontalPadding
-      : 560;
-
-  const finalWidth =
-    Math.max(
-      520,
-      Math.min(
-        760,
-        desiredWidth
-      )
-    );
-
-  parchment.style.width =
-    `${Math.round(finalWidth)}px`;
-
-
-  /*
-   * --------------------------------------------------
-   * 2. 先恢复 flex 布局
-   * --------------------------------------------------
-   */
-
-  root.style.flex = "";
-  root.style.overflowY = "";
-
-
-  /*
-   * --------------------------------------------------
-   * 3. 计算“自然高度”
-   *
-   * 这里故意不使用 panel.scrollHeight，
-   * 因为它会把正文的全部滚动内容算进去。
-   *
-   * 我们只让 parchment 根据当前内容自然长高。
-   * 超过最大高度以后，再让 root 自己滚动。
-   * --------------------------------------------------
-   */
-
-  const panelChildren = [
-    ...panel.children
-  ].filter(
-    element =>
-      !element.hidden
-  );
-
-  let naturalPanelHeight = 0;
-
-  panelChildren.forEach(element => {
-    naturalPanelHeight +=
-      element.getBoundingClientRect().height;
-
-    const style =
-      getComputedStyle(element);
-
-    naturalPanelHeight +=
-      parseFloat(style.marginTop) || 0;
-
-    naturalPanelHeight +=
-      parseFloat(style.marginBottom) || 0;
-  });
-
-
-  /*
-   * parchment 的上下 padding：
-   * 46 + 42 = 88
-   */
-  const parchmentVerticalPadding = 88;
-
-  const naturalHeight =
-    naturalPanelHeight +
-    parchmentVerticalPadding;
-
-
-  /*
-   * --------------------------------------------------
-   * 4. 纸张最大高度
-   *
-   * 只有到了这里才使用屏幕高度。
-   * 屏幕只是“安全上限”，不是正常尺寸来源。
-   * --------------------------------------------------
-   */
-
-  const maxHeight =
-    window.innerHeight - 80;
-
-
-  /*
-   * 至少保持一个舒服的小矩形。
-   */
-  const finalHeight =
-    Math.max(
-      280,
-      Math.min(
-        naturalHeight,
-        maxHeight
-      )
-    );
-
-  parchment.style.height =
-    `${Math.round(finalHeight)}px`;
-
-
-  /*
-   * --------------------------------------------------
-   * 5. 只有正文超过可用空间时才滚动
-   *
-   * 恢复 flex 后：
-   *
-   * root = 1 1 auto
-   * root = min-height: 0
-   * root = overflow-y: auto
-   *
-   * 所以 source / footer 会留在下面。
-   * --------------------------------------------------
-   */
-
-  const contentIsTooTall =
-    root.scrollHeight >
-    root.clientHeight;
-
-  root.style.overflowY =
-    contentIsTooTall
-      ? "auto"
-      : "visible";
-}
-
-  function closeModal() {
-    
-    pendingUploads.clear();
-
-    els.cocktailModal.hidden =
-      true;
-
-    document.body.style.overflow =
-      "";
-
-    currentCocktailId =
-      null;
-
-  }
-
-  els.modalClose.addEventListener(
-    "click",
-    closeModal
-  );
-
-  els.cocktailModal.addEventListener(
-    "click",
-    event => {
-
-      if (
-        event.target ===
-        els.cocktailModal
-      ) {
-
-        closeModal();
-
-      }
-
-    }
-  );
-
-  /* =========================================================
-     VIEW
-     ========================================================= */
-
-  async function openView(
-    id
-  ) {
-
-    const cocktail =
-      cocktails.find(
-        p =>
-          p.id === id
-      );
-
-    if (!cocktail) {
-      return;
-    }
-
-    currentCocktailId =
-      id;
-
-    els.editorPanel.hidden =
-      true;
-
-    els.viewPanel.hidden =
-      false;
-
-    els.viewTitle.textContent =
-      cocktail.title || "";
-
-    els.viewContent.innerHTML =
-      cocktail.content || "";
-
-    els.viewSource.innerHTML =
-      cocktail.source
-        ? `<span>${escapeHtml(
-            cocktail.source
-          )}</span>`
-        : "";
-
-    await hydrateImages(
-      els.viewContent
-    );
-
-    openModal();
-
-    requestAnimationFrame(
-      () => {
-        fitParchmentToContent(
-          els.viewContent,
-          els.viewPanel
-        );
-      }
-    );
-
-  }
-
-  /* =========================================================
-     STYLE
-     ========================================================= */
-
-  function setShape(
-    shape
-  ) {
-
-    currentShape =
-      shape;
-
-    els.styleChoices
-      .querySelectorAll(
-        "[data-shape]"
-      )
-      .forEach(
-        button => {
-
-          button.classList.toggle(
-            "active",
-            button.dataset.shape ===
-              shape
-          );
-
-        }
-      );
-
-  }
-
-  function setColor(
-    color
-  ) {
-
-    currentColor =
-      color;
-
-    els.styleChoices
-      .querySelectorAll(
-        "[data-color]"
-      )
-      .forEach(
-        button => {
-
-          button.classList.toggle(
-            "active",
-            button.dataset.color ===
-              color
-          );
-
-        }
-      );
-
-  }
-
-  els.styleChoices.addEventListener(
-    "click",
-    event => {
-
-      const button =
-        event.target.closest(
-          ".style-choice"
-        );
-
-      if (!button) {
-        return;
-      }
-
-      if (
-        button.dataset.shape
-      ) {
-
-        setShape(
-          button.dataset.shape
-        );
-
-      }
-
-      if (
-        button.dataset.color
-      ) {
-
-        setColor(
-          button.dataset.color
-        );
-
-      }
-
-    }
-  );
-
-  /* =========================================================
-     EDITOR
-     ========================================================= */
-
-  async function openEditor(
-    id = null
-  ) {
-
-    pendingUploads.clear();
-
-    currentCocktailId =
-      id;
-
-    currentOriginalContent = "";
-
-    els.viewPanel.hidden =
-      true;
-
-    els.editorPanel.hidden =
-      false;
-
-    if (id) {
-
-      const cocktail =
-        cocktails.find(
-          p =>
-            p.id === id
-        );
-
-      if (!cocktail) {
-        return;
-      }
-
-      els.titleInput.value =
-        cocktail.title || "";
-
-      els.sourceInput.value =
-        cocktail.source || "";
-
-      els.editorContent.innerHTML =
-        cocktail.content || "";
-
-      currentOriginalContent =
-        cocktail.content || "";
-
-      setShape(
-        cocktail.shape ||
-        "martini"
-      );
-
-      setColor(
-        cocktail.color ||
-        "ruby"
-      );
-
-      await hydrateImages(
-        els.editorContent
-      );
-
-    } else {
-
-      els.titleInput.value =
-        "";
-
-      els.sourceInput.value =
-        "";
-
-      els.editorContent.innerHTML =
-        "";
-
-      setShape(
-        "martini"
-      );
-
-      setColor(
-        "ruby"
-      );
-
-    }
-
-    resizeSourceUnderline();
-
-    openModal();
-
-    requestAnimationFrame(
-      () => {
-
-        fitParchmentToContent(
-          els.editorContent,
-          els.editorPanel
-        );
-
-        els.editorContent.focus();
-
-      }
-    );
-
-  }
-
-  /* =========================================================
-     SOURCE LINE
-     ========================================================= */
-
-  function resizeSourceUnderline() {
-
-    const value =
-      els.sourceInput.value ||
-      " ";
-
-    els.sourceMeasure.textContent =
-      value;
-
-    const width =
-      Math.max(
-        86,
-        Math.min(
-          240,
-          els.sourceMeasure
-            .getBoundingClientRect()
-            .width + 12
-        )
-      );
-
-    els.sourceInput.style.setProperty(
-      "--source-line-width",
-      `${width}px`
-    );
-
-    els.sourceInput.parentElement
-      .style.setProperty(
-        "--source-line-width",
-        `${width}px`
-      );
-
-  }
-
-  els.sourceInput.addEventListener(
-    "input",
-    resizeSourceUnderline
-  );
-
-  /* =========================================================
-     IMAGE
-     ========================================================= */
-
-  els.imageButton.addEventListener(
-    "click",
-    () => {
-
-      els.imageInput.click();
-
-    }
-  );
-
-  els.imageInput.addEventListener(
-    "change",
-    async () => {
-
-      const file =
-        els.imageInput.files &&
-        els.imageInput.files[0];
-
-      if (!file) {
-        return;
-      }
-
-      await insertImageFile(
-        file
-      );
-
-      els.imageInput.value =
-        "";
-
-    }
-  );
-
-
-els.editorContent.addEventListener(
-  "mousedown",
-  event => {
-
-    if (
-      event.target.closest(
-        ".editor-image-resize-handle"
-      )
-    ) {
-      return;
-    }
-
-    if (
-      !event.target.closest(
-        "img"
-      )
-    ) {
-      deselectEditorImage();
-    }
-  }
-);
-
-
-let selectedEditorImage = null;
-let imageResizeState = null;
-
-function selectEditorImage(img) {
-  if (!img) {
-    return;
-  }
-
-  if (
-    selectedEditorImage &&
-    selectedEditorImage !== img
-  ) {
-    const oldWrap =
-      selectedEditorImage.closest(
-        ".editor-image-wrap"
-      );
-
-    if (oldWrap) {
-      oldWrap.classList.remove(
-        "selected"
-      );
-    }
-  }
-
-  let wrap =
-    img.closest(
-      ".editor-image-wrap"
-    );
-
-  if (!wrap) {
-    wrap =
-      document.createElement(
-        "span"
-      );
-
-    wrap.className =
-      "editor-image-wrap";
-
-    img.parentNode.insertBefore(
-      wrap,
-      img
-    );
-
-    wrap.appendChild(
-      img
-    );
-
-    const handle =
-      document.createElement(
-        "span"
-      );
-
-    handle.className =
-      "editor-image-resize-handle";
-
-    handle.setAttribute(
-      "contenteditable",
-      "false"
-    );
-
-    wrap.appendChild(
-      handle
-    );
-  }
-
-  wrap.classList.add(
-    "selected"
-  );
-
-  selectedEditorImage =
-    img;
-}
-
-function deselectEditorImage() {
-  if (
-    !selectedEditorImage
-  ) {
-    return;
-  }
-
-  const wrap =
-    selectedEditorImage.closest(
-      ".editor-image-wrap"
-    );
-
-  if (wrap) {
-    wrap.classList.remove(
-      "selected"
-    );
-  }
-
-  selectedEditorImage =
-    null;
-}
-
-els.editorContent.addEventListener(
-  "click",
-  event => {
-
-    const img =
-      event.target.closest(
-        "img"
-      );
-
-    if (!img) {
-      deselectEditorImage();
-      return;
-    }
-
-    event.preventDefault();
-
-    selectEditorImage(
-      img
-    );
-  }
-);
-
-els.editorContent.addEventListener(
-  "pointerdown",
-  event => {
-
-    const handle =
-      event.target.closest(
-        ".editor-image-resize-handle"
-      );
-
-    if (!handle) {
-      return;
-    }
-
-    const wrap =
-      handle.closest(
-        ".editor-image-wrap"
-      );
-
-    const img =
-      wrap?.querySelector(
-        "img"
-      );
-
-    if (!img) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    selectEditorImage(
-      img
-    );
-
-    const rect =
-      img.getBoundingClientRect();
-
-    imageResizeState = {
-      img,
-      startX:
-        event.clientX,
-      startWidth:
-        rect.width
-    };
-
-    handle.setPointerCapture(
-      event.pointerId
-    );
-  }
-);
-
-els.editorContent.addEventListener(
-  "pointermove",
-  event => {
-
-    if (
-      !imageResizeState
-    ) {
-      return;
-    }
-
-    const {
-      img,
-      startX,
-      startWidth
-    } =
-      imageResizeState;
-
-    const delta =
-      event.clientX -
-      startX;
-
-    const editorWidth =
-      els.editorContent
-        .clientWidth;
-
-    const maxWidth =
-      Math.max(
-        120,
-        editorWidth
-      );
-
-    const newWidth =
-      Math.max(
-        120,
-        Math.min(
-          maxWidth,
-          startWidth +
-            delta
-        )
-      );
-
-    img.style.width =
-      `${Math.round(
-        newWidth
-      )}px`;
-
-    img.style.height =
-      "auto";
-  }
-);
-
-els.editorContent.addEventListener(
-  "pointerup",
-  event => {
-
-    if (
-      !imageResizeState
-    ) {
-      return;
-    }
-
-    const handle =
-      event.target.closest(
-        ".editor-image-resize-handle"
-      );
-
-    if (handle) {
-      try {
-        handle.releasePointerCapture(
-          event.pointerId
-        );
-      } catch {}
-    }
-
-    imageResizeState =
-      null;
-  }
-);
-
-
-  async function insertImageFile(
-    file
-  ) {
-
-    const result =
-      await imageToBlob(
-        file
-      );
-
-    const token =
-      makeId();
-
-    pendingUploads.set(
-      token,
-      {
-        blob: result.blob,
-        dataURL: result.dataURL
-      }
-    );
-
-    const img =
-      document.createElement(
-        "img"
-      );
-
-    img.src =
-      result.dataURL;
-
-    img.dataset.pendingUpload = token;
-
-    img.alt =
-      "";
-
-    const selection =
-      window.getSelection();
-
-    if (
-      selection &&
-      selection.rangeCount
-    ) {
-
-      const range =
-        selection.getRangeAt(
-          0
-        );
-
+    if (selection && selection.rangeCount) {
+      const range = selection.getRangeAt(0);
       range.deleteContents();
+      range.insertNode(img);
 
-      range.insertNode(
-        img
-      );
+      const br = document.createElement("br");
+      img.after(br);
 
-      range.setStartAfter(
-        img
-      );
-
-      range.collapse(
-        true
-      );
+      range.setStartAfter(br);
+      range.collapse(true);
 
       selection.removeAllRanges();
-
-      selection.addRange(
-        range
-      );
-
+      selection.addRange(range);
     } else {
-
-      els.editorContent
-        .appendChild(
-          img
-        );
-
+      els.content.appendChild(img);
     }
-
+  } catch (error) {
+    alert("图片读取失败");
+    console.error(error);
   }
-
-  /* =========================================================
-     PASTE
-     ========================================================= */
-
-  els.editorContent.addEventListener(
-    "paste",
-    async event => {
-
-      const items =
-        [
-          ...(
-            event.clipboardData
-              ?.items || []
-          )
-        ];
-
-      const imageItem =
-        items.find(
-          item =>
-            item.type.startsWith(
-              "image/"
-            )
-        );
-
-      if (imageItem) {
-
-        event.preventDefault();
-
-        const file =
-          imageItem.getAsFile();
-
-        if (file) {
-
-          await insertImageFile(
-            file
-          );
-
-        }
-
-        return;
-      }
-
-      const text =
-        event.clipboardData
-          ?.getData(
-            "text/plain"
-          );
-
-      if (
-        text &&
-        event.clipboardData
-          ?.types
-          ?.includes(
-            "text/html"
-          )
-      ) {
-
-        event.preventDefault();
-
-        document.execCommand(
-          "insertText",
-          false,
-          text
-        );
-
-      }
-
-    }
-  );
-
-  /* =========================================================
-     IMAGE DROP
-     ========================================================= */
-
-  els.editorContent.addEventListener(
-    "dragover",
-    event => {
-
-      const types =
-        [
-          ...(
-            event.dataTransfer
-              ?.types || []
-          )
-        ];
-
-      if (
-        types.includes(
-          "Files"
-        )
-      ) {
-
-        event.preventDefault();
-
-      }
-
-    }
-  );
-
-  els.editorContent.addEventListener(
-    "drop",
-    async event => {
-
-      const files =
-        [
-          ...(
-            event.dataTransfer
-              ?.files || []
-          )
-        ];
-
-      const image =
-        files.find(
-          file =>
-            file.type.startsWith(
-              "image/"
-            )
-        );
-
-      if (!image) {
-        return;
-      }
-
-      event.preventDefault();
-
-      await insertImageFile(
-        image
-      );
-
-    }
-  );
-
-  /* =========================================================
-     SAVE
-     ========================================================= */
-
-  els.saveButton.addEventListener(
-    "click",
-    async () => {
-
-      const title =
-        els.titleInput.value.trim();
-
-      const source =
-        els.sourceInput.value.trim();
-
-      const cocktailId =
-        currentCocktailId ||
-        makeId();
-
-      const oldContent =
-        currentOriginalContent;
-
-      await finalizePendingUploads(
-        els.editorContent,
-        cocktailId
-      );
-
-      const content =
-        normalizeEditorImages(
-          els.editorContent
-        );
-
-      if (
-        currentCocktailId
-      ) {
-        await deleteUnusedManagedImages(
-          oldContent,
-          content
-        );
-      }
-
-      if (
-        currentCocktailId
-      ) {
-
-        const index =
-          cocktails.findIndex(
-            p =>
-              p.id ===
-              currentCocktailId
-          );
-
-        if (
-          index >= 0
-        ) {
-
-          cocktails[index] = {
-
-            ...cocktails[index],
-
-            title,
-
-            content,
-
-            source,
-
-            shape:
-              currentShape,
-
-            color:
-              currentColor
-
-          };
-
-        }
-
-      } else {
-
-        const cocktail = {
-
-          id: cocktailId,
-
-          title,
-
-          content,
-
-          source,
-
-          shape:
-            currentShape,
-
-          color:
-            currentColor
-
-        };
-
-        cocktails.unshift(
-          cocktail
-        );
-
-      }
-
-      await saveCocktails();
-
-      pendingUploads.clear();
-
-      closeModal();
-
-      renderShelf();
-
-    }
-  );
-
-  /* =========================================================
-     DELETE
-     ========================================================= */
-
-async function deleteCocktail(
-  id
-) {
-  const cocktail =
-    cocktails.find(
-      p =>
-        p.id === id
-    );
-
-  if (!cocktail) {
-    return;
-  }
-
-  const confirmed =
-    window.confirm(
-      "确定要让这杯记忆消失吗？"
-    );
-
-  if (!confirmed) {
-    return;
-  }
-
-  /*
-   * 先删除这条记忆不再被任何内容引用的
-   * 程序自己管理的图片。
-   *
-   * 这里只处理 devils-tavern/images/
-   * 绝不会删除用户通过本地路径引用的图片。
-   */
-  await deleteUnusedManagedImages(
-    cocktail.content || "",
-    ""
-  );
-
-  cocktails =
-    cocktails.filter(
-      p =>
-        p.id !== id
-    );
-
-  await saveCocktails();
-
-  renderShelf();
 }
 
-  /* =========================================================
-     NEW COCKTAIL
-     ========================================================= */
+async function hydrateImages(root) {
+  if (!window.electronAPI?.readDataURL) return;
 
-  els.newCocktailButton.addEventListener(
-    "click",
-    () => {
+  const images = root.querySelectorAll("img");
 
-      openEditor(
-        null
-      );
+  for (const img of images) {
+    const path = img.dataset.localSrc ||
+      img.getAttribute("src") || "";
 
+    if (!path || path.startsWith("data:") ||
+        path.startsWith("http")) continue;
+
+    try {
+      const dataURL = await window.electronAPI.readDataURL(path);
+      img.src = dataURL;
+    } catch (error) {
+      console.warn("图片读取失败", path, error);
     }
-  );
+  }
+}
 
+/* =========================
+   图片保存
+========================= */
 
-  
+async function persistImages(root, postId) {
+  if (!window.electronAPI?.writeDataBinary) return;
 
-  /* =========================================================
-     RESIZE
-     ========================================================= */
+  const images = [...root.querySelectorAll("img")];
 
-  let resizeTimer =
-    null;
+  for (const img of images) {
+    const src = img.getAttribute("src") || "";
 
-  window.addEventListener(
-    "resize",
-    () => {
+    if (!src.startsWith("data:")) continue;
 
-      clearTimeout(
-        resizeTimer
-      );
+    try {
+      const response = await fetch(src);
+      const blob = await response.blob();
 
-      resizeTimer =
-        setTimeout(
-          () => {
+      const path = `${IMAGE_DIR}/${postId}-${Date.now()}-${makeId()}.webp`;
 
-            renderShelf();
+      await window.electronAPI.writeDataBinary(path, blob);
 
-          },
-          120
-        );
-
+      img.dataset.localSrc = path;
+      img.setAttribute("src", path);
+    } catch (error) {
+      console.warn("图片保存失败", error);
     }
-  );
+  }
+}
 
-  /* =========================================================
-     INIT
-     ========================================================= */
+function cleanEditorHTML(root) {
+  const clone = root.cloneNode(true);
 
-  async function init() {
+  clone.querySelectorAll("img").forEach(img => {
+    const path = img.dataset.localSrc;
 
-    await ensureDataDirs();
+    if (path) {
+      img.setAttribute("src", path);
+    }
+  });
 
-    await loadCocktails();
+  return clone.innerHTML;
+}
 
-    await loadCocktailGlassSprite();
+/* =========================
+   页面渲染
+========================= */
 
-    renderShelf();
+function getAuthorInitial(author) {
+  return Array.from(author || "客").slice(0, 1).join("");
+}
 
+function renderPosts() {
+  els.floorList.innerHTML = "";
+
+  const filtered = [...posts].sort((a, b) => {
+    return new Date(a.createdAt || 0) -
+            new Date(b.createdAt || 0);
+    });
+
+  if (!filtered.length) {
+    els.floorList.innerHTML = `
+      <div class="empty-state">
+        这里还没有纸条。<br><br>
+        撕一张新纸条，留下你的故事吧。
+      </div>
+    `;
+    return;
   }
 
-  init();
+  filtered.forEach((post, index) => {
+    const author = post.author || "酒馆访客";
+    const title = post.title || "无标题纸条";
+
+    const content = post.content || "";
+    const source = post.source || "来自酒馆吧台";
+
+    const row = document.createElement("article");
+    row.className = "floor-row";
+    row.dataset.id = post.id;
+
+    const authorBox = document.createElement("div");
+    authorBox.className = "floor-author";
+
+    authorBox.innerHTML = `
+      <div class="author-avatar">${escapeHTML(getAuthorInitial(author))}</div>
+      <div class="author-drink-name">${escapeHTML(author)}</div>
+      <span class="level-badge">酒馆访客</span>
+    `;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "torn-paper-wrapper";
+
+    const tape = document.createElement("div");
+    tape.className = "washi-tape";
+
+    if (index % 2) {
+      tape.style.left = "auto";
+      tape.style.right = "30px";
+      tape.style.transform = "rotate(3deg)";
+    }
+
+    const paper = document.createElement("div");
+    paper.className = "torn-paper";
+
+    const heading = document.createElement("div");
+    heading.className = "paper-title";
+    heading.textContent = title;
+
+    const body = document.createElement("div");
+    body.className = "paper-text";
+    body.innerHTML = content;
+
+    const tail = document.createElement("div");
+    tail.className = "tieba-tail";
+
+    const sourceSpan = document.createElement("span");
+    sourceSpan.textContent = source;
+
+    const floorNumber = document.createElement("span");
+    floorNumber.className = "floor-num";
+    floorNumber.textContent = `${index + 1}楼`;
+
+    const time = document.createElement("span");
+    time.textContent = formatTime(post.updatedAt || post.createdAt);
+
+    const actions = document.createElement("div");
+    actions.className = "post-actions";
+
+    const readButton = document.createElement("button");
+    readButton.className = "post-action";
+    readButton.textContent = "阅读";
+    readButton.onclick = () => openView(post.id);
+
+    const editButton = document.createElement("button");
+    editButton.className = "post-action";
+    editButton.textContent = "编辑";
+    editButton.onclick = () => openEditor(post.id);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "post-action";
+    deleteButton.textContent = "删除";
+    deleteButton.onclick = () => deletePost(post.id);
+
+    actions.append(readButton, editButton, deleteButton);
+
+    tail.append(sourceSpan, floorNumber, time, actions);
+
+    paper.append(heading, body, tail);
+    wrapper.append(tape, paper);
+    row.append(authorBox, wrapper);
+
+    row.addEventListener("click", event => {
+      if (event.target.closest("button")) return;
+      openView(post.id);
+    });
+
+    els.floorList.appendChild(row);
+
+    hydrateImages(body);
+  });
+}
+
+/* =========================
+   分类筛选: 删了
+========================= */
+
+
+
+/* =========================
+   编辑器
+========================= */
+
+function openEditor(id = null) {
+  editingId = id;
+
+  const post = id
+    ? posts.find(item => item.id === id)
+    : null;
+
+
+  els.title.value = post?.title || "";
+  els.author.value = post?.author || "";
+  els.source.value = post?.source || "";
+  els.content.innerHTML = post?.content || "";
+
+  els.editorModal.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  hydrateImages(els.content);
+
+  els.title.focus();
+}
+
+function closeEditor() {
+  els.editorModal.hidden = true;
+  document.body.style.overflow = "";
+  editingId = null;
+}
+
+$("newPostButton").addEventListener("click", () => openEditor());
+
+$("closeEditor").addEventListener("click", closeEditor);
+$("cancelEditor").addEventListener("click", closeEditor);
+
+$("editorModal").addEventListener("click", event => {
+  if (event.target === els.editorModal) closeEditor();
+});
+
+/* =========================
+   富文本工具栏
+========================= */
+
+document.querySelectorAll("[data-command]").forEach(button => {
+  button.addEventListener("click", () => {
+    els.content.focus();
+
+    const command = button.dataset.command;
+    const value = button.dataset.value || null;
+
+    document.execCommand(command, false, value);
+  });
+});
+
+$("insertImageButton").addEventListener("click", () => {
+  els.imageInput.click();
+});
+
+els.imageInput.addEventListener("change", async () => {
+  const file = els.imageInput.files?.[0];
+
+  if (file) {
+    await insertImage(file);
+  }
+
+  els.imageInput.value = "";
+});
+
+els.content.addEventListener("paste", async event => {
+  const items = [...(event.clipboardData?.items || [])];
+
+  const imageItem = items.find(item =>
+    item.type.startsWith("image/")
+  );
+
+  if (!imageItem) return;
+
+  const file = imageItem.getAsFile();
+
+  if (file) {
+    event.preventDefault();
+    await insertImage(file);
+  }
+});
+
+/* =========================
+   保存纸条
+========================= */
+
+$("savePost").addEventListener("click", async () => {
+  const title = els.title.value.trim();
+
+  if (!title) {
+    alert("请填写纸条标题。");
+    els.title.focus();
+    return;
+  }
+
+  const id = editingId || makeId();
+
+  const oldPost = editingId
+    ? posts.find(post => post.id === editingId)
+    : null;
+
+  await persistImages(els.content, id);
+
+  const content = cleanEditorHTML(els.content);
+
+  const now = new Date().toISOString();
+
+  const post = {
+    ...(oldPost || {}),
+    id,
+    title,
+    content,
+    source: els.source.value.trim(),
+    author: els.author.value.trim() || "酒馆访客",
+    createdAt: oldPost?.createdAt || now,
+    updatedAt: now
+  };
+
+  if (editingId) {
+    const index = posts.findIndex(item => item.id === editingId);
+
+    if (index !== -1) {
+      posts[index] = post;
+    }
+  } else {
+    posts.push(post);
+  }
+
+  try {
+    await savePosts();
+
+    closeEditor();
+    renderPosts();
+  } catch (error) {
+    alert("保存失败，请检查酒馆数据目录。");
+    console.error(error);
+  }
+});
+
+/* =========================
+   阅读纸条
+========================= */
+
+async function openView(id) {
+  const post = posts.find(item => item.id === id);
+  if (!post) return;
+
+  viewingId = id;
+
+  $("viewTitle").textContent = post.title || "无标题纸条";
+
+  $("viewContent").innerHTML = post.content || "";
+
+  $("viewSource").textContent = post.source || "来自酒馆吧台";
+
+  $("viewTime").textContent = formatTime(
+    post.updatedAt || post.createdAt
+  );
+
+  await hydrateImages($("viewContent"));
+
+  els.viewModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeView() {
+  els.viewModal.hidden = true;
+  document.body.style.overflow = "";
+  viewingId = null;
+}
+
+$("closeView").addEventListener("click", closeView);
+
+$("viewModal").addEventListener("click", event => {
+  if (event.target === els.viewModal) closeView();
+});
+
+$("viewEdit").addEventListener("click", () => {
+  const id = viewingId;
+
+  closeView();
+
+  if (id) openEditor(id);
+});
+
+$("viewDelete").addEventListener("click", async () => {
+  if (!viewingId) return;
+
+  const id = viewingId;
+
+  closeView();
+
+  await deletePost(id);
+});
+
+/* =========================
+   删除纸条
+========================= */
+
+async function deletePost(id) {
+  const post = posts.find(item => item.id === id);
+  if (!post) return;
+
+  if (!confirm(`确定撕掉「${post.title}」吗？`)) {
+    return;
+  }
+
+  posts = posts.filter(item => item.id !== id);
+
+  try {
+    await savePosts();
+    renderPosts();
+  } catch (error) {
+    alert("删除失败。");
+    console.error(error);
+  }
+}
+
+/* =========================
+   快捷键
+========================= */
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeEditor();
+    closeView();
+  }
+
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "s" &&
+    !els.editorModal.hidden
+  ) {
+    event.preventDefault();
+    $("savePost").click();
+  }
+});
+
+/* =========================
+   初始化
+========================= */
+
+async function init() {
+  await ensureDirectories();
+  await loadPosts();
+  renderPosts();
+}
+
+init();
 
 })();
 </script>
