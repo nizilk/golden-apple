@@ -18,6 +18,7 @@
   --ink-faint: #6b6257;
   --chalk-line: rgba(232,224,213,.14);
   --amber-glow: #d4a36a;
+  --title-color: #C6B99F;
 }
 
 * {
@@ -105,18 +106,7 @@ button {
   width: 100%;
 }
 
-.new-post-button {
-  background: #332b23;
-  color: var(--amber-glow);
-  border: 1px solid rgba(212,163,106,.4);
-  padding: 7px 14px;
-  font-size: 12px;
-  border-radius: 2px;
-}
 
-.new-post-button:hover {
-  background: #493a2b;
-}
 
 .new-post-button {
   background: #332b23;
@@ -236,22 +226,30 @@ button {
 }
 
 .paper-title {
-  color: var(--amber-glow);
-  font-size: 16px;
+  color: var(--title-color);
+  font-family: "Arial", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 18px;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin: 15px 15px 15px;
   overflow-wrap: anywhere;
+}
+
+.paper-text,
+.editor-content {
+  font-size: 15px;
+  font-family: "Arial", "SimSun", serif;
+  line-height: 1.8;
+  color: var(--ink-main);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 15px 15px 15px;
 }
 
 .paper-text {
-  font-size: 14.5px;
-  line-height: 1.8;
-  color: var(--ink-main);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
   margin-bottom: 14px;
 }
 
+.editor-content img,
 .paper-text img {
   max-width: 80%;
   max-height: 360px;
@@ -260,9 +258,9 @@ button {
   object-fit: contain;
   display: inline-block;
   vertical-align: middle;
-  margin: 6px;
 }
 
+.editor-content p,
 .paper-text p {
   margin: 0 0 8px;
 }
@@ -357,23 +355,16 @@ button {
   overflow-y: auto;
 }
 
-.editor-modal {
-  width: 100%;
-  max-width: 620px;
-  background: #24201c;
-  border: 1px solid rgba(212,163,106,.3);
-  box-shadow: 0 20px 70px rgba(0,0,0,.7);
-  padding: 25px;
-  position: relative;
-}
+
 
 .modal-header {
+  flex: 0 0 auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  border: 0;
+  padding: 0;
+  margin-bottom: 10px;
   align-items: center;
-  border-bottom: 1px dashed var(--chalk-line);
-  padding-bottom: 15px;
-  margin-bottom: 20px;
 }
 
 .modal-header h2 {
@@ -382,11 +373,7 @@ button {
   color: var(--amber-glow);
 }
 
-.close-button {
-  background: transparent;
-  color: var(--ink-sub);
-  font-size: 22px;
-}
+
 
 .form-field {
   margin-bottom: 17px;
@@ -414,69 +401,17 @@ button {
   border-color: var(--amber-glow);
 }
 
-.editor-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.editor-toolbar button {
-  min-width: 32px;
-  padding: 6px 9px;
-  background: #332b23;
-  color: var(--ink-sub);
-  border: 1px solid rgba(255,255,255,.08);
-  font-size: 12px;
-}
-
-.editor-toolbar button:hover {
-  color: var(--amber-glow);
-}
-
-.editor-toolbar button svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vertical-align: middle;
-}
 
 
-.editor-content {
-  min-height: 220px;
-  max-height: 45vh;
-  overflow-y: auto;
-  background: #171412;
-  border: 1px solid rgba(255,255,255,.12);
-  padding: 12px;
-  color: var(--ink-main);
-  font-size: 14px;
-  line-height: 1.8;
-  outline: none;
-  overflow-wrap: anywhere;
-}
 
-.editor-content:focus {
-  border-color: var(--amber-glow);
-}
 
-.editor-content img {
-  max-width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-}
 
-.editor-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 20px;
-  gap: 10px;
-}
+
+
+
+
+
+
 
 .editor-hint {
   font-size: 11px;
@@ -552,6 +487,7 @@ button {
 ============================== */
 
 .editor-modal {
+  position: relative;
   width: 100%;
   max-width: 680px;
   height: min(680px, 85vh);
@@ -565,19 +501,13 @@ button {
   color: var(--ink-main);
 }
 
-.modal-header {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  border: 0;
-  padding: 0;
-  margin-bottom: 10px;
-}
+
 
 .close-button {
   background: transparent;
   color: var(--ink-faint);
   font-size: 25px;
+  border: 0;
 }
 
 .close-button:hover {
@@ -593,13 +523,14 @@ button {
 .editor-title-field input {
   width: 100%;
   padding: 5px 0 12px;
-  color: var(--amber-glow);
+  color: var(--title-color);
   background: transparent;
   border: 0;
   border-bottom: 1px solid rgba(255,255,255,.08);
   outline: none;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 500;
+  font-family: "Arial", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
 }
 
 .editor-title-field input:focus {
@@ -637,6 +568,7 @@ button {
   display: flex;
   gap: 12px;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
 .editor-toolbar button {
@@ -650,6 +582,17 @@ button {
 
 .editor-toolbar button:hover {
   color: var(--amber-glow);
+}
+
+.editor-toolbar button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
 }
 
 .editor-content {
@@ -697,6 +640,7 @@ button {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
+  align-items: center;
 }
 
 
@@ -712,10 +656,56 @@ button {
 }
 
 
+
+
+
+/* 返回首页 */
+.back-home {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--ink-sub);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  text-decoration: none;
+  font-size: 20px;
+  line-height: 1;
+
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease;
+}
+
+.back-home:hover {
+  color: var(--title-color, #C6B99F);
+  background: rgba(255,255,255,.04);
+  border-color: var(--board-border);
+}
+
 </style>
 </head>
 
 <body>
+
+<a
+  class="back-home"
+  href="../index.html"
+  title="返回首页"
+  aria-label="返回首页"
+>⌂</a>
+
 
 <div class="physical-board">
 
@@ -998,7 +988,6 @@ async function insertImage(file) {
 
   const img = document.createElement("img");
   img.src = previewUrl;
-  img.alt = file.name || "图片";
   img.dataset.uploadToken = token;
 
   els.content.focus();
@@ -1014,59 +1003,81 @@ async function insertImage(file) {
 
     range.deleteContents();
     range.insertNode(img);
-
     range.setStartAfter(img);
     range.collapse(true);
 
     selection.removeAllRanges();
     selection.addRange(range);
-  } else {
-    els.content.appendChild(img);
-  }
+    } else {
+        els.content.appendChild(img);
+    }
 }
 
 
 
+function prepareImageHTML(html) {
+  const doc = new DOMParser().parseFromString(
+    html || "",
+    "text/html"
+  );
+
+  doc.querySelectorAll("img").forEach(img => {
+    const src = img.getAttribute("src") || "";
+
+    if (
+      !src ||
+      src.startsWith("data:") ||
+      src.startsWith("blob:") ||
+      src.startsWith("http")
+    ) {
+      return;
+    }
+
+    // 先保存路径，再移除 src。
+    // 防止浏览器直接请求错误的 file:// 地址。
+    img.dataset.savedSrc = src;
+    img.removeAttribute("src");
+  });
+
+  return doc.body.innerHTML;
+}
+
+
+
+
 async function hydrateImages(root) {
+  if (!window.electronAPI?.readDataURL) {
+    console.error("readDataURL 接口不存在");
+    return;
+  }
+
   const images = root.querySelectorAll("img");
 
   for (const img of images) {
-    // 新粘贴的图片不需要读取。
+    // 新粘贴的临时图片不需要读取。
     if (img.dataset.uploadToken) continue;
 
-    const path =
-      img.dataset.savedSrc ||
-      img.getAttribute("src") ||
-      "";
+    const path = img.dataset.savedSrc || "";
 
-    if (
-      !path ||
-      path.startsWith("data:") ||
-      path.startsWith("blob:") ||
-      path.startsWith("http")
-    ) continue;
-
-    // 保存原来的文件路径。
-    img.dataset.savedSrc = path;
+    if (!path) continue;
 
     try {
-      if (!window.electronAPI?.readDataURL) {
-        throw new Error("readDataURL 接口不存在");
-      }
-
       const dataURL =
         await window.electronAPI.readDataURL(path);
+
+      if (!dataURL || !dataURL.startsWith("data:")) {
+        throw new Error("没有读取到有效图片数据");
+      }
 
       img.src = dataURL;
 
     } catch (error) {
       console.error("图片读取失败：", path, error);
-
-      // 防止浏览器把相对路径当成网页地址读取。
       img.removeAttribute("src");
     }
   }
 }
+
 
 
 
@@ -1107,13 +1118,10 @@ async function finalizeInlineImages(root, postId) {
       "image/avif": "avif"
     };
 
-    const filenameExtension =
-      file.name?.match(/\.([a-z0-9]+)$/i)?.[1];
-
-    const ext =
-      filenameExtension ||
-      mimeExtensions[file.type] ||
-      "png";
+    const ext = mimeExtensions[file.type];
+    if (!ext) {
+        throw new Error("不支持的图片格式：" + file.type);
+    }
 
     const path =
       `${IMAGE_DIR}/${postId}-${Date.now()}-${makeId()}.${ext}`;
@@ -1141,14 +1149,26 @@ function cleanEditorHTML(root) {
     const path = img.dataset.savedSrc;
 
     if (path) {
-      img.setAttribute("src", path);
+      // 先移除 src，避免浏览器请求磁盘路径。
+      img.removeAttribute("src");
+
+      // 暂时把正式路径放进普通自定义属性。
+      img.setAttribute("data-final-src", path);
     }
+
+    // 不保存原图片名称。
+    img.removeAttribute("alt");
 
     delete img.dataset.savedSrc;
     delete img.dataset.uploadToken;
   });
 
-  return clone.innerHTML;
+  // 只在生成 HTML 字符串时，把 data-final-src 转成 src。
+  // 不会触发浏览器加载图片。
+  return clone.innerHTML.replace(
+    /\sdata-final-src=/g,
+    " src="
+  );
 }
 
 
@@ -1222,7 +1242,7 @@ function renderPosts() {
 
     const body = document.createElement("div");
     body.className = "paper-text";
-    body.innerHTML = content;
+    body.innerHTML = prepareImageHTML(content);
 
     const tail = document.createElement("div");
     tail.className = "tieba-tail";
@@ -1286,7 +1306,7 @@ function openEditor(id = null) {
   els.title.value = post?.title || "";
   els.author.value = post?.author || "";
   els.source.value = post?.source || "";
-  els.content.innerHTML = post?.content || "";
+  els.content.innerHTML = prepareImageHTML(post?.content || "");
 
   els.editorModal.hidden = false;
   document.body.style.overflow = "hidden";
@@ -1351,20 +1371,77 @@ els.imageInput.addEventListener("change", async () => {
 
 
 
+
 els.content.addEventListener("paste", async event => {
-  const items = [...(event.clipboardData?.items || [])];
+  const clipboard = event.clipboardData;
+  if (!clipboard) return;
+
+  // 优先读取真正的图片文件。
+  const items = [...clipboard.items];
 
   const imageFiles = items
     .filter(item => item.type.startsWith("image/"))
     .map(item => item.getAsFile())
     .filter(Boolean);
 
-  if (!imageFiles.length) return;
+  if (imageFiles.length) {
+    event.preventDefault();
+
+    for (const file of imageFiles) {
+      await insertImage(file);
+    }
+
+    return;
+  }
+
+  // 没有图片文件时，再读取网页代码。
+  const html = clipboard.getData("text/html");
+  if (!html) return;
+
+  const doc = new DOMParser().parseFromString(
+    html,
+    "text/html"
+  );
+
+  const imageElements = [...doc.querySelectorAll("img")];
+
+  if (!imageElements.length) return;
 
   event.preventDefault();
 
-  for (const file of imageFiles) {
-    await insertImage(file);
+  for (const image of imageElements) {
+    const src = image.getAttribute("src");
+
+    if (!src) continue;
+
+    try {
+      // data 图片和网络图片都尝试读取为独立文件。
+      const response = await fetch(src);
+
+      if (!response.ok) {
+        throw new Error("图片读取失败");
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.type.startsWith("image/")) {
+        throw new Error("剪贴板内容不是有效图片");
+      }
+
+      const file = new File(
+        [blob],
+        "pasted-image",
+        { type: blob.type }
+      );
+
+      await insertImage(file);
+
+    } catch (error) {
+      console.error("粘贴图片失败：", src, error);
+      alert(
+        "无法读取这张图片。可能是网页不允许程序读取图片。"
+      );
+    }
   }
 });
 
