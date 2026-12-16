@@ -577,20 +577,21 @@
      标题
      ========================= -->
 
+<style>
+  @import url("../../css/fonts.css");
+</style>
+
 <text
   x="450"
   y="76"
   text-anchor="middle"
-  font-family="GeTeShiZiTi, STKaiti, KaiTi, serif"
+  font-family="Carta-Magna-line"
   font-size="42"
-  font-weight="500"
-  letter-spacing="10"
+  letter-spacing="4"
+  word-spacing="18"
   fill="#b99a63"
-  stroke="#4a351f"
-  stroke-width=".65"
-  paint-order="stroke fill"
 >
-  恶魔酒馆
+  Devil's Tavern
 </text>
 
 
