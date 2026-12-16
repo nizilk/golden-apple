@@ -1,67 +1,9 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<link rel="stylesheet" href="../../css/global.css">
-<title>恶魔酒馆木牌</title>
 
-<style>
-  * {
-    box-sizing: border-box;
-  }
 
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-    background: transparent;
-  }
-
-  .sign-wrap {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-
-  #signSvg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-
-  /*
-   * 这里暂时只负责木牌里的标题。
-   * 等你在全局 CSS 注册字体后，
-   * 把这里的 DevilsTavern 换成你的字体名即可。
-   */
-  .title {
-    font-family:
-      "GeTeShiZiTi",
-      "STKaiti",
-      "KaiTi",
-      serif;
-
-    font-size: 42px;
-    font-weight: 500;
-    letter-spacing: 10px;
-
-    fill: #b99a63;
-  }
-</style>
-</head>
-
-<body>
-
-<div class="sign-wrap">
 
 <svg
   id="signSvg"
-  viewBox="0 0 900 160"
+  viewBox="0 10 900 105"
   xmlns="http://www.w3.org/2000/svg"
   aria-label="恶魔酒馆木牌"
 >
@@ -636,10 +578,13 @@
      ========================= -->
 
 <text
-  class="title"
   x="450"
   y="76"
   text-anchor="middle"
+  font-family="GeTeShiZiTi, STKaiti, KaiTi, serif"
+  font-size="42"
+  font-weight="500"
+  letter-spacing="10"
   fill="#b99a63"
   stroke="#4a351f"
   stroke-width=".65"
@@ -702,8 +647,3 @@
 
 
 </svg>
-
-</div>
-
-</body>
-</html>
