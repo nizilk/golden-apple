@@ -1,0 +1,226 @@
+---
+
+### 二、 独立拆出的“图书馆书脊”代码（`library-spines.html`）
+
+这份是单独的**极简书脊陈列组件**，你可以随时单独打开，或者以后决定好放在哪里时直接嵌进去：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>私人图书馆 · 虚拟书脊</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #f4f1ea;
+    color: #2c2825;
+    font-family: 'Noto Serif SC', Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .shelf-wrapper {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .shelf-header {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #8c8275;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  /* 书脊排列容器 */
+  .bookshelf {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 24px 28px 0;
+    border-bottom: 10px solid #dcd5c9; /* 极简层板 */
+    overflow-x: auto;
+  }
+
+  .book-spine {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    padding: 18px 11px;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #f2ede4;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 
+      inset 2px 0 3px rgba(255, 255, 255, 0.15),
+      inset -3px 0 6px rgba(0, 0, 0, 0.25),
+      2px 0 4px rgba(0, 0, 0, 0.12);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+    user-select: none;
+  }
+
+  .book-spine:hover {
+    transform: translateY(-12px);
+    filter: brightness(1.06);
+  }
+
+  .book-spine.selected {
+    transform: translateY(-16px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+  }
+
+  /* 书脊顶部与底部极简压印线 */
+  .book-spine::before,
+  .book-spine::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .book-spine::before { top: 9px; }
+  .book-spine::after { bottom: 9px; }
+
+  .vol-tag {
+    font-family: sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: 0.65;
+    writing-mode: horizontal-tb;
+    margin-top: 10px;
+  }
+
+  /* 不同高度、厚度、高级莫兰迪复古色系的书脊 */
+  .b1 { height: 185px; width: 42px; background: #4a5d52; } /* 灰豆绿 */
+  .b2 { height: 202px; width: 48px; background: #3b444b; } /* 炭岩蓝 */
+  .b3 { height: 176px; width: 40px; background: #8c7b6b; } /* 亚麻驼 */
+  .b4 { height: 194px; width: 44px; background: #5e3a3a; } /* 暗豆沙红 */
+  .b5 { height: 188px; width: 42px; background: #2f2d2b; } /* 墨炭黑 */
+
+  /* 抽出一本书后的内容展示卡 */
+  .book-panel {
+    margin-top: 28px;
+    background: #faf8f5;
+    border: 1px solid #e2dcd2;
+    border-radius: 4px;
+    padding: 24px 28px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    display: none;
+  }
+
+  .book-panel.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ebe6dd;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .panel-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #2c2825;
+  }
+
+  .panel-close {
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: #8c8275;
+    cursor: pointer;
+  }
+
+  .panel-body {
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: #4a443f;
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+
+<div class="shelf-wrapper">
+  <div class="shelf-header">THE ARCHIVE · 虚拟藏书架</div>
+
+  <div class="bookshelf">
+    <div class="book-spine b1" onclick="selectBook(this, '《雨夜渡口志异》', '这里存放属于《雨夜渡口志异》的短篇灵感或章节摘要。点击任意书脊，书本会向上抽出。')">
+      <span>雨夜渡口志异</span>
+      <span class="vol-tag">VOL.01</span>
+    </div>
+
+    <div class="book-spine b2" onclick="selectBook(this, '《第七号当铺残卷》', '可以把你喜欢的虚拟书名替换掉上面的文字，每本书的宽窄、高矮和颜色都可以自由调整。')">
+      <span>第七号当铺残卷</span>
+      <span class="vol-tag">VOL.01</span>
+    </div>
+
+    <div class="book-spine b3" onclick="selectBook(this, '《失眠者观察手记》', '《失眠者观察手记》的内容预览区：适合收纳你本地 Word 里的短篇故事。')">
+      <span>失眠者观察手记</span>
+      <span class="vol-tag">VOL.01</span>
+    </div>
+
+    <div class="book-spine b4" onclick="selectBook(this, '《旧日回声集》', '《旧日回声集》的内容预览区。')">
+      <span>旧日回声集</span>
+      <span class="vol-tag">VOL.02</span>
+    </div>
+
+    <div class="book-spine b5" onclick="selectBook(this, '《雾夜行舟录》', '《雾夜行舟录》的内容预览区。')">
+      <span>雾夜行舟录</span>
+      <span class="vol-tag">VOL.02</span>
+    </div>
+  </div>
+
+  <div class="book-panel" id="bookPanel">
+    <div class="panel-top">
+      <span class="panel-title" id="panelTitle"></span>
+      <button class="panel-close" onclick="closePanel()">放回书架 ×</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</div>
+
+<script>
+  function selectBook(el, title, content) {
+    document.querySelectorAll('.book-spine').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('panelTitle').textContent = title;
+    document.getElementById('panelBody').textContent = content;
+    document.getElementById('bookPanel').classList.add('active');
+  }
+
+  function closePanel() {
+    document.querySelectorAll('.book-spine').forEach(b => b.classList.remove('selected'));
+    document.getElementById('bookPanel').classList.remove('active');
+  }
+</script>
+</body>
+</html>

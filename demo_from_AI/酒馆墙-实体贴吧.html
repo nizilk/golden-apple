@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>深夜酒馆 · 实体贴吧布告板</title>
+<style>
+  @import url('https://googleapis.com');
+
+  :root {
+    /* 酒馆深色木墙 */
+    --tavern-wall: #12100e;
+    /* 钉在墙上的大型布告板（深灰黑板岩质感） */
+    --board-bg: #1c1a18;
+    --board-border: #332c25;
+    /* 贴上去的撕裂纸条（暖旧纸张色，深色环境下不刺眼） */
+    --paper-color: #292521;
+    --paper-alt: #25221e;
+    --ink-main: #e8e0d5;
+    --ink-sub: #9e9384;
+    --ink-faint: #6b6257;
+    --chalk-line: rgba(232, 224, 213, 0.14);
+    --amber-glow: #d4a36a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--tavern-wall);
+    /* 模拟酒馆暗处木纹与顶灯微光 */
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(212, 163, 106, 0.1) 0%, transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 2px, transparent 2px, transparent 18px);
+    color: var(--ink-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 36px 16px 80px;
+    min-height: 100vh;
+  }
+
+  /* 钉在酒馆墙上的整块“自制贴吧布告板” */
+  .physical-board {
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--board-bg);
+    border: 6px solid #28211b;
+    border-radius: 4px;
+    box-shadow: 
+      0 20px 50px rgba(0, 0, 0, 0.75),
+      inset 0 0 40px rgba(0, 0, 0, 0.5);
+    position: relative;
+    padding: 28px 26px 40px;
+  }
+
+  /* 布告板四角的黄铜钉子 */
+  .nail {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e0b982, #5c4326);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+  .nail.tl { top: 10px; left: 10px; }
+  .nail.tr { top: 10px; right: 10px; }
+  .nail.bl { bottom: 10px; left: 10px; }
+  .nail.br { bottom: 10px; right: 10px; }
+
+  /* 顶部粉笔手绘风格的“贴吧吧头” */
+  .tieba-header {
+    border-bottom: 2px dashed var(--chalk-line);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .bar-sign {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .bar-emblem {
+    width: 46px;
+    height: 46px;
+    border: 1.5px dashed var(--amber-glow);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 22px;
+    color: var(--amber-glow);
+    background: rgba(212, 163, 106, 0.06);
+  }
+
+  .bar-title h1 {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    color: var(--ink-main);
+  }
+
+  .bar-title span {
+    font-size: 12px;
+    color: var(--ink-sub);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* 酒单过滤标签（像贴在吧头的便签条） */
+  .drink-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab-note {
+    background: #24201c;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--ink-sub);
+    padding: 5px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .tab-note:hover, .tab-note.active {
+    background: #332b23;
+    color: var(--amber-glow);
+    border-color: rgba(212, 163, 106, 0.4);
+  }
+
+  /* 传统贴吧的“竖向盖楼列表” */
+  .tieba-floors {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* 单条楼层：左侧固定身份区（模拟贴吧头像栏）+ 右侧撕裂纸条内容区 */
+  .floor-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px dashed rgba(255,255,255,0.07);
+    padding-bottom: 22px;
+    gap: 18px;
+  }
+
+  .floor-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  /* 左侧：贴吧经典用户/鸡尾酒身份牌 */
+  .floor-author {
+    width: 110px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 6px;
+  }
+
+  .cocktail-box {
+    width: 58px;
+    height: 58px;
+    background: #161412;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    margin-bottom: 8px;
+  }
+
+  .author-drink-name {
+    font-size: 12px;
+    color: var(--amber-glow);
+    font-family: 'Noto Serif SC', serif;
+    margin-bottom: 4px;
+  }
+
+  /* 贴吧经典的等级头衔小牌子 */
+  .level-badge {
+    font-size: 10px;
+    color: var(--ink-sub);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  /* 右侧：手写撕裂毛边便签纸（用 CSS 锯齿实现真实撕纸边缘） */
+  .torn-paper-wrapper {
+    flex: 1;
+    position: relative;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+  }
+
+  /* 顶部斜贴的半透明和纸胶带 */
+  .washi-tape {
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    width: 64px;
+    height: 16px;
+    background: rgba(212, 163, 106, 0.22);
+    border-left: 1px dotted rgba(255,255,255,0.2);
+    border-right: 1px dotted rgba(255,255,255,0.2);
+    transform: rotate(-2deg);
+    z-index: 2;
+  }
+
+  .torn-paper {
+    background: var(--paper-color);
+    padding: 18px 20px 22px;
+    position: relative;
+    /* 上下边缘锯齿撕裂效果 */
+    background-image: 
+      linear-gradient(135deg, var(--board-bg) 5px, transparent 0),
+      linear-gradient(225deg, var(--board-bg) 5px, transparent 0),
+      linear-gradient(45deg, var(--board-bg) 5px, transparent 0),
+      linear-gradient(315deg, var(--board-bg) 5px, transparent 0);
+    background-position: top left, top left, bottom left, bottom left;
+    background-size: 10px 10px;
+    background-repeat: repeat-x;
+  }
+
+  .paper-text {
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--ink-main);
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+
+  /* 纸条里附带的小照片/截图（带白边相纸感） */
+  .polaroid-clip {
+    display: inline-block;
+    background: #1f1c19;
+    padding: 6px 6px 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    margin-bottom: 12px;
+  }
+  .polaroid-clip img {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+  }
+
+  /* 贴吧右下角经典“小尾巴”：楼层号 + 时间 + 回复/标签 */
+  .tieba-tail {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    border-top: 1px dotted rgba(255,255,255,0.06);
+    padding-top: 8px;
+  }
+
+  .tieba-tail .floor-num {
+    color: var(--ink-sub);
+    font-weight: 600;
+  }
+
+  /* 模拟贴吧“楼中楼”小纸条批注（可选，增加接地气氛围） */
+  .lzl-note {
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border-left: 2px solid var(--amber-glow);
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+  }
+
+  @media (max-width: 600px) {
+    .floor-row { flex-direction: column; gap: 10px; }
+    .floor-author { width: 100%; flex-direction: row; gap: 10px; text-align: left; }
+    .cocktail-box { width: 42px; height: 42px; margin-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="physical-board">
+  <div class="nail tl"></div>
+  <div class="nail tr"></div>
+  <div class="nail bl"></div>
+  <div class="nail br"></div>
+
+  <!-- 吧头 -->
+  <header class="tieba-header">
+    <div class="bar-sign">
+      <div class="bar-emblem">吧</div>
+      <div class="bar-title">
+        <h1>深夜酒馆 · 墙面贴吧</h1>
+        <span>随手撕张纸条，按楼层贴在布告板上</span>
+      </div>
+    </div>
+
+    <div class="drink-tabs">
+      <button class="tab-note active" onclick="filterFloor('all', this)">全部楼层</button>
+      <button class="tab-note" onclick="filterFloor('keep', this)">🥃 次级留存</button>
+      <button class="tab-note" onclick="filterFloor('note', this)">🍸 个人碎念</button>
+      <button class="tab-note" onclick="filterFloor('draft', this)">🍷 短篇切片</button>
+    </div>
+  </header>
+
+  <!-- 竖向楼层区 -->
+  <main class="tieba-floors">
+
+    <!-- 1楼 -->
+    <div class="floor-row" data-type="keep">
+      <div class="floor-author">
+        <div class="cocktail-box" title="替换为你自己的 SVG 鸡尾酒">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H19L17.4 18.2C17.2 19.8 15.9 21 14.3 21H9.7C8.1 21 6.8 19.8 6.6 18.2L5 4Z" stroke="#d4a36a" stroke-width="1.5"/>
+            <path d="M6.2 11H17.8L17.1 17.5C17 18.6 16 19.5 14.9 19.5H9.1C8 19.5 7 18.6 6.9 17.5L6.2 11Z" fill="#d4a36a" fill-opacity="0.35"/>
+          </svg>
+        </div>
+        <div class="author-drink-name">古典威士忌</div>
+        <span class="level-badge">外部留存 Lv.4</span>
+      </div>
+
+      <div class="torn-paper-wrapper">
+        <div class="washi-tape"></div>
+        <div class="torn-paper">
+          <div class="paper-text">网上刷到的一张很有老电影味道的夜车截图，虽然不够格放进小红书精装瀑布流，但扔了又可惜，直接用胶带粘在吧墙1楼，路过瞄一眼挺舒服的。</div>
+          <div class="polaroid-clip">
+            <img src="https://unsplash.com" alt="氛围截图" />
+          </div>
+          <div class="tieba-tail">
+            <span>来自酒馆吧台</span>
+            <span class="floor-num">1楼</span>
+            <span>2026-12-15 23:10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2楼 -->
+    <div class="floor-row" data-type="note">
+      <div class="floor-author">
+        <div class="cocktail-box" title="替换为你自己的 SVG 鸡尾酒">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <path d="M4 5H20L12 13.5L4 5Z" stroke="#85b8cb" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M6.8 8H17.2L12 13.5L6.8 8Z" fill="#85b8cb" fill-opacity="0.35"/>
+            <path d="M12 13.5V20M8.5 20H15.5" stroke="#85b8cb" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="author-drink-name">干马天尼</div>
+        <span class="level-badge">零散碎念 Lv.2</span>
+      </div>
+
+      <div class="torn-paper-wrapper">
+        <div class="washi-tape" style="left: auto; right: 30px; transform: rotate(3deg);"></div>
+        <div class="torn-paper">
