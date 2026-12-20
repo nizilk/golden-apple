@@ -2247,11 +2247,70 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 <div class="add-backdrop" id="addBackdrop"><section class="add-pop" role="dialog" aria-modal="true" aria-label="添加扭蛋"><div class="add-entry"><textarea id="ideaInput" rows="5" aria-label="写下一条灵感" placeholder=""></textarea><button id="addIdeas" aria-label="放进扭蛋" title="放进扭蛋">＋</button></div></section></div>
 <div class="toast" id="toast"></div>
 <script>
-const KEY="gacha-atelier-ideas-v1";
-const defaults=[["一个只能在雨天出现的旧书店","世界观"],["两个互相交换梦境的人","关系"],["一座会记住访客名字的城市","世界观"],["角色每天醒来都会忘记一件重要的事","角色"],["一封寄给十年后自己的信","故事"],["深夜便利店里唯一不睡觉的店员","角色"],["如果影子有自己的生活","画面"],["一个关于错过与重逢的故事","故事"],["会把情绪变成天气的房间","世界观"],["陌生人之间短暂而真诚的善意","情绪"]];
-let ideas;try{ideas=JSON.parse(localStorage.getItem(KEY))||defaults.map((x,i)=>({id:i+1,text:x[0],category:x[1],fav:false,available:true}))}catch{ideas=defaults.map((x,i)=>({id:i+1,text:x[0],category:x[1],fav:false,available:true}))}
-ideas.forEach(x=>{if(x.available===undefined)x.available=true});let legacyDrawOrder=0;ideas.forEach(x=>{if(x.available===false&&x.drawOrder===undefined)x.drawOrder=++legacyDrawOrder;else if(Number.isFinite(Number(x.drawOrder)))legacyDrawOrder=Math.max(legacyDrawOrder,Number(x.drawOrder))});let current=null,lastDrawn=null,spinLock=false,shelfSpread=0,poolPage=0;const $=id=>document.getElementById(id);const persist=()=>localStorage.setItem(KEY,JSON.stringify(ideas));
-try{const savedLast=localStorage.getItem(KEY+"-last-drawn");lastDrawn=ideas.find(x=>String(x.id)===savedLast)||null}catch{}
+  
+
+const DATA_FILE = "gacha/gacha.json";
+
+let ideas = [];
+
+let current = null;
+let lastDrawn = null;
+let spinLock = false;
+let shelfSpread = 0;
+let poolPage = 0;
+
+const $ = id => document.getElementById(id);
+
+let saveQueue = Promise.resolve();
+
+async function loadData() {
+  try {
+    const raw = await window.electronAPI.readDataFile(DATA_FILE);
+
+    if (raw) {
+      const data = JSON.parse(raw);
+      ideas = Array.isArray(data.ideas) ? data.ideas : ideas;
+
+      lastDrawn = ideas.find(
+        x => String(x.id) === String(data.lastDrawnId)
+      ) || null;
+    }
+  } catch (error) {
+    console.error("读取扭蛋数据失败：", error);
+  }
+
+  ideas.forEach(x => {
+    if (x.available === undefined) x.available = true;
+  });
+
+  let order = 0;
+
+  ideas.forEach(x => {
+    if (x.available === false && x.drawOrder === undefined) {
+      x.drawOrder = ++order;
+    } else if (Number.isFinite(Number(x.drawOrder))) {
+      order = Math.max(order, Number(x.drawOrder));
+    }
+  });
+}
+
+function persist() {
+  const data = {
+    ideas,
+    lastDrawnId: lastDrawn?.id ?? null
+  };
+
+  saveQueue = saveQueue.then(() =>
+    window.electronAPI.writeDataFile(
+      DATA_FILE,
+      JSON.stringify(data, null, 2)
+    )
+  );
+
+  return saveQueue;
+}
+
+
 function toast(msg){}
 function showPage(name){if(name==="shelf"){renderShelf();$("shelfBackdrop").classList.add("show")}else{$("shelfBackdrop").classList.remove("show")}}
 function renderCapsules(){const colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const list=$("capsuleBed");list.innerHTML="";const stock=ideas.filter(x=>x.available!==false);const w=list.clientWidth||250,h=list.clientHeight||190;const count=stock.length;const size=Math.max(12,Math.min(35,Math.sqrt((w*h*.72)/Math.max(1,count*1.12))));const bw=size,bh=size*1.2,stepX=bw*.82,stepY=bh*.68;let placed=0,row=0;while(placed<count&&row<40){const capacity=Math.max(1,Math.floor((w-bw)/(stepX))+1);const rowCount=Math.min(capacity,count-placed);const offset=0;for(let j=0;j<rowCount;j++){const item=stock[placed++],c=document.createElement("i"),col=colors[(Number(item.id)||placed)%colors.length];c.className="cap";c.style.setProperty("--cap",col[0]);c.style.setProperty("--cap2",col[1]);c.style.width=bw+"px";c.style.height=bh+"px";const seed=(Number(String(item.id).replace(/\D/g,""))||placed)*17;const x=Math.max(0,Math.min(w-bw,(w-(rowCount-1)*stepX-bw)/2+j*stepX));const y=h-bh-row*stepY;c.style.transform=`translate(${x}px,${y}px)`;list.append(c)}row++}$("poolCount").textContent=count+" 颗";$("favCount").textContent=ideas.filter(x=>x.available===false).length+" 颗"}
@@ -2339,8 +2398,78 @@ function openPaper(){if(!current)return;$("paperText").textContent=current.text;
 function closePaper(){$("paperModal").classList.remove("show")}function openRefill(){poolPage=0;renderDrawer();$("drawerBackdrop").classList.add("show")}function closeRefill(){$("drawerBackdrop").classList.remove("show")}function openAdd(){$("addBackdrop").classList.add("show");setTimeout(()=>$ ("ideaInput").focus(),100)}function closeAdd(){$("addBackdrop").classList.remove("show")}
 function dropCapsule(){const slot=document.querySelector(".drop-slot");const b=slot.getBoundingClientRect();const ball=document.createElement("i");ball.className="cap flying-cap";const colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const col=colors[Math.floor(Math.random()*colors.length)];ball.style.setProperty("--cap",col[0]);ball.style.setProperty("--cap2",col[1]);ball.style.position="fixed";ball.style.zIndex="99";ball.style.left=(b.left+b.width/2-17)+"px";ball.style.top=(b.top+b.height/2-21)+"px";ball.style.width="35px";ball.style.height="42px";ball.style.margin="0";ball.style.animation="capsule-fall .72s cubic-bezier(.2,.65,.35,1) forwards";document.body.append(ball);setTimeout(()=>ball.remove(),760)}
 function dropIntoGlobe(){const bed=$("capsuleBed"),colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const c=document.createElement("i"),col=colors[Math.floor(Math.random()*colors.length)];c.className="cap globe-drop";c.style.setProperty("--cap",col[0]);c.style.setProperty("--cap2",col[1]);bed.append(c);setTimeout(()=>c.remove(),850)}
-function deleteIdea(id){const item=ideas.find(x=>String(x.id)===String(id));if(!item)return;ideas=ideas.filter(x=>String(x.id)!==String(id));if(String(lastDrawn?.id)===String(id)){lastDrawn=null;localStorage.removeItem(KEY+"-last-drawn")}if(String(current?.id)===String(id)){current=null;closePaper()}persist();renderAll()}
-function spin(){if(spinLock)return;const stock=ideas.filter(x=>x.available!==false);if(!stock.length){openRefill();toast("库存为空。请补充灵感。");return}spinLock=true;document.querySelector(".machine").classList.add("turning");setTimeout(()=>document.querySelector(".machine").classList.remove("turning"),950);lastDrawn=null;$("spinButton").disabled=true;$("spinButton").textContent="胶囊正在掉落…";const item=stock[Math.floor(Math.random()*stock.length)];item.available=false;item.drawOrder=Math.max(0,...ideas.map(x=>Number(x.drawOrder)||0))+1;current=item;lastDrawn=item;localStorage.setItem(KEY+"-last-drawn",String(item.id));persist();dropCapsule();renderCapsules();renderDrawer();setTimeout(()=>{$("spinButton").disabled=false;$("spinButton").textContent="投币 · 再转一次";spinLock=false;openPaper()},760)}
+
+
+function deleteIdea(id) {
+  const item = ideas.find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  ideas = ideas.filter(x => String(x.id) !== String(id));
+
+  if (String(lastDrawn?.id) === String(id)) {
+    lastDrawn = null;
+  }
+
+  if (String(current?.id) === String(id)) {
+    current = null;
+    closePaper();
+  }
+
+  persist();
+  renderAll();
+}
+
+
+
+function spin() {
+  if (spinLock) return;
+
+  const stock = ideas.filter(x => x.available !== false);
+
+  if (!stock.length) {
+    openRefill();
+    toast("库存为空。请补充灵感。");
+    return;
+  }
+
+  spinLock = true;
+  document.querySelector(".machine").classList.add("turning");
+
+  setTimeout(() => {
+    document.querySelector(".machine").classList.remove("turning");
+  }, 950);
+
+  lastDrawn = null;
+  $("spinButton").disabled = true;
+  $("spinButton").textContent = "胶囊正在掉落…";
+
+  const item = stock[Math.floor(Math.random() * stock.length)];
+
+  item.available = false;
+  item.drawOrder = Math.max(
+    0,
+    ...ideas.map(x => Number(x.drawOrder) || 0)
+  ) + 1;
+
+  current = item;
+  lastDrawn = item;
+
+  persist();
+
+  dropCapsule();
+  renderCapsules();
+  renderDrawer();
+
+  setTimeout(() => {
+    $("spinButton").disabled = false;
+    $("spinButton").textContent = "投币 · 再转一次";
+    spinLock = false;
+    openPaper();
+  }, 760);
+}
+
+
+
 $("openPool").onclick=openRefill;$("addBackdrop").onclick=e=>{if(e.target===$("addBackdrop"))closeAdd()};$("spinButton").onclick=spin;$("knob").onclick=spin;$("openDrawer").onclick=openAdd;$("closeDrawer").onclick=closeRefill;$("drawerBackdrop").onclick=e=>{if(e.target===$("drawerBackdrop"))closeRefill()};
 function addOneIdea(){const text=$("ideaInput").value.trim();if(!text)return;const item={id:(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():"idea-"+Date.now()+"-"+Math.random().toString(36).slice(2),text,fav:false,available:true};ideas.push(item);try{persist()}catch(err){ideas.pop();return}$("ideaInput").value="";renderAll();dropIntoGlobe();closeAdd();}
 $("addIdeas").onclick=addOneIdea;$("ideaInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();addOneIdea()}});
