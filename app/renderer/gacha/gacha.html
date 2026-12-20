@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸭鸭扭蛋机</title>
+<style>
+:root{--ink:#3f4b60;--muted:#8c98aa;--red:#df7181;--cream:#fff8ee;--gold:#d7b77c;--line:#e9e2d9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#fff 0,#f6f0e8 48%,#e9e4dd 100%);font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:22px 28px 50px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 0 22px;border-bottom:1px solid #ded8ce}
+.logo{display:flex;align-items:center;gap:12px}.logo-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#e98c98,#c65e70);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 5px 12px #c26a7650}.logo b{display:block;letter-spacing:2px;font-size:14px}.logo small{display:block;color:#9b988f;font-size:10px;letter-spacing:2px;margin-top:4px}
+.nav{display:flex;gap:8px}.nav button{border:1px solid transparent;background:transparent;color:#7d8795;padding:10px 15px;border-radius:20px;font-size:13px}.nav button.active{background:#fff;border-color:#e9e1d7;color:#b85e70;box-shadow:0 3px 10px #76634b12}
+.page{display:none}.page.active{display:block}.hero{text-align:center;padding:28px 0 12px}.eyebrow{font-size:10px;letter-spacing:4px;color:#b3a58f;font-weight:800}.hero h1{font-family:Georgia,"Songti SC",serif;font-weight:500;letter-spacing:3px;font-size:clamp(28px,4vw,39px);margin:8px 0;color:#4d5869}.hero p{font-size:13px;color:#92999f;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:28px;align-items:center;max-width:920px;margin:20px auto 0}
+.machine-area{position:relative;min-height:600px;display:flex;justify-content:center;align-items:center;padding:10px 0 30px}.machine-shadow{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);width:390px;height:32px;border-radius:50%;background:#71695b2b;filter:blur(11px)}
+.machine{position:relative;width:340px;height:550px;filter:drop-shadow(12px 15px 12px #6f625022);isolation:isolate}
+.machine-side{position:absolute;z-index:-1;right:-26px;top:122px;width:48px;height:365px;background:linear-gradient(90deg,#a94f60,#c96b79 55%,#9f485a);transform:skewY(-8deg);border-radius:0 15px 20px 0;border-right:5px solid #914454}
+.machine-top{position:absolute;top:0;left:28px;width:284px;height:48px;background:linear-gradient(#f6d8c9,#e8b6a6);border:5px solid #fff1e6;border-radius:22px 22px 12px 12px;box-shadow:inset 0 -5px 0 #d69a8d}
+.top-logo{position:absolute;top:12px;left:0;width:100%;text-align:center;color:#9f5360;font:bold 13px Georgia,serif;letter-spacing:3px}
+.globe-rim{position:absolute;top:39px;left:19px;width:302px;height:258px;border-radius:18px 18px 13px 13px;background:linear-gradient(110deg,#fff,#e7d9cd 45%,#fff);padding:10px;box-shadow:inset 0 0 0 2px #fff,0 5px 10px #6f596022}
+.globe{position:relative;width:100%;height:100%;overflow:hidden;border-radius:10px 10px 7px 7px;border:3px solid #d5e4e5;background:linear-gradient(135deg,#ffffff30,#d9f2f01c 48%,#b9e1df30);backdrop-filter:blur(1.5px);box-shadow:inset 0 0 22px #557b7b45,inset 0 -16px 22px #4d737333}
+.globe:before{content:"";position:absolute;z-index:2;left:12%;top:8%;width:27%;height:65%;border-radius:50%;background:linear-gradient(90deg,#fff8,#fff1,transparent);transform:rotate(20deg);filter:blur(4px);pointer-events:none}.globe:after{content:"";position:absolute;z-index:2;inset:7px;border-radius:7px;border:1px solid #ffffff8c;pointer-events:none}
+.capsule-bed{position:absolute;inset:12px 12px 8px;overflow:hidden;padding:0;pointer-events:none}.cap{position:absolute;left:0;top:0;flex:none;width:35px;height:42px;border-radius:50% 50% 47% 47%;will-change:transform}
+.cap{position:absolute;left:0;top:0;width:35px;height:42px;border-radius:50% 50% 47% 47%;border:2px solid #ffffffb8;background:linear-gradient(to bottom,var(--cap) 0 47%,#f9f4e9 48% 52%,var(--cap2) 53%);box-shadow:inset -5px -3px 8px #46535a20,0 3px 5px #43565a55;will-change:transform}
+.cap:before{content:"";position:absolute;top:4px;left:7px;width:11px;height:20px;border-radius:50%;background:#ffffff90;transform:rotate(22deg)}.cap:after{content:"";position:absolute;left:0;right:0;top:47%;border-top:1px solid #ffffffb5}
+.machine-belt{position:absolute;top:284px;left:15px;width:310px;height:18px;border-radius:8px;background:linear-gradient(#f9e8dc,#d9aa9c);border:3px solid #fff0e7;box-shadow:0 3px 4px #6f3b3b30}
+.body{position:absolute;top:297px;left:0;width:340px;height:235px;border-radius:15px 15px 24px 24px;background:linear-gradient(90deg,#bd5b6d 0,#e17c88 16%,#dc7481 78%,#b95769 100%);border:5px solid #f7e8dc;box-shadow:inset 0 0 0 2px #f3b4ad,inset 0 -10px 0 #a94c60}
+.body-inset{position:absolute;left:20px;top:16px;width:290px;height:190px;border-radius:9px;background:linear-gradient(145deg,#f9e8d8,#f0d6c7);border:4px solid #fbeee4;box-shadow:inset 0 0 0 1px #d9b6a5}
+.brandplate{position:absolute;top:11px;left:0;right:0;text-align:center;color:#a85d63;font:bold 11px Georgia,serif;letter-spacing:3px}
+.coin-label{position:absolute;top:42px;left:24px;font-size:8px;letter-spacing:1px;color:#a36e69}.coin-hole{position:absolute;top:52px;left:30px;width:52px;height:18px;border-radius:5px;background:linear-gradient(#d8c9b6,#a48c7a);border:2px solid #fdf4e8}.coin-slot{position:absolute;position:absolute;top:5px;left:5px;width:34px;height:5px;border-radius:5px;background:#6f6b69;box-shadow:inset 0 2px 2px #222}
+.knob-ring{position:absolute;top:42px;left:105px;width:83px;height:83px;border-radius:50%;background:linear-gradient(145deg,#fff,#c9b9a5);border:5px solid #fdf5e9;box-shadow:0 4px 7px #6b514033,inset 0 0 0 2px #a9957d}
+.knob{position:absolute;inset:10px;border-radius:50%;background:conic-gradient(from 25deg,#bd9d72,#f6e6c6,#a88963,#ead3a9,#bd9d72);border:4px solid #fff6e9;box-shadow:inset 0 0 0 2px #a78966;transition:transform 1s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.knob:before{content:"";position:absolute;left:50%;top:5px;transform:translateX(-50%);width:6px;height:17px;border-radius:5px;background:#fff8e9;box-shadow:0 1px 2px #806b52}.knob:after{content:"";position:absolute;inset:17px;border-radius:50%;border:1px solid #fff9}
+.turn-mark{position:absolute;top:130px;left:108px;width:78px;text-align:center;font-size:8px;letter-spacing:1px;color:#a06c69}.control-word{position:absolute;right:15px;top:55px;font-size:8px;color:#a36e69;letter-spacing:1px}
+.drop-slot{position:absolute;left:24px;top:133px;width:242px;height:48px;border-radius:9px;background:linear-gradient(#d3b9a8,#f8e8d8 35%,#c5a18f);border:4px solid #fff4e8;box-shadow:inset 0 7px 10px #72574b35}.drop-inner{position:absolute;inset:8px 12px;background:#5c4b47;border-radius:5px;box-shadow:inset 0 2px 6px #17100e}.drop-label{position:absolute;top:185px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:2px;color:#a36e69}
+.side-hatch{position:absolute;right:-29px;top:350px;width:34px;height:112px;border-radius:0 8px 8px 0;background:linear-gradient(90deg,#a64e5e,#d77a85);border:3px solid #f5d8ce;border-left:0;transform:skewY(-7deg);box-shadow:4px 4px 7px #69454a44;z-index:4;cursor:pointer}
+.side-hatch:before{content:"";position:absolute;top:45px;left:9px;width:9px;height:18px;border-radius:5px;background:#eec6a6;box-shadow:0 0 0 2px #a95a65}.side-hatch:after{content:""}
+.machine-foot{position:absolute;bottom:0;left:15px;width:310px;height:25px;border-radius:0 0 15px 15px;background:linear-gradient(#f3d4c5,#d9a99b);border:4px solid #fff0e6}
+.side-note{padding:20px 0;text-align:left}.side-note h3{font-family:Georgia,"Songti SC",serif;font-size:19px;font-weight:500;margin:0 0 8px}.side-note p{font-size:12px;color:#8f969b;line-height:1.9;margin:0 0 17px}.stat{display:flex;justify-content:space-between;border-top:1px solid #ded8ce;padding:11px 0;font-size:12px;color:#87909a}.stat b{color:#b66370}
+.spin-button{margin-top:15px;width:100%;padding:14px 12px;border:0;border-radius:8px;background:linear-gradient(135deg,#d87583,#b95368);color:white;letter-spacing:2px;font-weight:800;box-shadow:0 5px 0 #9f485a,0 10px 20px #a45a5a26;transition:.2s}.spin-button:hover{filter:brightness(1.06);transform:translateY(-2px)}.spin-button:disabled{opacity:.7;cursor:wait;transform:none}.hint{font-size:10px;color:#a8a49b;text-align:center;margin-top:13px;line-height:1.7}
+.shell-row{min-height:58px;display:flex;justify-content:center;align-items:center;margin-top:-9px}.shell-button{display:flex;align-items:center;gap:10px;padding:8px 15px;border:1px solid #e4d8c9;background:#fffcf6;border-radius:30px;color:#8d8176;font-size:12px;box-shadow:0 4px 12px #6f625010}.shell-icon{font-size:22px}.shell-button b{color:#b96575}
+.view-card{max-width:840px;margin:26px auto;background:#fffcf7;border:1px solid #e8dfd3;border-radius:14px;padding:24px;box-shadow:0 12px 30px #75654a12}.view-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.view-head h2{font:500 25px Georgia,"Songti SC",serif;margin:0}.view-head p{font-size:12px;color:#9a9b98;margin:6px 0 0}.back{border:1px solid #e4d8c9;background:white;color:#8c8790;border-radius:20px;padding:9px 15px;font-size:12px}.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:13px}.shelf-item{border:1px solid #e9e0d5;background:linear-gradient(#fff,#fbf6ef);border-radius:10px;padding:17px 13px;text-align:center;position:relative;min-height:148px}.shelf-item .ball{font-size:36px}.shelf-item b{display:block;font-size:13px;line-height:1.6;margin:8px 0;color:#596477}.shelf-item small{font-size:10px;color:#b0a393}.shelf-item button{position:absolute;right:8px;top:7px;border:0;background:none;color:#b9a9a0}.empty{text-align:center;padding:45px 12px;color:#a5a096;font-size:13px;line-height:2}.empty span{font-size:38px;display:block}
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;background:#30374388;backdrop-filter:blur(5px)}.modal.show{display:grid}.paper{position:relative;width:min(100%,440px);padding:38px 34px 28px;background:linear-gradient(90deg,#fffdf8 0 35px,#f1e7d8 36px,#fffdf8 37px);border-radius:4px 10px 10px 4px;box-shadow:0 25px 75px #1e273755;text-align:center;transform:rotate(-1deg)}.paper:before{content:"";position:absolute;left:36px;top:0;bottom:0;border-left:1px solid #efd7d0}.paper-label{font-size:10px;letter-spacing:3px;color:#c17a83}.paper h2{font:500 22px/1.8 Georgia,"Songti SC",serif;color:#525e70;margin:30px 10px;white-space:pre-wrap;overflow-wrap:anywhere}.paper-sub{font-size:11px;color:#aaa092;margin-bottom:20px}.paper-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.paper-actions button{border:1px solid #e7ddd0;border-radius:20px;padding:10px 16px;background:#fffaf3;color:#82796e;font-size:12px}.paper-actions .fav{background:#c66b7b;color:white;border-color:#c66b7b}.paper-actions button:disabled{opacity:.55;cursor:default}.paper-close{position:absolute;right:13px;top:9px;border:0;background:none;color:#9b9b94;font-size:22px}
+.drawer-backdrop{position:fixed;inset:0;z-index:30;background:#30374366;opacity:0;pointer-events:none;transition:.25s}.drawer-backdrop.show{opacity:1;pointer-events:auto}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(460px,94vw);background:#fffaf3;padding:25px 24px;box-shadow:-15px 0 45px #252c3822;transform:translateX(102%);transition:.3s;overflow:auto}.drawer-backdrop.show .drawer{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9dfd3;padding-bottom:17px;margin-bottom:18px}.drawer-head h2{font:500 22px Georgia,"Songti SC",serif;margin:0}.drawer-head small{display:block;color:#a49b8f;font-size:10px;letter-spacing:2px;margin-top:5px}.drawer-close{border:0;background:none;color:#928b83;font-size:23px}
+.form-label{font-size:12px;color:#7e7b75;display:block;margin:15px 0 7px}.drawer input,.drawer textarea,.drawer select{width:100%;border:1px solid #e6ddd1;border-radius:8px;padding:11px 12px;background:#fff;color:#4b5666;outline:none;font-size:13px}.drawer textarea{height:135px;resize:vertical;line-height:1.8}.drawer input:focus,.drawer textarea:focus,.drawer select:focus{border-color:#d28c97}.drawer-help{font-size:11px;color:#aaa196;line-height:1.7;margin:8px 0 16px}.drawer-actions{display:flex;gap:9px}.drawer-actions button{flex:1;padding:12px;border-radius:8px;border:0;background:#c96b7b;color:white;font-weight:700}.drawer-actions .secondary{background:#f0e8dd;color:#7f786f}.pool-summary{margin-top:20px;border-top:1px solid #e9dfd3;padding-top:15px}.pool-tabs{display:flex;gap:7px;margin-bottom:10px}.pool-tabs button{flex:1;border:1px solid #e7ded3;border-radius:7px;background:#fff;color:#8b857d;padding:9px 7px;font-size:12px}.pool-tabs button.active{background:#f4e5e2;border-color:#e6c6c5;color:#ad5e6d}.pool-search{margin:0 0 10px!important}.pool-list{display:grid;gap:7px;max-height:32vh;overflow:auto;padding-right:3px}.pool-row{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:7px;background:#fff;font-size:12px}.pool-row span{flex:1;line-height:1.5;overflow-wrap:anywhere}.pool-row button{border:0;background:none;color:#b36b78;white-space:nowrap;padding:5px}.pool-row button.danger{color:#b3a59c}.pool-empty{font-size:12px;color:#aaa;padding:10px;background:#fff;border-radius:7px}.globe-drop{position:absolute;z-index:5;top:-45px;left:50%;width:35px;height:42px;animation:refill-drop .8s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}@keyframes refill-drop{0%{transform:translate(-50%,-20px) rotate(-20deg);opacity:0}12%{opacity:1}65%{transform:translate(calc(-50% + 14px),145px) rotate(155deg)}82%{transform:translate(calc(-50% - 8px),178px) rotate(230deg)}100%{transform:translate(calc(-50% + 5px),195px) rotate(285deg);opacity:0}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:#465265;color:#fff;padding:10px 17px;border-radius:30px;font-size:12px;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.machine.turning .knob{transform:rotate(720deg)}
+@keyframes capsule-fall{0%{transform:translate(0,-12px) rotate(-8deg) scale(.82);opacity:0}12%{opacity:1}68%{transform:translate(5px,118px) rotate(105deg) scale(1);opacity:1}84%{transform:translate(-3px,158px) rotate(165deg) scale(.98);opacity:1}100%{transform:translate(2px,190px) rotate(190deg) scale(.94);opacity:0}}
+
+/* 扭蛋机主界面：压缩到一屏，操作只保留机器旋钮 */
+#machinePage>.hero,.side-note h3,.side-note>p,.side-note .spin-button,.side-note .hint{display:none}
+.app{padding:8px 22px}
+.header{padding:2px 0 8px}
+.stage{margin:0 auto;gap:22px}
+.machine-area{min-height:570px;padding:0}
+.shell-row{min-height:42px;margin-top:-2px}
+.side-note{padding:0 0 0 4px}
+@media(max-height:760px) and (min-width:761px){.machine-area{min-height:550px}.stage{gap:14px}}
+
+
+.flying-cap{pointer-events:none}
+
+/* 游戏化外观 */
+html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+.app{height:100svh;overflow:hidden;padding:6px 20px}.header{display:none}.stage{height:100svh;align-items:center}.machine-area{min-height:0;height:100%;max-height:570px}.shell-row{position:absolute;left:calc(50% + 190px);bottom:82px;min-height:54px;margin:0;z-index:8}
+.globe{background:linear-gradient(135deg,#ffffff18,#e6ffff0c 52%,#bce9e51c);border-color:#dff5f2a8;box-shadow:inset 0 0 28px #d9ffff35,inset 0 -16px 22px #4d737315,0 0 0 1px #ffffff55}
+.side-note{display:none}.machine-area{width:100%}.machine{cursor:default}.knob{cursor:pointer}.side-hatch{width:38px;right:-32px}.side-hatch:before{left:12px}
+.shell-button{width:54px;height:54px;padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center}.open-capsule{position:relative;display:block;width:43px;height:34px;filter:drop-shadow(0 4px 3px #6c5d4b30)}.open-capsule:before,.open-capsule:after{content:"";position:absolute;width:20px;height:27px;top:4px;border:2px solid #fff8e9;background:linear-gradient(145deg,#f4a6ad,#d96f82);border-radius:12px 12px 8px 8px}.open-capsule:before{left:0;transform:rotate(-27deg);clip-path:polygon(0 0,100% 0,72% 100%,0 84%)}.open-capsule:after{right:0;transform:rotate(27deg);clip-path:polygon(0 0,100% 0,100% 84%,28% 100%)}.open-capsule i{position:absolute;z-index:2;left:15px;top:1px;width:13px;height:16px;border-radius:50%;background:#fff3dc;border:1px solid #d6b8a5;transform:rotate(-18deg)}.open-capsule b{position:absolute;z-index:3;left:17px;top:16px;width:10px;height:12px;border-radius:50%;background:#fff8e9;transform:rotate(25deg)}.open-capsule em{position:absolute;z-index:4;left:19px;top:17px;width:5px;height:6px;border-radius:50%;background:#e9c77f}
+.drawer{overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(circle at 80% 0,#fff,#fff8ef 55%,#f7eee3)}.drawer-head{flex:none}.drawer-head h2{font-size:21px}.drawer textarea{height:92px;min-height:92px;resize:none;background:#fffdf9;border-radius:13px;border-color:#eee1d4;box-shadow:inset 0 2px 5px #7c62400a}.drawer-actions{margin-top:10px;flex:none}.drawer-actions button{border-radius:12px}.pool-summary{display:flex;flex-direction:column;min-height:0;flex:1;margin-top:17px;border:0;padding-top:0}.pool-tabs{flex:none;gap:10px;margin-bottom:12px}.pool-tabs button{border:0;border-radius:18px;background:#f0e8df;padding:10px 15px}.pool-tabs button.active{background:#d97786;color:white;box-shadow:0 4px 10px #c56b7a30}.pool-search{flex:none;border-radius:18px!important;background:#fffdf9!important}.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;max-height:none;min-height:0;flex:1;overflow:auto;padding:3px 3px 15px}.pool-card{position:relative;display:flex;align-items:center;gap:9px;min-height:82px;padding:12px 9px;border-radius:15px;background:linear-gradient(145deg,#fff,#f7eee6);border:1px solid #eee2d7;box-shadow:0 4px 12px #806a4a0b}.pool-ball{position:relative;flex:none;width:28px;height:34px;border:1.5px solid #ffffffc9;border-radius:50%;background:linear-gradient(to bottom,var(--cap) 0 47%,#fff8ed 48% 52%,var(--cap2) 53%);box-shadow:0 3px 6px #5b505020,inset -3px -2px 4px #46535a18}.pool-card>span{font-size:12px;line-height:1.5;flex:1;overflow-wrap:anywhere;color:#596477}.pool-action{border:0;background:#f4e7e3;color:#b96373;border-radius:50%;width:27px;height:27px;flex:none}.pool-delete{position:absolute;right:7px;bottom:3px;border:0;background:transparent;color:#b4a79a;font-size:9px;padding:2px}.pool-card:has(.pool-delete){padding-bottom:18px}.toast{display:none}#shelfPage{height:calc(100svh - 60px);overflow-y:auto}#shelfPage>.hero{padding:10px 0 0}#shelfPage .view-card{margin:12px auto 24px}
+
+
+
+
+/* 收藏与补给界面：弱化表单感，强化玩具感 */
+.nav button{transition:background .2s,color .2s,transform .2s}
+.nav button:active{transform:scale(.96)}
+.view-card{background:transparent;border:0;box-shadow:none;padding:18px 8px}
+.view-head h2{font-size:20px;color:#9b6870}
+.shelf-grid{gap:16px}
+.shelf-item{cursor:pointer;overflow:hidden;min-height:176px;border:1px solid #eadbd1;border-radius:18px;background:radial-gradient(circle at 50% 0,#fff 0,#fffaf3 62%,#f6e9df 100%);box-shadow:0 8px 18px #79614b12;transition:transform .2s,box-shadow .2s}
+.shelf-item:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 13px 24px #79614b20}
+.shelf-item .ball{display:grid;place-items:center;width:54px;height:54px;margin:0 auto;border-radius:50%;font-size:29px;color:#fff7eb;background:linear-gradient(145deg,#f2a7ad,#c9687c);box-shadow:inset -5px -5px 10px #8b405322,0 5px 9px #9e6b5c25}
+.shelf-item b{font:500 14px/1.7 Georgia,"Songti SC",serif;margin:12px 8px 8px}
+.shelf-item small{display:inline-block;padding:4px 10px;border-radius:20px;background:#f4e7df;color:#b77a7d}
+.shelf-item button{z-index:2;width:25px;height:25px;border-radius:50%;background:#f4e8df;color:#a98d83}
+.pool-card{border-radius:17px;min-height:88px;background:linear-gradient(145deg,#fffefa,#f6ece4);box-shadow:0 5px 14px #806a4a10;transition:transform .18s}
+.pool-card:hover{transform:translateY(-2px) rotate(-.4deg)}
+.pool-action{font-size:17px;background:#f2e4df}
+.paper{animation:paper-pop .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes paper-pop{from{opacity:0;transform:translateY(22px) rotate(-5deg) scale(.88)}to{opacity:1;transform:translateY(0) rotate(-1deg) scale(1)}}
+.paper h2{font-size:23px;line-height:1.9}
+.paper-actions .fav{box-shadow:0 4px 9px #c66b7b35}
+
+
+/* 收藏册：从导航里的小册子图标打开 */
+.book-trigger{position:relative!important;width:48px;height:42px;padding:5px!important;border:0!important;background:transparent!important;display:grid;place-items:center;color:#b96c78!important}
+.book-trigger em{position:absolute;right:0;top:-2px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#d77b88;color:white;font-size:9px;font-style:normal;line-height:17px}
+.book-icon{position:relative;width:29px;height:25px;display:block;filter:drop-shadow(0 3px 2px #66513b22);transform:rotate(-5deg)}
+.book-icon:before,.book-icon:after{content:"";position:absolute;top:2px;width:14px;height:21px;background:linear-gradient(145deg,#f7d9b4,#d9a77d);border:1.5px solid #fff8e9;border-radius:4px 2px 3px 4px}
+.book-icon:before{left:0;transform:skewY(5deg)}.book-icon:after{right:0;transform:skewY(-5deg)}.book-icon i{position:absolute;z-index:2;left:13px;top:2px;height:22px;border-left:1px solid #b77e69}.book-icon b{position:absolute;z-index:3;left:4px;top:7px;width:7px;height:1px;background:#bd8d73;box-shadow:0 4px #bd8d73,14px 0 #bd8d73,14px 4px #bd8d73}
+.shelf-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:#30374366;opacity:0;pointer-events:none;transition:.22s}.shelf-backdrop.show{opacity:1;pointer-events:auto}.shelf-pop{width:min(760px,94vw);max-height:min(78vh,700px);overflow:auto;padding:24px 26px 28px;border:1px solid #e9ddcf;border-radius:24px;background:radial-gradient(circle at 90% 0,#fff,#fff8ef 65%,#f5eadd);box-shadow:0 24px 70px #252c3840;transform:translateY(12px) scale(.98);transition:.25s}.shelf-backdrop.show .shelf-pop{transform:none}.shelf-pop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}.shelf-pop-head span{font-size:9px;letter-spacing:3px;color:#b7a58e}.shelf-pop-head h2{font:500 25px Georgia,"Songti SC",serif;margin:5px 0 0}.shelf-pop-head h2 small{font:12px sans-serif;color:#c17a83}.shelf-pop-head button{border:0;background:#f2e7dc;color:#927f71;border-radius:50%;width:34px;height:34px;font-size:22px}
+.shelf-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:13px}.shelf-item{flex:1 1 190px;max-width:calc(50% - 7px);min-height:132px;padding:16px 17px 14px;border:1px solid #eadbca;border-radius:13px 17px 14px 16px;background:linear-gradient(135deg,#fffefa,#f8eee2);box-shadow:0 5px 13px #806a4a0c;transform:rotate(var(--tilt,0deg));transition:transform .2s,box-shadow .2s;cursor:pointer}.shelf-item:nth-child(3n+1){--tilt:-1.2deg}.shelf-item:nth-child(3n+2){--tilt:1deg}.shelf-item:hover{transform:translateY(-4px) rotate(0);box-shadow:0 10px 20px #806a4a18}.shelf-item .ball{font-size:19px;color:#d38b83}.shelf-item b{font-family:Georgia,"Songti SC",serif;font-weight:500;text-align:left;font-size:14px;line-height:1.7;margin:7px 0 8px}.shelf-item small{display:block;text-align:left;color:#b49b83}.shelf-item button{font-size:17px}
+/* 补给站更像随手投递，不像填写表单 */
+.drawer-head{border:0;margin-bottom:12px}.drawer-head small{letter-spacing:0;font-size:11px;color:#b4a18e}.drawer textarea{height:118px;min-height:118px;padding:17px 18px;border:1px dashed #dfc9b8;border-radius:18px;background:repeating-linear-gradient(#fffdf9 0,#fffdf9 30px,#f1e8dd 31px);font-family:Georgia,"Songti SC",serif;font-size:14px;line-height:2;box-shadow:0 5px 16px #806a4a0c}.drawer textarea::placeholder{color:#b9aa9b}.drawer-actions button:first-child{background:linear-gradient(135deg,#d9858d,#bd6576);border-radius:22px}.drawer-actions .secondary{border-radius:22px;background:#f1e8dc}
+/* 清单像散落的胶囊纸签；点开卡片可阅读 */
+.pool-list{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;padding:7px 4px 18px}.pool-card{flex:1 1 100%;min-height:65px;padding:10px 13px;border-radius:17px 12px 16px 13px;cursor:pointer;transition:transform .2s,box-shadow .2s}.pool-card:nth-child(4n+1){transform:rotate(-.6deg)}.pool-card:nth-child(4n+2){transform:rotate(.5deg)}.pool-card:hover{transform:translateY(-2px) rotate(0);box-shadow:0 8px 17px #806a4a17}.pool-card>span{font-family:Georgia,"Songti SC",serif;font-size:13px;line-height:1.6}.pool-action{font-size:17px}.pool-delete{right:8px;bottom:2px}.last-ticket{position:relative;display:block;width:43px;height:40px;border-radius:12px;background:#fff8ed;border:1px solid #e5d2bd;box-shadow:0 4px 10px #65544222;transform:rotate(-8deg)}.last-ticket:before{content:"";position:absolute;left:8px;right:8px;top:9px;height:2px;background:#d7a18c;box-shadow:0 6px #e2c7ac,0 12px #e2c7ac}.last-ticket:after{content:"✦";position:absolute;right:4px;bottom:0;color:#d37e86;font-size:13px}.last-ticket i{position:absolute;left:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:#f1e7db;border:1px solid #ddcdbd}.last-ticket b{position:absolute;right:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:#f1e7db;border:1px solid #ddcdbd}
+
+
+
+/* 三个轻入口：收藏、清单、添加 */
+.quick-dock{position:fixed;z-index:12;right:max(22px,calc((100vw - 1180px)/2 + 22px));top:18px;display:flex;align-items:center;gap:10px}
+.quick-dock button{position:relative;width:43px;height:43px;border:1px solid #e8ded2;border-radius:50%;background:#fffaf3eF;color:#ad7180;display:grid;place-items:center;box-shadow:0 5px 15px #65544213;transition:transform .18s,background .18s}
+.quick-dock button:hover{transform:translateY(-2px);background:#fff}
+.quick-dock .dock-book{border:0;background:transparent;box-shadow:none;width:48px}
+.quick-dock em{position:absolute;right:-2px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#d77b88;color:white;font-size:9px;font-style:normal;line-height:17px}
+.book-icon{position:relative;width:29px;height:25px;display:block;filter:drop-shadow(0 3px 2px #66513b22);transform:rotate(-5deg)}
+.book-icon:before,.book-icon:after{content:"";position:absolute;top:2px;width:14px;height:21px;background:linear-gradient(145deg,#f7d9b4,#d9a77d);border:1.5px solid #fff8e9;border-radius:4px 2px 3px 4px}.book-icon:before{left:0;transform:skewY(5deg)}.book-icon:after{right:0;transform:skewY(-5deg)}.book-icon i{position:absolute;z-index:2;left:13px;top:2px;height:22px;border-left:1px solid #b77e69}.book-icon b{position:absolute;z-index:3;left:4px;top:7px;width:7px;height:1px;background:#bd8d73;box-shadow:0 4px #bd8d73,14px 0 #bd8d73,14px 4px #bd8d73}
+.list-icon{font-size:25px;line-height:1;color:#9d8b7d}.add-icon{font-size:27px;line-height:1;font-weight:300;color:#c56c7b}
+.add-backdrop{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:20px;background:#30374355;opacity:0;pointer-events:none;transition:.2s}.add-backdrop.show{opacity:1;pointer-events:auto}
+.add-pop{position:relative;width:min(360px,92vw);padding:28px 24px 24px;border:1px solid #eadbca;border-radius:25px;background:radial-gradient(circle at 50% 0,#fff,#fff8ef 70%);box-shadow:0 22px 65px #252c3838;text-align:center;transform:translateY(10px) scale(.96);transition:.22s}.add-backdrop.show .add-pop{transform:none}
+.add-close{position:absolute;right:13px;top:10px;border:0;background:none;color:#a99b8d;font-size:22px}
+.add-capsule-art{width:56px;height:68px;margin:0 auto 9px;border-radius:50% 50% 46% 46%;border:2px solid #fff;background:linear-gradient(to bottom,#ed9aa5 0 47%,#fff5e9 48% 52%,#d87989 53%);box-shadow:inset -5px -5px 9px #8b405322,0 7px 13px #9e6b5c22;position:relative;transform:rotate(-8deg)}.add-capsule-art:after{content:"";position:absolute;left:0;right:0;top:47%;border-top:1px solid #ffffffb5}.add-pop>p{font:500 18px Georgia,"Songti SC",serif;color:#6b6470;margin:10px 0 16px}
+.add-entry{display:flex;align-items:center;gap:8px;padding:7px 7px 7px 15px;border:1px dashed #dfc9b8;border-radius:18px;background:repeating-linear-gradient(#fffdf9 0,#fffdf9 29px,#f1e8dd 30px);box-shadow:0 5px 16px #806a4a0c}.add-entry textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#596477;font:14px/1.7 Georgia,"Songti SC",serif;padding:5px 0}.add-entry textarea::placeholder{color:#b9aa9b}.add-entry button{flex:none;width:39px;height:39px;border:0;border-radius:50%;background:linear-gradient(145deg,#df8993,#bd6274);color:white;font-size:25px;box-shadow:0 3px 7px #b7657530}.add-pop>small{display:block;margin-top:12px;color:#b2a496;font-size:10px;letter-spacing:1px}
+.list-export{flex:none;margin-top:10px;align-self:flex-end;border:0;background:transparent;color:#b18a7e;font-size:11px;padding:8px 4px}
+
+
+/* 简洁入口与整齐卡片 */
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-items:stretch}
+.shelf-item{max-width:none;min-height:145px;transform:none!important;border-radius:15px;background:#fffdf9;box-shadow:0 4px 12px #806a4a0b}
+.shelf-item:hover{transform:translateY(-2px)!important;box-shadow:0 9px 20px #806a4a16}
+.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pool-card{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transform:none!important;border:1px solid #eee3d8;border-radius:14px;background:#fffdf9}
+.pool-card:hover{transform:translateY(-2px)!important}
+.pool-card>span{font-family:Georgia,"Songti SC",serif;font-size:13px;line-height:1.6}
+.add-backdrop{background:transparent}
+.add-pop{width:min(340px,88vw);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;transform:translateY(8px)}
+.add-close{right:-5px;top:-36px;width:30px;height:30px;border-radius:50%;background:#fffaf2e8;font-size:20px}
+.add-entry{padding:5px 5px 5px 14px;border:1px solid #e8d8ca;border-radius:28px;background:#fffdf8;box-shadow:0 8px 24px #66544220}
+.add-entry textarea{height:36px;min-height:36px;max-height:90px;line-height:1.7;padding:7px 0}
+.add-entry textarea::placeholder{color:transparent}
+.add-entry button{width:36px;height:36px}
+
+
+
+/* 细节调整：图标、卡片、手写添加区与弹窗层级 */
+#paperModal{z-index:100}
+#shelfBackdrop{z-index:40}
+#drawerBackdrop{z-index:35}
+#addBackdrop{z-index:45}
+.paper-actions button#returnIdea{width:38px;height:38px;padding:0;display:inline-grid;place-items:center;border-radius:50%;font-size:22px;color:#9c7b70;background:#fffaf3;border:1px solid #e8d9ca}
+.quick-dock{gap:12px}
+.quick-dock button{width:46px;height:46px;border:1px solid #e8ded2;background:linear-gradient(145deg,#fffefa,#f4e9dc);color:#987d72;box-shadow:0 5px 15px #65544213}
+.quick-dock .dock-book{width:48px;border:0;background:transparent;box-shadow:none}
+.quick-dock em{display:none!important}
+.book-icon{width:32px;height:28px;transform:none;filter:drop-shadow(0 3px 2px #66513b20)}
+.book-icon:before,.book-icon:after{top:2px;width:15px;height:23px;background:linear-gradient(145deg,#fff0d8,#d6a77e);border:1px solid #c99c79;border-radius:5px 2px 3px 5px}
+.book-icon:before{left:0}.book-icon:after{right:0}
+.book-icon i{left:15px;top:2px;height:24px;border-left:1px solid #b9876b}
+.book-icon b{left:4px;top:8px;width:7px;height:1px;background:#b9876b;box-shadow:0 4px #b9876b,16px 0 #b9876b,16px 4px #b9876b}
+#openPool .list-icon{display:block;width:25px;height:24px;font-size:0;position:relative}
+#openPool .list-icon:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border:1.6px solid #a88c7d;border-radius:5px;background:linear-gradient(#fffdf8,#f4e8dc)}
+#openPool .list-icon:after{content:"";position:absolute;left:8px;top:8px;width:10px;height:1.5px;background:#b48d7c;box-shadow:0 5px #b48d7c,0 10px #b48d7c}
+.shelf-pop{width:min(760px,94vw);max-height:min(82vh,720px);padding:25px 26px 28px;background:linear-gradient(145deg,#fffefa,#f8efe5);border-radius:22px}
+.shelf-pop-head{margin-bottom:17px}
+.shelf-pop-head h2{font:500 23px Georgia,"Songti SC",serif;color:#6b5e59;letter-spacing:1px}
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+.shelf-item{min-height:142px;padding:17px 15px 15px;border:1px solid #eee1d4;border-radius:16px;background:linear-gradient(150deg,#fff,#fbf5ed);box-shadow:0 4px 14px #806a4a0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.shelf-item:hover{transform:translateY(-3px)!important;box-shadow:0 10px 22px #806a4a17}
+.shelf-item .ball{display:block;width:35px;height:42px;border:1.5px solid #fff;border-radius:50% 50% 47% 47%;position:relative;background:linear-gradient(to bottom,var(--cap,#e99ba4) 0 47%,#fff7ec 48% 52%,var(--cap2,#d87989) 53%);box-shadow:inset -4px -3px 7px #46535a18,0 3px 6px #66513b20;font-size:0}
+.shelf-item .ball:before{content:"";position:absolute;left:7px;top:4px;width:10px;height:19px;border-radius:50%;background:#ffffff9c;transform:rotate(22deg)}
+.shelf-item b{font:500 13px/1.65 Georgia,"Songti SC",serif;color:#596477;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pool-summary{margin-top:10px}
+.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:8px 3px 18px}
+.pool-card{min-height:132px;padding:15px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px solid #eee2d6;border-radius:17px;background:linear-gradient(150deg,#fffefa,#f8f0e8);box-shadow:0 4px 14px #806a4a0b;transform:none!important;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.pool-card:hover{transform:translateY(-3px)!important;box-shadow:0 10px 20px #806a4a17}
+.pool-ball{width:37px;height:44px;border:1.5px solid #ffffffd9;border-radius:50% 50% 47% 47%;box-shadow:inset -4px -3px 7px #46535a18,0 3px 7px #66513b20}
+.pool-ball:before{content:"";position:absolute;left:7px;top:4px;width:10px;height:20px;border-radius:50%;background:#ffffff9c;transform:rotate(22deg)}
+.pool-card>span{font:500 13px/1.65 Georgia,"Songti SC",serif;color:#596477;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.add-backdrop{background:#30374335;backdrop-filter:blur(2px)}
+.add-pop{width:min(390px,90vw);padding:0;background:transparent;box-shadow:none;border:0;transform:translateY(8px) scale(.98)}
+.add-close{right:-8px;top:-42px;width:34px;height:34px;border-radius:50%;background:#fffaf2;color:#a18e80;box-shadow:0 3px 12px #493c3020}
+.add-entry{position:relative;display:block;padding:18px 18px 14px 24px;border:1px solid #e8d7c7;border-radius:5px 16px 15px 5px;background:repeating-linear-gradient(to bottom,#fffdf8 0,#fffdf8 31px,#eadfd2 32px,#fffdf8 33px);box-shadow:0 14px 35px #493c3028;min-height:190px}
+.add-entry:before{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:1px solid #e9c9c1}
+.add-entry textarea{display:block;width:100%;height:155px;min-height:155px;max-height:55vh;resize:vertical;border:0;outline:0;background:transparent;color:#596477;font:15px/2.05 Georgia,"Songti SC",serif;padding:0 0 0 5px;overflow:auto}
+.add-entry textarea::placeholder{color:transparent}
+.add-entry button{position:absolute;right:-17px;bottom:-17px;width:43px;height:43px;border:3px solid #fffaf3;background:linear-gradient(145deg,#e49aa0,#c46b7c);box-shadow:0 5px 12px #9e59672b;font-size:0}
+.add-entry button:before{content:"";display:block;width:17px;height:21px;margin:auto;border:1px solid #fff8ed;border-radius:50% 50% 47% 47%;background:linear-gradient(to bottom,#f8d8c4 0 47%,#fff8ed 48% 53%,#d98a91 54%);transform:rotate(-12deg)}
+.list-export{display:none!important}
+
+
+
+/* 本轮：清单更像抽取托盘，收藏册像摊开的书 */
+.quick-dock{gap:9px;top:16px}
+.quick-dock button{width:40px;height:40px}
+.quick-dock .dock-book{width:44px}
+.book-icon{width:27px;height:24px;transform:scale(.88)}
+#openPool .list-icon{width:21px;height:20px}
+#openPool .list-icon:before{left:2px;top:2px;width:16px;height:16px;border-radius:4px}
+#openPool .list-icon:after{left:6px;top:7px;width:9px;box-shadow:0 4px #b48d7c,0 8px #b48d7c}
+/* 清单像一格格待抽取的小纸匣，不再用大扭蛋图 */
+.drawer{background:linear-gradient(145deg,#fffdf9,#f7efe6)}
+.drawer-head{padding-bottom:13px;border-bottom:1px solid #eee4da}
+.drawer-head h2{font:500 22px Georgia,"Songti SC",serif;color:#6b5e59}
+.pool-summary{margin-top:13px}
+.pool-search{height:38px;border:1px solid #eee4da!important;border-radius:12px!important;padding-left:13px!important}
+.pool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:4px 3px 18px}
+.pool-card{position:relative;min-height:95px;padding:15px 23px 13px 13px;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;border:1px solid #eee4da;border-radius:12px;background:linear-gradient(135deg,#fffefa,#faf4ec);box-shadow:0 3px 9px #806a4a08}
+.pool-card:hover{transform:translateY(-2px)!important;box-shadow:0 7px 14px #806a4a12}
+.pool-ball{position:relative;flex:0 0 17px;width:17px;height:21px;margin-top:2px;border:1px solid #fff;border-radius:50% 50% 47% 47%;box-shadow:0 1px 3px #5b505018,inset -2px -1px 3px #46535a12}
+.pool-ball:before{left:4px;top:2px;width:5px;height:10px}
+.pool-card>span{display:block;flex:1;min-width:0;font:500 12px/1.65 Georgia,"Songti SC",serif;color:#596477;overflow:visible;display:block;-webkit-line-clamp:unset;-webkit-box-orient:unset;overflow-wrap:anywhere;white-space:pre-wrap}
+.pool-delete{position:absolute;right:5px;top:4px;bottom:auto;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;font:16px/1 sans-serif;color:#b7a69b;padding:0;opacity:.72}
+.pool-delete:hover{background:#f2e5dc;color:#b45e6d;opacity:1}
+/* 纸条上的放回动作缩小并靠右 */
+.paper-actions{justify-content:flex-end;margin-top:4px}
+.paper-actions button#returnIdea{width:27px;height:27px;font-size:16px;padding:0;opacity:.62;border:0;background:transparent;box-shadow:none}
+.paper-actions button#returnIdea:hover{opacity:1;background:#f5ece4}
+/* 收藏册摊开成书页 */
+.shelf-pop{position:relative;width:min(790px,94vw);padding:28px 30px 30px;border-radius:18px 18px 22px 22px;background:linear-gradient(90deg,#f2e6d8 0,#fffaf1 4%,#fffaf1 49.5%,#e9ddcf 50%,#fffaf1 50.5%,#fffaf1 96%,#eee1d3 100%);box-shadow:0 26px 75px #252c3850}
+.shelf-pop:before{content:"";position:absolute;left:50%;top:18px;bottom:18px;width:1px;background:#e5d8c8;box-shadow:2px 0 4px #8b78601a;pointer-events:none}
+.shelf-pop-head{position:relative;z-index:1;padding:0 5px 13px;border-bottom:1px solid #eadfd2}
+.shelf-pop-head h2{font:500 23px Georgia,"Songti SC",serif;color:#75645b;letter-spacing:2px}
+.shelf-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:14px 4px 4px}
+.shelf-item{position:relative;min-width:0;min-height:0;height:auto;aspect-ratio:1/1;padding:24px 17px 17px;border:1px solid #eee1d4;border-radius:8px 13px 11px 8px;background:linear-gradient(145deg,#fffefa,#fbf5ed);box-shadow:0 3px 10px #806a4a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:none!important;overflow:visible}
+.shelf-item:hover{transform:translateY(-2px)!important;box-shadow:0 8px 16px #806a4a14}
+.shelf-item .ball{width:23px;height:28px;flex:none;box-shadow:0 2px 4px #66513b18;font-size:0}
+.shelf-item .ball:before{left:5px;top:3px;width:7px;height:13px}
+.shelf-item b{display:block;width:100%;max-height:76%;margin:0;font:500 13px/1.65 Georgia,"Songti SC",serif;color:#596477;text-align:center;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;scrollbar-width:none}.shelf-item b::-webkit-scrollbar{display:none}
+.shelf-delete{position:absolute;right:6px;top:6px;width:22px;height:22px;border:0;border-radius:50%;background:#f5eee6;color:#ae9b8d;font:16px/1 sans-serif;opacity:.7}
+.shelf-delete:hover{opacity:1;color:#b45e6d;background:#f2e5dc}
+#paperModal{z-index:120}
+
+
+
+/* 精简图案：清单与书页只保留文字和纸张层次 */
+.paper-actions button#returnIdea{position:relative;display:inline-grid;place-items:center;vertical-align:middle;width:27px;height:27px;min-width:27px;min-height:27px;padding:0;border:1px solid #e8d9ca;border-radius:50%;background:#fffaf3;color:transparent;font-size:0;line-height:1;box-shadow:none;opacity:.7}
+.paper-actions button#returnIdea::before{content:"↶";position:absolute;left:50%;top:50%;transform:translate(-50%,-53%);font:16px/1 Arial,sans-serif;color:#9c7b70;display:block;width:16px;height:16px;text-align:center}
+.paper-actions button#returnIdea:hover{opacity:1;background:#f5ece4}
+.shelf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;padding:12px 4px 4px}
+.shelf-item{width:100%;max-width:none;min-width:0;min-height:0;height:auto;aspect-ratio:1/1;padding:17px 10px 10px;border:1px solid #eadfd3;border-radius:7px 10px 8px 7px;background:linear-gradient(145deg,#fffefa,#faf4ec);box-shadow:0 2px 8px #806a4a0b;display:flex;align-items:center;justify-content:center;overflow:hidden;transform:none!important}
+.shelf-item::before{content:"";position:absolute;left:9px;right:9px;top:9px;border-top:1px solid #eee4d9}
+.shelf-item:hover{transform:translateY(-2px)!important;box-shadow:0 6px 13px #806a4a12}
+.shelf-item .ball{display:none!important}
+.shelf-item b{display:-webkit-box;width:100%;max-height:100%;margin:0;font:500 11px/1.55 Georgia,"Songti SC",serif;color:#596477;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.shelf-delete{position:absolute;right:4px;top:4px;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:#f3ece4;color:#aa9688;font:13px/17px Arial,sans-serif;opacity:.7}
+.shelf-delete:hover{opacity:1;color:#b45e6d}
+.pool-list{display:flex;flex-direction:column;gap:7px;padding:5px 4px 18px}
+.pool-card{position:relative;display:block;min-height:0;padding:12px 31px 12px 42px;border:1px solid #eee4d9;border-radius:5px 11px 11px 5px;background:linear-gradient(100deg,#fffefa,#fbf6ef);box-shadow:0 2px 7px #806a4a08;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.pool-card::before{content:attr(data-index);position:absolute;left:13px;top:50%;transform:translateY(-50%);font:10px/1 Georgia,serif;letter-spacing:1px;color:#c4ad98}
+.pool-card::after{content:"";position:absolute;left:32px;top:10px;bottom:10px;border-left:1px solid #f0dfd7}
+.pool-card:hover{transform:translateX(2px)!important;border-color:#e4d2c5;background:#fffdf8;box-shadow:0 4px 11px #806a4a0d}
+.pool-card>span{display:block;width:100%;padding:0;margin:0;font:500 12px/1.65 Georgia,"Songti SC",serif;color:#596477;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+.pool-ball{display:none!important}
+.pool-delete{position:absolute;right:6px;top:5px;bottom:auto;width:19px;height:19px;padding:0;border:0;border-radius:50%;background:transparent;color:#b7a69b;font:16px/19px Arial,sans-serif;opacity:.65}
+.pool-delete:hover{background:#f2e5dc;color:#b45e6d;opacity:1}
+
+
+/* 重新设计：收藏册是左右摊开的两页；每页 4×4 小卡片 */
+.shelf-pop{width:min(920px,96vw);max-height:90vh;overflow:hidden;padding:22px 22px 16px;background:linear-gradient(90deg,#f1e4d5 0,#fffaf2 3%,#fffaf2 49.7%,#e6d8c8 50%,#fffaf2 50.3%,#fffaf2 97%,#eee0d1 100%)}
+.shelf-pop:before{left:50%;top:62px;bottom:52px;opacity:.8}
+.shelf-pop-head{margin:0 8px 12px;padding-bottom:10px}
+.shelf-pop-head h2{font-size:20px;letter-spacing:2px}
+.shelf-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:4px 5px 0}
+.shelf-page{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:8px;min-width:0}
+.shelf-cell{position:relative;aspect-ratio:1/1;min-width:0;min-height:0;border:1px solid #eadfd2;border-radius:5px 9px 7px 5px;background:linear-gradient(145deg,#fffefa,#faf4eb);box-shadow:0 2px 5px #6f5b4610;overflow:hidden}
+.shelf-cell.filled{display:flex;align-items:center;justify-content:center;padding:8px;cursor:pointer;transition:transform .16s,box-shadow .16s}
+.shelf-cell.filled:hover{transform:translateY(-2px);box-shadow:0 5px 12px #6f5b461b}
+.shelf-cell>span{display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:500 12px/1.5 Georgia,"Songti SC",serif;color:#596477;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.shelf-delete{position:absolute;right:3px;top:2px;width:17px;height:17px;border:0;border-radius:50%;background:#f4ece3;color:#a99485;font:14px/17px Arial,sans-serif;opacity:0;transition:opacity .15s}
+.shelf-cell.filled:hover .shelf-delete,.shelf-delete:focus{opacity:1}
+.book-nav,.pool-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0}
+.book-nav button,.pool-nav button{width:28px;height:28px;border:1px solid #e5d7c8;border-radius:50%;background:#fffaf3;color:#9b8171;font:24px/20px Georgia,serif;display:grid;place-items:center;padding:0}
+.book-nav button:disabled,.pool-nav button:disabled{opacity:.25;cursor:default}
+.book-dots,.pool-dots{display:flex;align-items:center;gap:6px}
+.book-dots i,.pool-dots i{width:5px;height:5px;border-radius:50%;background:#d8c8b8}
+.book-dots i.active,.pool-dots i.active{background:#bd7b7b;transform:scale(1.35)}
+/* 清单改成抽屉里的纸签格。短预览，点开看全文；删除只在悬停时出现。 */
+.drawer{width:min(500px,96vw);padding:24px 22px;background:linear-gradient(150deg,#fffdf9,#f6eee5)}
+.drawer-head{margin-bottom:15px;padding-bottom:12px}
+.drawer-head h2{font-size:20px;color:#75645b}
+.drawer-head small{display:none}
+.pool-summary{margin:0;min-height:0;flex:1;display:flex;flex-direction:column}
+.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(76px,1fr));gap:9px;align-content:stretch;flex:1;overflow:hidden;padding:4px 3px}
+.pool-card{position:relative;min-width:0;min-height:76px;max-height:116px;display:flex;align-items:center;justify-content:center;padding:13px 15px;border:1px solid #eadfd2;border-radius:7px 12px 8px 7px;background:linear-gradient(145deg,#fffefa,#faf3e9);box-shadow:0 2px 7px #79614b0b;cursor:pointer;overflow:hidden}
+.pool-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#e7c9b9;opacity:.7}
+.pool-card>span{display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:500 12px/1.55 Georgia,"Songti SC",serif;color:#596477;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.pool-card:hover{transform:translateY(-2px)!important;border-color:#dfcbbb;box-shadow:0 6px 13px #79614b13}
+.pool-delete{right:3px;top:3px;bottom:auto;width:18px;height:18px;border-radius:50%;font:15px/18px Arial,sans-serif;opacity:0;background:#f4ece3;color:#a99485;z-index:2}
+.pool-card:hover .pool-delete,.pool-delete:focus{opacity:1}
+.pool-nav{margin:10px auto 0;flex:none}
+.pool-empty-art{grid-column:1/-1;display:grid;place-items:center;min-height:180px;color:#d7c5b5;font:28px Georgia,serif}
+/* 手写纸条：文字基线与横线使用同一组 32px 间距 */
+.add-entry{background:#fffdf8;min-height:190px;padding:16px 18px 14px 24px}
+.add-entry textarea{height:160px;min-height:160px;max-height:55vh;padding:0 0 0 5px;font:15px/32px Georgia,"Songti SC",serif;line-height:32px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#eadfd2 30px,#eadfd2 31px,transparent 31px,transparent 32px);overflow:auto}
+
+
+
+
+
+/* 收藏册：每页 2×2，不放空卡位；做成抽卡后收进书里的闪卡 */
+.shelf-spread{gap:24px;align-items:stretch;}
+.shelf-page{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;align-content:start;}
+.shelf-cell{aspect-ratio:1/1;}
+.shelf-cell.filled.collectible-card{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;padding:25px 16px 19px;overflow:hidden;border:1px solid #d8b982;border-radius:13px;background:radial-gradient(ellipse at 50% 35%,#fff8e7 0,#f5dfbd 42%,#d9a978 100%);box-shadow:0 5px 14px #6b4b3424,inset 0 0 0 4px #fff8e9,inset 0 0 0 6px #d7b47e;}
+.shelf-cell.filled.collectible-card:before{content:"NO. " attr(data-no);position:absolute;top:12px;left:15px;font:700 9px/1 Georgia,serif;letter-spacing:1.8px;color:#fff8e8;text-shadow:0 1px 3px #563c4d;z-index:1;}
+.shelf-cell.filled.collectible-card:after{content:"✦";position:absolute;right:13px;top:8px;font:20px/1 Georgia,serif;color:#fff5d8;text-shadow:0 1px 5px #a26c65;z-index:1;}
+.shelf-cell.filled.collectible-card:nth-child(4n+1){background:radial-gradient(ellipse at 50% 35%,#fff2dc 0,#e9b6a0 45%,#a95d73 100%);border-color:#d8a4a0;box-shadow:0 5px 14px #6b4b3424,inset 0 0 0 4px #fff5e8,inset 0 0 0 6px #d89a91;}
+.shelf-cell.filled.collectible-card:nth-child(4n+2){background:radial-gradient(ellipse at 50% 35%,#f7f4e6 0,#b9d5d0 46%,#628d91 100%);border-color:#a7c7c2;box-shadow:0 5px 14px #4c6c6b24,inset 0 0 0 4px #f8f7ed,inset 0 0 0 6px #a4c5bd;}
+.shelf-cell.filled.collectible-card:nth-child(4n+3){background:radial-gradient(ellipse at 50% 35%,#fff4d9 0,#e5cf91 46%,#a77a45 100%);border-color:#d6bb7d;box-shadow:0 5px 14px #6b4b3424,inset 0 0 0 4px #fff8e8,inset 0 0 0 6px #d6bb7d;}
+.shelf-cell.filled.collectible-card:nth-child(4n){background:radial-gradient(ellipse at 50% 35%,#f5edff 0,#c4b4df 46%,#75658f 100%);border-color:#b9a9d2;box-shadow:0 5px 14px #4e426724,inset 0 0 0 4px #faf4ff,inset 0 0 0 6px #b8a5d4;}
+.shelf-cell.filled.collectible-card>span{position:relative;z-index:1;display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:600 13px/1.6 Georgia,"Songti SC",serif;color:#fffaf0;text-shadow:0 1px 3px #49374670;-webkit-line-clamp:6;-webkit-box-orient:vertical;}
+.shelf-cell.filled.collectible-card:hover{transform:translateY(-3px) rotate(-.5deg);box-shadow:0 10px 20px #51402b35,inset 0 0 0 4px #fff8e9,inset 0 0 0 6px #d7b47e;}
+.shelf-cell.filled.collectible-card .shelf-delete{z-index:3;right:8px;top:7px;background:#fff8e9;color:#8d7669;opacity:0;}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,.shelf-cell.filled.collectible-card .shelf-delete:focus{opacity:1;}
+/* 清单取消竖线装饰，文字不再被线条切开 */
+.pool-card:after{display:none!important;content:none!important;}
+.pool-card:before{left:12px;color:#c4ad98;}
+.pool-card{padding-left:34px;}
+
+
+
+/* 本轮微调：清单文字清楚居中，收藏册更像收集到的纪念卡册 */
+.pool-card{padding:12px 22px!important;justify-content:center!important;text-align:center!important;border-radius:13px!important;background:linear-gradient(145deg,#fffefa,#f8f0e6)!important;}
+.pool-card:before,.pool-card:after{display:none!important;content:none!important;}
+.pool-card>span{width:100%;text-align:center!important;font:500 14px/1.65 Georgia,"Songti SC",serif!important;display:-webkit-box!important;-webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;overflow:hidden!important;}
+
+/* 左右书页各 2×2。只生成有内容的卡片，不显示空位。 */
+.shelf-pop{width:min(960px,96vw);padding:27px 28px 22px;}
+.shelf-spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;}
+.shelf-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:13px;align-content:start;min-height:0;padding:5px 2px;}
+.shelf-cell.filled.collectible-card{aspect-ratio:1/1;min-height:0;padding:27px 16px 18px;border-radius:14px;box-shadow:0 7px 16px #59422b24,inset 0 0 0 4px #fff8e9,inset 0 0 0 6px #ffffff55;}
+.shelf-cell.filled.collectible-card>span{font:600 16px/1.65 Georgia,"Songti SC",serif;-webkit-line-clamp:5;text-shadow:0 1px 3px #49374665;}
+.shelf-cell.filled.collectible-card:before{top:14px;left:16px;font-size:10px;letter-spacing:1.5px;}
+.shelf-cell.filled.collectible-card:after{right:15px;top:10px;font-size:22px;}
+.shelf-cell.filled.collectible-card:hover{transform:translateY(-3px) scale(1.015);}
+.shelf-pop-head h2{font-size:24px;}
+
+/* 收藏册作为摆在机器旁边的一本实体小书 */
+.book-display{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px auto 0;padding:5px 12px 8px;border:0;background:transparent;color:#8c7469;}
+.book-cover{position:relative;display:block;width:72px;height:88px;border:2px solid #b98568;border-radius:5px 9px 9px 5px;background:linear-gradient(125deg,#e9b9a0 0,#cf8e7c 55%,#b96e69 100%);box-shadow:4px 5px 0 #9e655e,7px 9px 13px #6c51402b,inset 4px 0 0 #f6d6bd,inset 0 0 0 4px #ffffff30;transform:rotate(-4deg);transition:transform .2s,filter .2s;}
+.book-cover:before{content:"";position:absolute;left:10px;right:9px;top:11px;bottom:11px;border:1px solid #f7dfc9a8;border-radius:3px;}
+.book-cover:after{content:"✧";position:absolute;left:0;right:0;top:29px;text-align:center;color:#fff0d8;font:27px Georgia,serif;text-shadow:0 2px 4px #8f575055;}
+.book-cover i{position:absolute;left:8px;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#9e625b,#f2c8aa,#b9786c);border-radius:3px 0 0 3px;}
+.book-cover b{position:absolute;left:18px;right:16px;bottom:20px;border-top:1px solid #f7dfc9a8;}
+.book-caption{font:500 12px/1 Georgia,"Songti SC",serif;letter-spacing:3px;color:#9d7d70;}
+.book-display:hover .book-cover{transform:rotate(0) translateY(-4px);filter:brightness(1.05);}
+.book-display:focus-visible{outline:2px solid #c88b7e;outline-offset:4px;border-radius:10px;}
+
+
+
+
+/* 收藏册实体书入口：放在机器旁，不受隐藏侧栏影响 */
+.stage{position:relative;}
+.book-display{position:absolute;z-index:12;right:20px;top:52%;transform:translateY(-50%);display:flex!important;flex-direction:column;align-items:center;gap:10px;width:116px;min-height:142px;margin:0;padding:10px 12px 12px;border:0;background:transparent;color:#8c7469;cursor:pointer;}
+.book-cover{width:82px;height:104px;border:2px solid #a96f60;border-radius:6px 12px 12px 6px;background:linear-gradient(125deg,#f0c7a7 0%,#d99880 48%,#b96e69 100%);box-shadow:4px 5px 0 #985b57,8px 12px 20px #6c514033,inset 5px 0 0 #f7ddc4,inset 0 0 0 4px #ffffff38;transform:rotate(-5deg);transition:transform .2s,filter .2s;}
+.book-cover:before{left:11px;right:10px;top:12px;bottom:12px;border:1px solid #f9e5cebd;border-radius:3px;}
+.book-cover:after{top:33px;font-size:32px;}
+.book-cover i{left:8px;width:6px;}
+.book-cover b{left:20px;right:18px;bottom:23px;}
+.book-caption{font-size:13px;letter-spacing:4px;color:#9d756b;}
+.book-display:hover .book-cover{transform:rotate(0) translateY(-5px);filter:brightness(1.06);}
+
+
+
+/* 最终修正 */
+#navShelf{display:grid!important;place-items:center!important;overflow:visible!important;isolation:isolate!important}
+#navShelf::before,#navShelf::after,#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+#navShelf .shelf-list-icon{position:static!important;display:grid!important;place-items:center!important;width:48px!important;height:42px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#navShelf .shelf-list-icon svg{position:static!important;display:block!important;width:46px!important;height:39px!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible!important;overflow:visible!important;fill:#fffaf1!important;stroke:#a88c7d!important;stroke-width:1.55!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.shelf-cell.filled.collectible-card{position:relative!important;overflow:hidden!important}
+.shelf-cell.filled.collectible-card::before{content:""!important;position:absolute!important;display:block!important;left:13px!important;top:12px!important;bottom:12px!important;width:1px!important;border:0!important;background:#e8c9c2!important;z-index:2!important;pointer-events:none!important}
+.shelf-cell.filled.collectible-card>span{box-sizing:border-box!important;width:calc(100% - 18px)!important;max-width:calc(100% - 18px)!important;margin-left:18px!important;padding:0 3px!important;text-align:center!important}
+#paperModal .paper{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:fit-content!important;max-width:min(520px,calc(100vw - 32px))!important;min-width:0!important;min-height:0!important;height:auto!important;padding:38px 34px 26px!important;background:#fffdf8!important;border:1px solid #eee5d9!important;border-radius:5px 8px 7px 5px!important;text-align:center!important;transform:none!important}
+#paperModal .paper::before{display:none!important;content:none!important}
+#paperModal .paper h2{display:block!important;box-sizing:border-box!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 auto 14px!important;padding:0!important;text-align:center!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font:500 clamp(20px,3vw,27px)/1.7 Georgia,"Songti SC",serif!important;background:none!important;border:0!important;text-shadow:none!important}
+#paperModal .paper-actions{align-self:center!important;margin:6px auto 0!important}
+#paperModal .paper-close{display:none!important}
+.pool-delete,.pool-card .pool-delete{display:grid!important;place-items:center!important;position:absolute!important;right:6px!important;top:5px!important;bottom:auto!important;width:22px!important;height:22px!important;padding:0!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#a99485!important;font:17px/1 Arial,sans-serif!important;z-index:5!important}
+.pool-delete:hover,.pool-delete:focus,.pool-delete:focus-visible{opacity:1!important;background:transparent!important;color:#b45e6d!important;outline:0!important}
+.shelf-cell.filled.collectible-card .shelf-delete{position:absolute!important;right:5px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;display:grid!important;place-items:center!important;width:23px!important;height:23px!important;padding:0!important;opacity:1!important;visibility:visible!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#8d7669!important;font:16px/1 Arial,sans-serif!important;z-index:4!important}
+.shelf-cell.filled.collectible-card .shelf-delete:hover{background:transparent!important;color:#b45e6d!important}
+.add-close{display:none!important}
+
+
+/* 本轮细节修正 */
+#navShelf{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;}
+#navShelf .list-icon.shelf-list-icon{width:34px!important;height:30px!important;}
+#navShelf .list-icon.shelf-list-icon svg{width:30px!important;height:26px!important;stroke-width:1.7!important;fill:#fffaf1!important;}
+
+/* 收藏册纸条：去掉竖线，文字按整张纸条的宽度居中。 */
+.shelf-cell.filled.collectible-card::before,
+.shelf-cell.filled.collectible-card::after{content:none!important;display:none!important;}
+.shelf-cell.filled.collectible-card{padding:8px 10px!important;}
+.shelf-cell.filled.collectible-card>span{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;padding:7px 4px!important;text-align:center!important;
+  line-height:1.55!important;white-space:normal!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:4px!important;top:50%!important;
+  left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;
+  width:24px!important;height:24px!important;margin:0!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+/* 详情纸条保持适中尺寸，不使用纹理。 */
+#paperModal .paper{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:min(82vw,460px)!important;min-width:min(300px,calc(100vw - 32px))!important;
+  max-width:460px!important;min-height:176px!important;height:auto!important;
+  padding:34px 30px 28px!important;background:#fffdf8!important;
+  border:1px solid #eee5d9!important;border-radius:5px 8px 7px 5px!important;
+  box-shadow:0 16px 42px #382c241f!important;text-align:center!important;
+}
+#paperModal .paper h2{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:0 2px!important;text-align:center!important;
+  font:500 clamp(21px,3vw,27px)/1.65 Georgia,"Songti SC",serif!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+#paperModal .paper-actions{align-self:center!important;width:100%!important;display:flex!important;justify-content:center!important;margin:14px 0 0!important;}
+
+/* 清单删除键默认隐藏，鼠标移入卡片时显示。 */
+.pool-card .pool-delete{
+  display:grid!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transition:opacity .14s ease,visibility .14s ease!important;
+}
+.pool-card:hover .pool-delete,
+.pool-card:focus-within .pool-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+
+
+/* 最终细调：只保留正确书本图案，并优化纸条比例与文字位置。 */
+#navShelf{
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+#navShelf::before,#navShelf::after,
+#navShelf .list-icon::before,#navShelf .list-icon::after,
+#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after{
+  content:none!important;display:none!important;background:none!important;
+}
+#navShelf .list-icon.shelf-list-icon{
+  display:grid!important;position:relative!important;place-items:center!important;
+  width:24px!important;height:22px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;margin:0!important;background:transparent!important;
+  background-image:none!important;border:0!important;box-shadow:none!important;
+}
+#navShelf .list-icon.shelf-list-icon svg{
+  display:block!important;position:static!important;width:24px!important;height:22px!important;
+  max-width:24px!important;max-height:22px!important;margin:0!important;padding:0!important;
+  background:none!important;background-image:none!important;transform:none!important;
+  fill:#fffaf1!important;stroke:#a88c7d!important;stroke-width:1.45!important;
+}
+#navShelf .list-icon.shelf-list-icon > :not(svg){display:none!important;}
+
+/* 收藏册纸条：文字占据整张纸条的中心区域。删除键浮在右侧中间。 */
+.shelf-cell.filled.collectible-card{position:relative!important;overflow:hidden!important;}
+.shelf-cell.filled.collectible-card::before{
+  content:""!important;display:block!important;position:absolute!important;
+  left:10px!important;top:27%!important;bottom:27%!important;width:2px!important;
+  border:0!important;border-radius:2px!important;
+  background:linear-gradient(to bottom,#e8c9c2aa,#d9aaa0cc,#e8c9c2aa)!important;
+  pointer-events:none!important;z-index:1!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  margin:0!important;padding:7px 13px!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:4px!important;top:50%!important;
+  transform:translateY(-50%)!important;z-index:5!important;
+  display:flex!important;align-items:center!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  display:grid!important;place-items:center!important;width:22px!important;height:22px!important;
+  padding:0!important;margin:0!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;color:#8d7669!important;
+  font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+/* 扭蛋详情：保持适中的纸条大小。纯色纸面，不使用纹理。 */
+#paperModal .paper{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:min(420px,calc(100vw - 40px))!important;
+  min-width:min(320px,calc(100vw - 40px))!important;max-width:420px!important;
+  min-height:210px!important;height:auto!important;
+  padding:42px 38px 34px!important;
+  background:#fffdf8!important;border:1px solid #eee5d9!important;
+  border-radius:5px 8px 7px 5px!important;
+  box-shadow:0 16px 42px #382c241f!important;text-align:center!important;
+  transform:none!important;
+}
+#paperModal .paper::before{content:none!important;display:none!important;}
+#paperModal .paper h2{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  margin:0 auto 12px!important;padding:0!important;text-align:center!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  font:500 clamp(21px,3vw,28px)/1.65 Georgia,"Songti SC",serif!important;
+  background:none!important;border:0!important;text-shadow:none!important;
+}
+#paperModal .paper-actions{align-self:center!important;margin:5px auto 0!important;}
+#paperModal .paper-close,#paperModal button[aria-label="关闭"],#paperModal button[title="关闭"],
+.add-pop .add-close,.add-pop button[aria-label="关闭"],.add-pop button[title="关闭"]{
+  display:none!important;
+}
+
+/* 清单删除键：默认隐藏，鼠标经过卡片时才出现。 */
+.pool-card .pool-delete{
+  display:grid!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transition:opacity .15s ease,visibility .15s ease!important;
+}
+.pool-card:hover .pool-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+.pool-card .pool-delete:hover{opacity:1!important;visibility:visible!important;}
+
+
+/* 收藏册入口图标：彻底替换旧图案，只保留新的单本精装书 SVG。 */
+#navShelf{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#navShelf::before,#navShelf::after,#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important;border:0!important}
+#navShelf .shelf-list-icon{position:static!important;display:grid!important;place-items:center!important;width:31px!important;height:31px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#navShelf .shelf-list-icon svg{display:block!important;position:static!important;width:31px!important;height:31px!important;margin:0!important;overflow:visible!important;opacity:1!important;visibility:visible!important;fill:none!important;stroke:#8d7568!important;stroke-width:1.45!important;stroke-linecap:round!important;stroke-linejoin:round!important;transform:none!important}
+#navShelf .shelf-list-icon .book-cover{fill:#ead8c5!important;stroke:#8d7568!important;stroke-width:1.7!important}
+#navShelf .shelf-list-icon .book-pages{fill:#fffaf2!important;stroke:#b69b88!important;stroke-width:1.15!important}
+#navShelf .shelf-list-icon .book-spine{fill:none!important;stroke:#8d7568!important;stroke-width:1.5!important}
+#navShelf .shelf-list-icon .book-rule{fill:none!important;stroke:#c3a997!important;stroke-width:1.05!important}
+#navShelf .shelf-list-icon .book-ribbon{fill:#c78e83!important;stroke:#a87369!important;stroke-width:1!important}
+#navShelf:hover .shelf-list-icon svg{transform:translateY(-1px)!important}
+
+
+
+/* 收藏册最终排版：按文字实际高度自动分页。 */
+.shelf-pop{position:relative!important;overflow:hidden!important;}
+.shelf-spread{
+  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:0!important;width:100%!important;height:350px!important;min-height:350px!important;max-height:350px!important;
+  padding:0 46px!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+.shelf-page{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  width:100%!important;min-width:0!important;height:350px!important;min-height:0!important;max-height:350px!important;
+  padding:14px 13px 40px!important;gap:10px!important;box-sizing:border-box!important;
+  overflow-y:auto!important;overflow-x:hidden!important;border:0!important;box-shadow:none!important;background:transparent!important;
+}
+.shelf-page:first-of-type{border:0!important;box-shadow:none!important;}
+.shelf-cell.filled.collectible-card{
+  position:relative!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;max-width:none!important;min-width:0!important;min-height:66px!important;height:auto!important;
+  margin:0!important;padding:12px 38px 12px 14px!important;box-sizing:border-box!important;
+  border:0!important;border-bottom:1px solid #e8ddd0!important;border-radius:0!important;
+  background:#fffdf9!important;box-shadow:none!important;overflow:visible!important;transform:none!important;
+}
+.shelf-cell.filled.collectible-card::before,.shelf-cell.filled.collectible-card::after{content:none!important;display:none!important;}
+.shelf-cell.filled.collectible-card>span{
+  position:static!important;display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
+  margin:0!important;padding:0!important;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  font:500 13px/1.6 Georgia,"Songti SC",serif!important;color:#596477!important;text-shadow:none!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:5px!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;
+  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;margin:0!important;padding:0!important;z-index:5!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  display:grid!important;place-items:center!important;width:23px!important;height:23px!important;margin:0!important;padding:0!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;color:#92796d!important;font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,.shelf-cell.filled.collectible-card:focus-within .shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+.shelf-page-number{position:absolute!important;bottom:10px!important;z-index:4!important;font:10px/1 Georgia,serif!important;letter-spacing:1px!important;color:#b6a18e!important;pointer-events:none!important;}
+.left-page-number{left:14px!important}.right-page-number{right:14px!important}
+.book-nav{position:absolute!important;inset:0!important;z-index:8!important;display:block!important;pointer-events:none!important;}
+.book-nav button{
+  position:absolute!important;top:50%!important;transform:translateY(-50%)!important;display:grid!important;place-items:center!important;
+  width:28px!important;height:44px!important;padding:0!important;border:0!important;border-radius:5px!important;
+  background:transparent!important;box-shadow:none!important;color:#aa907d!important;font:28px/1 Georgia,serif!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .16s ease,visibility .16s ease!important;
+}
+#shelfPrev{left:7px!important}#shelfNext{right:7px!important}
+.shelf-pop:hover .book-nav button:not(:disabled),.shelf-pop:focus-within .book-nav button:not(:disabled){opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+.book-nav button:disabled{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
+.book-nav button:hover{background:#f4ede4!important;color:#886f60!important;}
+
+
+</style>
+
+<style>
+/* 本轮调整：收藏册入口只保留大书本图案，固定在右侧中部 */
+.book-display{
+  right:18px!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:132px!important;
+  min-height:150px!important;
+  padding:8px!important;
+  gap:0!important;
+}
+.book-caption{display:none!important}
+.book-cover{
+  width:100px!important;
+  height:128px!important;
+  border-radius:7px 13px 13px 7px!important;
+  transform:rotate(-5deg)!important;
+  box-shadow:5px 6px 0 #985b57,10px 14px 22px #6c514033,inset 6px 0 0 #f7ddc4,inset 0 0 0 4px #ffffff38!important;
+}
+.book-cover:before{left:13px!important;right:12px!important;top:14px!important;bottom:14px!important}
+.book-cover:after{top:40px!important;font-size:39px!important}
+.book-cover i{left:9px!important;width:7px!important}
+.book-cover b{left:24px!important;right:20px!important;bottom:27px!important}
+.book-display:hover .book-cover{transform:rotate(-5deg)!important;filter:none!important}
+.book-display:focus-visible{outline:2px solid #c88b7e;outline-offset:3px;border-radius:12px}
+
+/* 收藏册里的内容像夹在书页里的纸笺，不做闪卡效果 */
+.shelf-cell.filled.collectible-card{
+  background:linear-gradient(145deg,#fffefa,#f8f2e9)!important;
+  border:1px solid #e8ddcf!important;
+  border-radius:4px 7px 6px 4px!important;
+  box-shadow:0 2px 5px #6f5b460c,inset 0 0 0 1px #ffffffa8!important;
+  transform:none!important;
+  transition:border-color .15s,background .15s!important;
+}
+.shelf-cell.filled.collectible-card:nth-child(n){
+  background:linear-gradient(145deg,#fffefa,#f8f2e9)!important;
+  border-color:#e8ddcf!important;
+  box-shadow:0 2px 5px #6f5b460c,inset 0 0 0 1px #ffffffa8!important;
+}
+.shelf-cell.filled.collectible-card:before{
+  content:""!important;
+  top:12px!important;left:12px!important;right:12px!important;
+  width:auto!important;height:0!important;
+  border-top:1px solid #eee4d9!important;
+  background:none!important;text-shadow:none!important;
+}
+.shelf-cell.filled.collectible-card:after{display:none!important;content:none!important}
+.shelf-cell.filled.collectible-card>span{
+  color:#596477!important;
+  text-shadow:none!important;
+  font-weight:500!important;
+}
+.shelf-cell.filled.collectible-card:hover{
+  transform:none!important;
+  box-shadow:0 3px 7px #6f5b4610,inset 0 0 0 1px #ffffffa8!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{opacity:.7}
+
+
+
+/* 布局：机器位于页面中央，两个入口在右侧竖排 */
+.stage{position:relative;display:block;width:100%;max-width:none;margin:0 auto}
+.machine-area{width:100%;justify-content:center}
+.side-note{position:absolute;left:calc(50% + 205px);top:50%;transform:translateY(-50%);width:190px;padding:16px 0}
+.quick-dock{
+ position:fixed!important;z-index:30!important;right:24px!important;top:50%!important;
+ transform:translateY(-50%)!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;gap:12px!important;
+}
+.quick-dock button{
+ width:48px!important;height:48px!important;border:1px solid #e8ded2!important;
+ border-radius:50%!important;background:linear-gradient(145deg,#fffefa,#f4e9dc)!important;
+ color:#987d72!important;box-shadow:0 5px 15px #65544213!important;
+}
+.quick-dock button:hover{transform:scale(1.04)!important}
+#navShelf .shelf-list-icon{width:25px;height:24px}
+#navShelf .shelf-list-icon:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border:1.6px solid #a88c7d;border-radius:5px;background:linear-gradient(#fffdf8,#f4e8dc)}
+#navShelf .shelf-list-icon:after{content:"";position:absolute;left:8px;top:8px;width:10px;height:1.5px;background:#b48d7c;box-shadow:0 5px #b48d7c,0 10px #b48d7c}
+#navShelf .shelf-list-icon{position:relative}
+.book-display{display:none!important}
+#shellRow{display:none!important}
+
+/* 收藏册：纸条收进书页。内容多少决定纸条高度，不显示空白卡片。 */
+.shelf-spread{min-height:350px;align-items:stretch}
+.shelf-page{display:flex!important;flex-direction:column;gap:12px!important;min-height:350px;padding:8px 10px}
+.shelf-cell.filled.collectible-card{
+ aspect-ratio:auto!important;min-height:66px!important;height:auto!important;
+ display:flex;align-items:center;justify-content:flex-start!important;
+ padding:15px 34px 15px 19px!important;overflow:visible!important;
+ border:0!important;border-bottom:1px solid #e7d9c9!important;border-radius:2px!important;
+ background:linear-gradient(180deg,#fffefa,#fbf6ee)!important;
+ box-shadow:0 2px 5px #78644a0b!important;text-align:left!important;
+}
+.shelf-cell.filled.collectible-card:before{
+ content:""!important;position:absolute!important;left:0!important;top:8px!important;bottom:8px!important;
+ width:3px!important;height:auto!important;border:0!important;background:#d8b5a1!important;
+}
+.shelf-cell.filled.collectible-card:after{display:none!important;content:none!important}
+.shelf-cell.filled.collectible-card>span{
+ display:block!important;width:100%!important;max-height:none!important;overflow:visible!important;
+ text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+ font:500 13px/1.65 Georgia,"Songti SC",serif!important;color:#625b56!important;
+}
+.shelf-cell.filled.collectible-card:hover{transform:none!important;box-shadow:0 3px 8px #78644a12!important}
+.shelf-cell.filled.collectible-card .shelf-delete{
+ right:5px!important;top:50%!important;transform:translateY(-50%)!important;
+ width:22px!important;height:22px!important;border-radius:50%!important;
+ background:#f3ebe2!important;color:#a28b7d!important;opacity:.7!important;
+}
+.shelf-empty{
+ grid-column:1/-1;grid-row:1/-1;min-height:350px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:12px;text-align:center;color:#9d8d7f;
+}
+.shelf-empty-mark{width:54px;height:54px;border:1px solid #e6d8c9;border-radius:50%;display:grid;place-items:center;font:30px Georgia,serif;color:#c9aa92;background:#fffaf3}
+.shelf-empty strong{font:500 17px Georgia,"Songti SC",serif;color:#76675e}
+.shelf-empty span{font-size:12px;line-height:1.7;color:#aa9d91}
+.shelf-spread.is-empty{min-height:350px}
+
+
+
+/* 收藏册翻页：固定书页尺寸，左右边缘翻页，底部显示书页页码 */
+.shelf-pop{position:relative!important;overflow:hidden!important}
+.shelf-spread{height:350px!important;min-height:350px!important;max-height:350px!important;position:relative;padding-left:36px!important;padding-right:36px!important;box-sizing:border-box}
+.shelf-page{height:100%!important;min-height:0!important;grid-template-columns:1fr!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+.shelf-cell.filled.collectible-card{min-height:0!important;height:auto!important;aspect-ratio:auto!important}
+.book-nav{position:absolute!important;left:0!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;height:0!important;margin:0!important;display:flex!important;justify-content:space-between!important;pointer-events:none!important;z-index:5}
+.book-nav button{
+ pointer-events:auto!important;width:30px!important;height:42px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#a98e7d!important;box-shadow:none!important;font:30px/1 Georgia,serif!important;
+}
+.book-nav button:disabled{opacity:.2!important}
+.book-page-number{
+ position:absolute!important;left:50%!important;top:calc(100% + 13px)!important;
+ transform:translateX(-50%)!important;white-space:nowrap!important;
+ color:#a48e7e!important;font:12px/1 Georgia,serif!important;letter-spacing:2px!important;
+ pointer-events:none!important;
+}
+#shelfNav{position:absolute!important;inset:0!important;pointer-events:none!important}
+#shelfNav button{position:absolute!important;top:50%!important;transform:translateY(-50%)!important}
+#shelfPrev{left:8px!important}
+#shelfNext{right:8px!important}
+.shelf-actions{position:absolute;right:9px;top:8px;display:flex;align-items:center;gap:8px;z-index:4}
+.shelf-actions button{
+ position:static!important;display:grid!important;place-items:center!important;
+ width:20px!important;height:20px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;color:#a18d7e!important;font:17px/1 Arial,sans-serif!important;
+ opacity:.65!important;cursor:pointer!important;
+}
+.shelf-actions button:hover,.shelf-actions button:focus{opacity:1!important;color:#956d64!important;background:transparent!important}
+.shelf-cell.filled.collectible-card .shelf-delete{opacity:.65!important}
+.shelf-cell.filled.collectible-card:hover .shelf-delete{opacity:1!important}
+.shelf-cell.filled.collectible-card>span{padding-top:15px!important}
+.shelf-empty{min-height:350px!important}
+.shelf-spread.is-empty{height:350px!important;min-height:350px!important}
+
+
+
+/* 收藏册：固定书页尺寸，左右翻页，页码落在书页外角 */
+.shelf-pop{width:min(760px,92vw)!important;}
+.shelf-spread{
+ position:relative!important;display:grid!important;grid-template-columns:1fr 1fr!important;
+ height:350px!important;min-height:350px!important;max-height:350px!important;
+ padding:0 38px 0!important;gap:0!important;overflow:hidden!important;
+}
+.shelf-page{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ height:350px!important;min-height:350px!important;max-height:350px!important;
+ padding:14px 13px 34px!important;gap:9px!important;overflow:hidden!important;
+}
+.shelf-page:first-of-type{border-right:1px solid #e9dfd3!important;box-shadow:inset -7px 0 12px -13px #6f5945}
+.shelf-page-number{
+ position:absolute!important;bottom:10px!important;z-index:3!important;
+ font:10px/1 Georgia,serif!important;letter-spacing:1px!important;color:#b6a18e!important;
+ pointer-events:none!important;
+}
+.left-page-number{left:15px!important}.right-page-number{right:15px!important}
+.shelf-empty{position:absolute!important;inset:0!important;min-height:0!important;padding:0 45px 28px!important}
+.shelf-spread.is-empty{height:350px!important;min-height:350px!important;max-height:350px!important}
+.book-nav{
+ position:absolute!important;inset:0!important;z-index:8!important;display:block!important;
+ height:auto!important;margin:0!important;transform:none!important;pointer-events:none!important;
+}
+.book-nav button{
+ position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+ display:grid!important;place-items:center!important;width:30px!important;height:48px!important;
+ padding:0!important;border:0!important;border-radius:5px!important;background:transparent!important;
+ color:#aa907d!important;font:29px/1 Georgia,serif!important;box-shadow:none!important;pointer-events:auto!important;
+}
+#shelfPrev{left:4px!important}#shelfNext{right:4px!important}
+.book-nav button:hover{background:#f4ede4!important;color:#886f60!important}
+.book-page-number{display:none!important}
+.shelf-cell.filled.collectible-card .shelf-actions{right:8px!important;top:8px!important;gap:9px!important}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+ width:20px!important;height:20px!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:#a18d7e!important;font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card .shelf-return{opacity:.65!important}
+.shelf-cell.filled.collectible-card .shelf-delete{opacity:0!important;background:transparent!important;border:0!important}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete,
+.shelf-cell.filled.collectible-card .shelf-delete:focus{opacity:1!important}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover{background:transparent!important;color:#956d64!important}
+/* 清单分页区始终保留高度，避免有无分页时内容跳动 */
+.pool-nav{display:flex!important;visibility:hidden;flex:none!important;height:42px!important;min-height:42px!important;margin:8px 0 0!important;align-items:center!important;justify-content:center!important}
+.pool-nav button{flex:none!important}
+
+/* 两个入口采用同一线条风格，但图案不同：清单是横线，收藏册是打开的书 */
+#openPool .list-icon{position:relative!important;width:25px!important;height:24px!important;font-size:0!important}
+#openPool .list-icon:before{content:"";position:absolute;left:4px;top:4px;width:17px;height:16px;border:1.5px solid #a88c7d;border-radius:3px;background:transparent}
+#openPool .list-icon:after{content:"";position:absolute;left:8px;top:9px;width:10px;height:1.4px;background:#b48d7c;box-shadow:0 4px #b48d7c,0 8px #b48d7c}
+#navShelf .shelf-list-icon{position:relative!important;display:block!important;width:27px!important;height:23px!important}
+#navShelf .shelf-list-icon:before{content:"";position:absolute;left:2px;top:4px;width:10px;height:15px;border:1.5px solid #a88c7d;border-right:0;border-radius:3px 0 0 3px;transform:skewY(-7deg)}
+#navShelf .shelf-list-icon:after{content:"";position:absolute;right:2px;top:4px;width:11px;height:15px;border:1.5px solid #a88c7d;border-left:1px solid #a88c7d;border-radius:0 3px 3px 0;transform:skewY(7deg);background:linear-gradient(90deg,transparent 0 30%,#f4e9dc 31%)}
+
+/* 本轮细节修正 */
+@media (min-width:761px){
+  /* 机器整体向下微调，视觉中心落在可用区域中间 */
+  .machine-area{transform:translateY(34px)!important}
+}
+
+
+/* 书页纸条尽量铺满左右页面 */
+.shelf-spread{
+  padding-left:24px!important;padding-right:24px!important;
+}
+.shelf-page{
+  padding-left:5px!important;padding-right:5px!important;
+}
+.shelf-cell.filled.collectible-card{
+  width:100%!important;box-sizing:border-box!important;
+  padding-left:12px!important;padding-right:42px!important;
+}
+
+
+/* 两个操作按钮放在纸条右上角。默认都隐藏。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:8px!important;top:7px!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+  opacity:0!important;pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions{
+  opacity:1!important;pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  width:20px!important;height:20px!important;min-width:20px!important;
+  padding:0!important;margin:0!important;border:0!important;outline:0!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:#9b8879!important;font:15px/20px Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus{
+  background:transparent!important;color:#765f52!important;
+}
+.shelf-cell.filled.collectible-card .shelf-return,
+.shelf-cell.filled.collectible-card .shelf-delete{opacity:1!important}
+
+/* 收藏册和清单窗口都不显示右上角关闭按钮 */
+#closeShelf,#closeDrawer{display:none!important}
+
+/* 明确的打开书本图案。与清单保持相同线条和颜色。 */
+#navShelf .shelf-list-icon{
+  position:relative!important;display:block!important;
+  width:28px!important;height:25px!important;font-size:0!important;
+}
+#navShelf .shelf-list-icon:before{
+  content:""!important;position:absolute!important;inset:2px 0 1px!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:27px 23px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cg fill='none' stroke='%23a88c7d' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5.2C10.8 2.8 6.7 3 2.8 4.7v15c4-1.7 8.1-1.9 11.2.4 3.1-2.3 7.2-2.1 11.2-.4v-15C21.3 3 17.2 2.8 14 5.2Z'/%3E%3Cpath d='M14 5.2v14.9M5.7 7.7c2.3-.7 4.5-.5 6.2.3M5.7 11c2.3-.7 4.5-.5 6.2.3M16.1 8c1.8-.8 4-.9 6.2-.3M16.1 11.3c1.8-.8 4-.9 6.2-.3'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+#navShelf .shelf-list-icon:after{display:none!important;content:none!important}
+
+/* 本轮修正：书页内容拉开并居中，减少中缝两侧的空隙 */
+.shelf-spread{
+  padding-left:27px!important;padding-right:27px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:0!important;
+}
+.shelf-page{
+  min-width:0!important;padding-left:5px!important;padding-right:5px!important;
+  justify-content:center!important;gap:9px!important;
+}
+.shelf-cell.filled.collectible-card{
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding-left:12px!important;padding-right:32px!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  padding-top:0!important;align-self:center!important;
+}
+
+/* 放回在右上角，删除在右下角。两个按钮默认隐藏。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;inset:0!important;display:block!important;
+  opacity:0!important;pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions{
+  opacity:1!important;pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  position:absolute!important;right:7px!important;
+  display:grid!important;place-items:center!important;
+  width:19px!important;height:19px!important;min-width:19px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#a18d7e!important;font:15px/1 Arial,sans-serif!important;
+  opacity:0!important;pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions button,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions button{
+  opacity:.8!important;pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{
+  top:6px!important;bottom:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  top:auto!important;bottom:6px!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus{
+  color:#765f52!important;background:transparent!important;outline:none!important;
+}
+
+/* 翻页键保持透明，靠近书页左右边缘。 */
+.book-nav button,
+.book-nav button:hover,
+.book-nav button:focus{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+
+/* 收藏册与清单不显示右上角关闭按钮。 */
+#closeShelf,#closeDrawer{display:none!important}
+
+/* 机器视觉中心向下调整，避免整体偏上。 */
+.machine-area{
+  transform:translateY(58px)!important;
+}
+
+
+
+/* 精确调整：纸条只在各自书页内水平居中，不做上下居中 */
+.shelf-spread{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:0!important;
+  padding:0 14px!important;
+  box-sizing:border-box!important;
+}
+.shelf-page{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  padding:14px 7px 34px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+  gap:9px!important;
+}
+.shelf-page:first-of-type{border-right:1px solid #e9dfd3!important}
+.shelf-cell.filled.collectible-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:66px!important;
+  height:auto!important;
+  flex:0 0 auto!important;
+  align-self:stretch!important;
+  margin:0!important;
+  padding:12px 39px 12px 14px!important;
+  text-align:left!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  align-self:auto!important;
+  text-align:left!important;
+  line-height:1.65!important;
+}
+
+/* 操作区：删除在右上，放回在右下。按钮区域加大，但默认隐藏。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  z-index:6!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions{
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  position:absolute!important;
+  right:2px!important;
+  display:grid!important;
+  place-items:center!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font:20px/1 Arial,sans-serif!important;
+  color:#9c8879!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  cursor:pointer!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions button,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions button{
+  opacity:.9!important;
+  pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  top:0!important;
+  bottom:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{
+  top:auto!important;
+  bottom:0!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus{
+  background:transparent!important;
+  color:#725b4e!important;
+  outline:1px solid #cbb9a8!important;
+  outline-offset:-5px!important;
+}
+
+/* 收藏册图标：完整显示的打开书本。 */
+#navShelf .shelf-list-icon{
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  width:30px!important;
+  height:27px!important;
+  overflow:visible!important;
+  font-size:0!important;
+}
+#navShelf .shelf-list-icon:before,
+#navShelf .shelf-list-icon:after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  top:4px!important;
+  width:12px!important;
+  height:18px!important;
+  box-sizing:border-box!important;
+  border:1.7px solid #a88c7d!important;
+  background:linear-gradient(180deg,#fffdf8,#f0e3d6)!important;
+  box-shadow:none!important;
+}
+#navShelf .shelf-list-icon:before{
+  left:2px!important;
+  border-right:0!important;
+  border-radius:3px 1px 1px 3px!important;
+  transform:perspective(20px) rotateY(12deg)!important;
+}
+#navShelf .shelf-list-icon:after{
+  right:2px!important;
+  border-left:1px solid #a88c7d!important;
+  border-radius:1px 3px 3px 1px!important;
+  transform:perspective(20px) rotateY(-12deg)!important;
+}
+
+/* 扭蛋机在整个可视窗口内垂直、水平居中。 */
+.stage{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100svh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  display:block!important;
+  z-index:2!important;
+}
+.stage>div:first-child{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+.machine-area{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  transform:none!important;
+}
+.machine-shadow{bottom:calc(50% - 295px)!important}
+.side-note{
+  position:absolute!important;
+  left:calc(50% + 205px)!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+}
+
+
+
+/* 纸条：在左右书页内水平居中，并填满可用宽度。 */
+.shelf-spread{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:0!important;
+  padding:0 18px!important;
+  box-sizing:border-box!important;
+}
+.shelf-page{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  padding:14px 10px 34px!important;
+}
+.shelf-page:first-of-type{border-right:1px solid #e9dfd3!important}
+.shelf-cell.filled.collectible-card{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:66px!important;
+  height:auto!important;
+  margin:0 auto!important;
+  padding:12px 42px 12px 14px!important;
+  border:0!important;
+  border-bottom:1px solid #e8ddd0!important;
+  border-radius:0!important;
+  background:repeating-linear-gradient(
+    to bottom,#fffdf9 0,#fffdf9 30px,#eee5da 30px,#eee5da 31px
+  )!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  transform:none!important;
+}
+.shelf-cell.filled.collectible-card:before,
+.shelf-cell.filled.collectible-card:after{display:none!important;content:none!important}
+.shelf-cell.filled.collectible-card>span{
+  display:block!important;
+  width:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  overflow:visible!important;
+  color:#596477!important;
+  text-shadow:none!important;
+  font:500 13px/30px Georgia,"Songti SC",serif!important;
+  -webkit-line-clamp:unset!important;
+}
+
+/* 删除与放回：同一条右侧垂直线。删除在右上，放回在右下。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;
+  inset:0!important;
+  z-index:8!important;
+  display:block!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  position:absolute!important;
+  right:2px!important;
+  left:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#9b887b!important;
+  font:20px/1 Arial,sans-serif!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  cursor:pointer!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions button,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions button{
+  opacity:.85!important;
+  pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  top:0!important;
+  bottom:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{
+  top:auto!important;
+  bottom:0!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus-visible{
+  color:#765d50!important;
+  background:transparent!important;
+  outline:0!important;
+}
+
+/* 两个入口都居中。清单是纸张清单，收藏册是摊开的书页。 */
+.quick-dock{
+  position:fixed!important;
+  right:24px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+}
+.quick-dock button{
+  display:grid!important;
+  place-items:center!important;
+  flex:none!important;
+}
+#openPool .list-icon{
+  position:relative!important;
+  display:block!important;
+  width:27px!important;
+  height:27px!important;
+  font-size:0!important;
+}
+#openPool .list-icon:before{
+  content:""!important;
+  position:absolute!important;
+  left:5px!important;top:2px!important;
+  width:17px!important;height:22px!important;
+  border:1.6px solid #a88c7d!important;
+  border-radius:3px!important;
+  background:#fffaf3!important;
+  box-shadow:3px 2px 0 -1px #e7d8c9!important;
+}
+#openPool .list-icon:after{
+  content:""!important;
+  position:absolute!important;
+  left:9px!important;top:8px!important;
+  width:10px!important;height:1.5px!important;
+  background:#b48d7c!important;
+  box-shadow:0 5px #b48d7c,0 10px #b48d7c!important;
+}
+#navShelf .list-icon.shelf-list-icon{
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  width:32px!important;height:28px!important;
+  font-size:0!important;
+  overflow:visible!important;
+  background:linear-gradient(90deg,transparent 48%,#a88c7d 48%,#a88c7d 52%,transparent 52%)!important;
+}
+#navShelf .list-icon.shelf-list-icon:before,
+#navShelf .list-icon.shelf-list-icon:after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  top:3px!important;
+  width:13px!important;height:21px!important;
+  box-sizing:border-box!important;
+  border:1.6px solid #a88c7d!important;
+  background:repeating-linear-gradient(to bottom,#fffaf3 0 5px,#d9c7b7 5px 6px,#fffaf3 6px 8px)!important;
+  box-shadow:none!important;
+}
+#navShelf .list-icon.shelf-list-icon:before{
+  left:2px!important;
+  border-right:0!important;
+  border-radius:4px 1px 1px 3px!important;
+  transform:perspective(24px) rotateY(13deg)!important;
+}
+#navShelf .list-icon.shelf-list-icon:after{
+  right:2px!important;
+  border-left:0!important;
+  border-radius:1px 4px 3px 1px!important;
+  transform:perspective(24px) rotateY(-13deg)!important;
+}
+
+/* 主页面没有标题占位。机器按整个视口的中心定位。 */
+#machinePage .stage{
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  width:100vw!important;
+  height:100svh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:2!important;
+}
+#machinePage .stage>div:first-child{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+#machinePage .machine-area{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  transform:none!important;
+}
+#machinePage .machine{
+  position:relative!important;
+  flex:none!important;
+  margin:0!important;
+}
+#machinePage .machine-shadow{
+  left:50%!important;
+  bottom:calc(50% - 295px)!important;
+}
+#machinePage .side-note{display:none!important}
+
+/* 扭蛋详情纸条使用添加界面的横线底纹。 */
+#paperModal .paper{
+  background:#fffdf9!important;
+  border-radius:5px 10px 10px 5px!important;
+}
+#paperModal .paper h2{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:22px 0 18px!important;
+  padding:0 8px 0 42px!important;
+  min-height:96px!important;
+  text-align:left!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  font:500 16px/32px Georgia,"Songti SC",serif!important;
+  color:#596477!important;
+  text-shadow:none!important;
+  background:repeating-linear-gradient(
+    to bottom,transparent 0,transparent 30px,#eadfd2 30px,#eadfd2 31px,transparent 31px,transparent 32px
+  )!important;
+}
+
+
+
+/* 修正收藏册：翻页按钮覆盖在书页外缘，不占用纸条宽度。 */
+.shelf-spread{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  width:100%!important;
+  height:350px!important;min-height:350px!important;max-height:350px!important;
+  padding:0!important;margin:0!important;gap:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+.shelf-page{
+  position:relative!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  width:100%!important;min-width:0!important;
+  height:350px!important;min-height:350px!important;max-height:350px!important;
+  box-sizing:border-box!important;
+  padding:16px 9px 38px!important;
+  gap:10px!important;overflow:hidden!important;
+}
+.shelf-page:first-of-type{border-right:1px solid #e9dfd3!important}
+.shelf-cell.filled.collectible-card{
+  position:relative!important;display:flex!important;
+  box-sizing:border-box!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  min-height:66px!important;height:auto!important;flex:0 0 auto!important;
+  margin:0!important;align-self:stretch!important;
+  padding:12px 42px 12px 14px!important;
+  border:0!important;border-bottom:1px solid #e8ddd0!important;
+  border-radius:0!important;
+  background:repeating-linear-gradient(to bottom,#fffdf9 0,#fffdf9 30px,#eee5da 30px,#eee5da 31px)!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  display:block!important;width:100%!important;min-width:0!important;
+  margin:0!important;padding:0!important;
+  text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  overflow:visible!important;font:500 13px/30px Georgia,"Songti SC",serif!important;
+}
+
+/* 操作按钮各占右上、右下角。按钮无边框、无底色，点击区为 40px。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;inset:0!important;
+  display:block!important;z-index:9!important;
+  opacity:0!important;pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions{
+  opacity:1!important;pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  position:absolute!important;right:0!important;left:auto!important;
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#9b887b!important;font:20px/1 Arial,sans-serif!important;
+  opacity:0!important;pointer-events:none!important;cursor:pointer!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions button,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions button{
+  opacity:.9!important;pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  top:0!important;bottom:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{
+  top:auto!important;bottom:0!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus-visible{
+  border:0!important;outline:0!important;background:transparent!important;color:#725b4e!important;
+}
+
+/* 左右箭头不再挤压书页。 */
+.book-nav{
+  position:absolute!important;inset:0!important;
+  z-index:10!important;display:block!important;
+  height:auto!important;margin:0!important;transform:none!important;
+  padding:0!important;pointer-events:none!important;
+}
+.book-nav button{
+  position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+  width:32px!important;height:48px!important;
+  display:grid!important;place-items:center!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  padding:0!important;background:transparent!important;box-shadow:none!important;
+  color:#9b8171!important;font:27px/1 Georgia,serif!important;
+  pointer-events:auto!important;
+}
+#shelfPrev{left:0!important}
+#shelfNext{right:0!important}
+.book-nav button:hover,.book-nav button:focus{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+
+/* 书页页码保留在各页下角。 */
+.shelf-page-number{
+  position:absolute!important;bottom:10px!important;
+  font:11px/1 Georgia,serif!important;letter-spacing:1px!important;
+  color:#b5a392!important;
+}
+.left-page-number{left:14px!important}
+.right-page-number{right:14px!important}
+
+/* 两个 SVG 图标在圆形按钮正中显示。 */
+.quick-dock button{
+  display:grid!important;place-items:center!important;
+  padding:0!important;line-height:0!important;
+}
+.quick-dock .list-icon{
+  display:grid!important;place-items:center!important;
+  width:30px!important;height:30px!important;
+  margin:0!important;padding:0!important;line-height:0!important;
+  overflow:visible!important;
+}
+.quick-dock .list-icon svg{
+  display:block!important;width:27px!important;height:27px!important;
+  overflow:visible!important;fill:none!important;
+  stroke:#a88c7d!important;stroke-width:1.55!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#navShelf .list-icon svg{width:32px!important;height:29px!important;stroke-width:1.6!important}
+
+/* 机器以视口中心定位，不依赖页面标题或其它文字区块。 */
+#machinePage .stage{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100svh!important;
+  max-width:none!important;margin:0!important;padding:0!important;
+  display:block!important;z-index:2!important;
+}
+#machinePage .stage>div:first-child{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+}
+#machinePage .machine-area{
+  position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;transform:none!important;
+}
+#machinePage .machine{
+  position:relative!important;top:24px!important;left:0!important;
+  margin:0!important;flex:none!important;
+}
+#machinePage .machine-shadow{
+  position:absolute!important;left:50%!important;
+  bottom:calc(50% - 299px)!important;
+}
+
+
+
+/* 扭蛋详情：恢复居中、放大的文字，不显示横线。 */
+#paperModal .paper{
+  width:min(92vw,520px)!important;
+  min-height:220px!important;
+  padding:48px 42px 34px!important;
+  background:#fffdf9!important;
+  border-radius:8px!important;
+  transform:none!important;
+  text-align:center!important;
+}
+#paperModal .paper:before{display:none!important;content:none!important}
+#paperModal .paper h2{
+  width:100%!important;
+  min-height:120px!important;
+  margin:8px 0 20px!important;
+  padding:0 8px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  font:500 clamp(22px,3vw,28px)/1.7 Georgia,"Songti SC",serif!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  background:none!important;
+  border:0!important;
+  color:#525e70!important;
+}
+
+/* 收藏册纸条操作按钮：严格贴齐右边缘，删除右上，放回右下。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  display:block!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions{
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button{
+  position:absolute!important;
+  right:0!important;
+  left:auto!important;
+  top:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#9b887b!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-actions button,
+.shelf-cell.filled.collectible-card:focus-within .shelf-actions button{
+  opacity:.9!important;
+  pointer-events:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  top:0!important;
+  right:0!important;
+  bottom:auto!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{
+  top:auto!important;
+  right:0!important;
+  bottom:0!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions button:hover,
+.shelf-cell.filled.collectible-card .shelf-actions button:focus-visible{
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+}
+
+/* 收藏册图标：完整摊开的书，SVG 在圆形按钮中心。 */
+#navShelf .list-icon{
+  width:34px!important;height:32px!important;
+  display:grid!important;place-items:center!important;
+  overflow:visible!important;
+}
+#navShelf .list-icon svg{
+  width:34px!important;height:32px!important;
+  display:block!important;
+  fill:none!important;stroke:#a88c7d!important;
+  stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#openPool .list-icon{
+  width:30px!important;height:30px!important;
+  display:grid!important;place-items:center!important;
+}
+#openPool .list-icon svg{
+  width:29px!important;height:29px!important;
+  display:block!important;fill:none!important;
+  stroke:#a88c7d!important;stroke-width:1.65!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+
+/* 机器严格位于屏幕中心，不再向下偏移。 */
+#machinePage .machine{top:0!important;transform:none!important}
+
+
+
+/* 收藏册纸条：保留原来的横线纸条样式，只移除放回按钮。 */
+.shelf-cell.filled.collectible-card{
+  background:repeating-linear-gradient(
+    to bottom,#fffdf9 0,#fffdf9 30px,#eee5da 30px,#eee5da 31px
+  )!important;
+  border:0!important;
+  border-bottom:1px solid #e8ddd0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-return{display:none!important}
+.shelf-cell.filled.collectible-card .shelf-actions .shelf-delete{
+  position:absolute!important;
+  top:0!important;right:0!important;bottom:auto!important;left:auto!important;
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  padding:0!important;margin:0!important;
+  display:grid!important;place-items:center!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+
+/* 详情纸条：文字居中。纸张有轻微纹理和柔和边缘，不使用横线。 */
+#paperModal .paper{
+  position:relative!important;
+  width:min(90vw,500px)!important;
+  min-height:230px!important;
+  padding:48px 42px 34px!important;
+  border:0!important;
+  border-radius:3px 7px 5px 4px!important;
+  background:
+    radial-gradient(ellipse at 15% 20%,#ffffff75 0,transparent 42%),
+    radial-gradient(ellipse at 85% 78%,#e9dccb35 0,transparent 48%),
+    #fffaf0!important;
+  box-shadow:0 16px 42px #382c241f,0 2px 5px #382c2410!important;
+  text-align:center!important;
+}
+#paperModal .paper:before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:12px!important;right:12px!important;top:12px!important;
+  height:1px!important;
+  background:linear-gradient(90deg,transparent,#d9cabb80,transparent)!important;
+}
+#paperModal .paper h2{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:130px!important;
+  margin:0!important;
+  padding:8px 5px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  font:500 clamp(21px,3vw,27px)/1.65 Georgia,"Songti SC",serif!important;
+  color:#596477!important;
+  text-shadow:0 1px #fff!important;
+  background:none!important;
+  border:0!important;
+}
+#paperModal .paper-actions{margin-top:10px!important}
+
+/* 图标：彻底关闭旧伪元素，避免遮住 SVG。 */
+#openPool .list-icon,
+#navShelf .list-icon{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  width:34px!important;height:34px!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;
+  background:none!important;
+}
+#openPool .list-icon:before,#openPool .list-icon:after,
+#navShelf .list-icon:before,#navShelf .list-icon:after{
+  content:none!important;display:none!important;
+}
+#openPool .list-icon svg{
+  display:block!important;width:27px!important;height:27px!important;
+  fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#navShelf .list-icon svg{
+  display:block!important;width:34px!important;height:30px!important;
+  fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+
+/* 本轮修正：书页图标、纸条、清单卡片 */
+/* 收藏册图标不使用旧伪元素，避免出现遮挡。 */
+#navShelf{display:grid!important;place-items:center!important;overflow:visible!important}
+#navShelf::before,#navShelf::after{content:none!important;display:none!important}
+#navShelf .shelf-list-icon{position:relative!important;display:grid!important;place-items:center!important;width:40px!important;height:36px!important;margin:0!important;padding:0!important;overflow:visible!important;background:none!important}
+#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after{content:none!important;display:none!important}
+#navShelf .shelf-list-icon svg{position:static!important;display:block!important;width:38px!important;height:33px!important;margin:0!important;transform:none!important;overflow:visible!important;fill:none!important;stroke:#a88c7d!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* 收藏册纸条恢复左侧竖线。 */
+.shelf-cell.filled.collectible-card{position:relative!important}
+.shelf-cell.filled.collectible-card::before{content:""!important;display:block!important;position:absolute!important;left:18px!important;top:0!important;bottom:0!important;width:1px!important;border:0!important;background:#e8c9c2!important;pointer-events:none!important}
+
+/* 详情纸条：纯色纸面。尺寸随文字长度变化。 */
+#paperModal .paper{width:min(86vw,520px)!important;min-height:0!important;height:auto!important;padding:42px 38px 28px!important;background:#fffdf8!important;border:1px solid #eee5d9!important;border-radius:4px 8px 7px 4px!important;box-shadow:0 16px 42px #382c241f,0 2px 5px #382c2410!important;text-align:center!important}
+#paperModal .paper::before{content:none!important;display:none!important}
+#paperModal .paper h2{width:100%!important;min-height:0!important;height:auto!important;margin:8px 0 14px!important;padding:0 4px!important;display:block!important;text-align:center!important;font:500 clamp(21px,3vw,27px)/1.7 Georgia,"Songti SC",serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;background:none!important;border:0!important;text-shadow:none!important}
+#paperModal .paper-actions{margin-top:8px!important}
+
+/* 清单卡片不浮起。删除按钮保持透明。 */
+.pool-card,.pool-card:hover,.pool-card:focus-within{transform:none!important;box-shadow:0 3px 9px #806a4a08!important}
+.pool-card{transition:none!important}
+.pool-delete,.pool-delete:hover,.pool-delete:focus,.pool-delete:focus-visible{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+
+
+/* 最终修正：收藏册入口、纸条排版、删除键与关闭键 */
+#navShelf,
+#navShelf::before,
+#navShelf::after,
+#navShelf .list-icon,
+#navShelf .list-icon::before,
+#navShelf .list-icon::after,
+#navShelf .shelf-list-icon,
+#navShelf .shelf-list-icon::before,
+#navShelf .shelf-list-icon::after{
+  content:none!important;
+}
+#navShelf{display:grid!important;place-items:center!important;}
+#navShelf .list-icon.shelf-list-icon{
+  display:grid!important;position:relative!important;place-items:center!important;
+  width:52px!important;height:46px!important;margin:0!important;padding:0!important;
+  overflow:visible!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;opacity:1!important;visibility:visible!important;
+}
+#navShelf .list-icon.shelf-list-icon svg{
+  display:block!important;position:relative!important;z-index:2!important;
+  width:50px!important;height:43px!important;margin:0!important;padding:0!important;
+  overflow:visible!important;opacity:1!important;visibility:visible!important;
+  fill:#fffaf1!important;stroke:#a88c7d!important;stroke-width:1.65!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+
+/* 收藏册纸条：竖线在文字左侧，不与文字重叠。 */
+.shelf-cell.filled.collectible-card{position:relative!important;}
+.shelf-cell.filled.collectible-card::before{
+  content:""!important;display:block!important;position:absolute!important;
+  left:15px!important;top:14px!important;bottom:14px!important;width:1px!important;
+  background:#e8c9c2!important;border:0!important;z-index:1!important;
+  pointer-events:none!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;margin:0!important;
+  padding:12px 27px 8px 29px!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+/* 删除键在纸条右侧中间，平时隐藏。 */
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:5px!important;top:50%!important;
+  transform:translateY(-50%)!important;z-index:5!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  position:static!important;display:grid!important;place-items:center!important;
+  width:22px!important;height:22px!important;padding:0!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  box-shadow:none!important;color:#8d7669!important;font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete,
+.shelf-cell.filled.collectible-card .shelf-delete:focus{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+/* 扭蛋详情：文字居中，纸张宽度随内容变化，并限制在屏幕内。 */
+#paperModal .paper{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:max-content!important;min-width:min(220px,calc(100vw - 32px))!important;
+  max-width:min(520px,calc(100vw - 32px))!important;
+  height:auto!important;min-height:0!important;padding:34px 30px 24px!important;
+  background:#fffdf8!important;border:1px solid #eee5d9!important;
+  border-radius:5px 8px 7px 5px!important;box-shadow:0 16px 42px #382c241f!important;
+  text-align:center!important;transform:none!important;
+}
+#paperModal .paper::before{content:none!important;display:none!important;}
+#paperModal .paper h2{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:460px!important;min-width:0!important;
+  height:auto!important;min-height:0!important;margin:0 auto 14px!important;
+  padding:0!important;text-align:center!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  font:500 clamp(20px,3vw,27px)/1.7 Georgia,"Songti SC",serif!important;
+  background:none!important;border:0!important;text-shadow:none!important;
+}
+#paperModal .paper-actions{align-self:center!important;margin:5px auto 0!important;}
+#paperModal .paper-close,
+#paperModal button[aria-label="关闭"],
+#paperModal button[title="关闭"],
+.add-pop .add-close,
+.add-pop button[aria-label="关闭"],
+.add-pop button[title="关闭"]{display:none!important;}
+
+/* 清单中的删除键始终隐藏。 */
+.pool-delete,.pool-card .pool-delete{
+  display:none!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;
+}
+
+
+/* 本轮调整：收藏册图标、纸条留白、详情尺寸和悬停删除键 */
+#navShelf .list-icon,
+#navShelf .list-icon::before,
+#navShelf .list-icon::after,
+#navShelf .shelf-list-icon,
+#navShelf .shelf-list-icon::before,
+#navShelf .shelf-list-icon::after{
+  content:none!important;display:none!important;background:none!important;
+  box-shadow:none!important;border:0!important;
+}
+#navShelf .list-icon.shelf-list-icon{
+  display:grid!important;position:relative!important;place-items:center!important;
+  width:30px!important;height:26px!important;margin:0!important;padding:0!important;
+  background:transparent!important;overflow:visible!important;
+}
+#navShelf .list-icon.shelf-list-icon svg{
+  display:block!important;position:static!important;width:30px!important;height:26px!important;
+  margin:0!important;padding:0!important;transform:none!important;
+  fill:#fffaf1!important;stroke:#a88c7d!important;stroke-width:1.55!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+
+/* 收藏册纸条：取消竖线。文字在整张纸条的中心，不为删除键让位。 */
+.shelf-cell.filled.collectible-card::before{content:none!important;display:none!important;}
+.shelf-cell.filled.collectible-card>span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:8px 10px!important;text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:5px!important;top:50%!important;
+  transform:translateY(-50%)!important;z-index:5!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  display:grid!important;place-items:center!important;width:23px!important;height:23px!important;
+  padding:0!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  box-shadow:none!important;color:#8d7669!important;font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete,
+.shelf-cell.filled.collectible-card .shelf-delete:focus{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+/* 详情纸条保持适中尺寸。纯色纸面，不使用纹理。 */
+#paperModal .paper{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:min(440px,calc(100vw - 40px))!important;
+  min-width:min(280px,calc(100vw - 40px))!important;max-width:440px!important;
+  min-height:180px!important;height:auto!important;padding:38px 34px 28px!important;
+  background:#fffdf8!important;border:1px solid #eee5d9!important;
+  border-radius:5px 8px 7px 5px!important;box-shadow:0 16px 42px #382c241f!important;
+  text-align:center!important;transform:none!important;
+}
+#paperModal .paper::before{content:none!important;display:none!important;}
+#paperModal .paper h2{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  margin:0 auto 12px!important;padding:0!important;text-align:center!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  font:500 clamp(20px,3vw,27px)/1.7 Georgia,"Songti SC",serif!important;
+  background:none!important;border:0!important;text-shadow:none!important;
+}
+#paperModal .paper-actions{align-self:center!important;margin:5px auto 0!important;}
+#paperModal .paper-close,#paperModal button[aria-label="关闭"],#paperModal button[title="关闭"],
+.add-pop .add-close,.add-pop button[aria-label="关闭"],.add-pop button[title="关闭"]{display:none!important;}
+
+/* 清单删除键默认隐藏，只在鼠标经过卡片时显示。 */
+.pool-card .pool-delete{
+  display:grid!important;place-items:center!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transition:opacity .15s ease!important;
+}
+.pool-card:hover .pool-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+.pool-card .pool-delete:hover{opacity:1!important;visibility:visible!important;}
+
+
+
+/* 最终细调：只保留正确书本图案，并优化纸条比例与文字位置。 */
+#navShelf{
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+#navShelf::before,#navShelf::after,
+#navShelf .list-icon::before,#navShelf .list-icon::after,
+#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after{
+  content:none!important;display:none!important;background:none!important;
+}
+#navShelf .list-icon.shelf-list-icon{
+  display:grid!important;position:relative!important;place-items:center!important;
+  width:24px!important;height:22px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;margin:0!important;background:transparent!important;
+  background-image:none!important;border:0!important;box-shadow:none!important;
+}
+#navShelf .list-icon.shelf-list-icon svg{
+  display:block!important;position:static!important;width:24px!important;height:22px!important;
+  max-width:24px!important;max-height:22px!important;margin:0!important;padding:0!important;
+  background:none!important;background-image:none!important;transform:none!important;
+  fill:#fffaf1!important;stroke:#a88c7d!important;stroke-width:1.45!important;
+}
+#navShelf .list-icon.shelf-list-icon > :not(svg){display:none!important;}
+
+/* 收藏册纸条：文字占据整张纸条的中心区域。删除键浮在右侧中间。 */
+.shelf-cell.filled.collectible-card{position:relative!important;overflow:hidden!important;}
+.shelf-cell.filled.collectible-card::before{
+  content:""!important;display:block!important;position:absolute!important;
+  left:10px!important;top:27%!important;bottom:27%!important;width:2px!important;
+  border:0!important;border-radius:2px!important;
+  background:linear-gradient(to bottom,#e8c9c2aa,#d9aaa0cc,#e8c9c2aa)!important;
+  pointer-events:none!important;z-index:1!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  margin:0!important;padding:7px 13px!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+.shelf-cell.filled.collectible-card .shelf-actions{
+  position:absolute!important;right:4px!important;top:50%!important;
+  transform:translateY(-50%)!important;z-index:5!important;
+  display:flex!important;align-items:center!important;
+}
+.shelf-cell.filled.collectible-card .shelf-delete{
+  display:grid!important;place-items:center!important;width:22px!important;height:22px!important;
+  padding:0!important;margin:0!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;color:#8d7669!important;
+  font:16px/1 Arial,sans-serif!important;
+}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,
+.shelf-cell.filled.collectible-card:focus-within .shelf-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+
+/* 扭蛋详情：保持适中的纸条大小。纯色纸面，不使用纹理。 */
+#paperModal .paper{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:min(420px,calc(100vw - 40px))!important;
+  min-width:min(320px,calc(100vw - 40px))!important;max-width:420px!important;
+  min-height:210px!important;height:auto!important;
+  padding:42px 38px 34px!important;
+  background:#fffdf8!important;border:1px solid #eee5d9!important;
+  border-radius:5px 8px 7px 5px!important;
+  box-shadow:0 16px 42px #382c241f!important;text-align:center!important;
+  transform:none!important;
+}
+#paperModal .paper::before{content:none!important;display:none!important;}
+#paperModal .paper h2{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  margin:0 auto 12px!important;padding:0!important;text-align:center!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+  font:500 clamp(21px,3vw,28px)/1.65 Georgia,"Songti SC",serif!important;
+  background:none!important;border:0!important;text-shadow:none!important;
+}
+#paperModal .paper-actions{align-self:center!important;margin:5px auto 0!important;}
+#paperModal .paper-close,#paperModal button[aria-label="关闭"],#paperModal button[title="关闭"],
+.add-pop .add-close,.add-pop button[aria-label="关闭"],.add-pop button[title="关闭"]{
+  display:none!important;
+}
+
+/* 清单删除键：默认隐藏，鼠标经过卡片时才出现。 */
+.pool-card .pool-delete{
+  display:grid!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transition:opacity .15s ease,visibility .15s ease!important;
+}
+.pool-card:hover .pool-delete{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+.pool-card .pool-delete:hover{opacity:1!important;visibility:visible!important;}
+
+
+/* 本轮修正：收藏册入口图标、纸条排版和详情弹窗 */
+#navShelf{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;overflow:hidden!important}
+#navShelf::before,#navShelf::after,
+#navShelf .shelf-list-icon::before,#navShelf .shelf-list-icon::after,
+#navShelf .list-icon::before,#navShelf .list-icon::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+#navShelf .list-icon.shelf-list-icon{position:static!important;display:grid!important;place-items:center!important;width:27px!important;height:24px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#navShelf .list-icon.shelf-list-icon svg{display:block!important;position:static!important;width:26px!important;height:22px!important;max-width:26px!important;max-height:22px!important;fill:none!important;stroke:#92766b!important;stroke-width:1.55!important;stroke-linecap:round!important;stroke-linejoin:round!important;transform:none!important;filter:none!important}
+
+/* 收藏册纸条：文字靠左，删除键在纸条右侧正中。 */
+.shelf-cell.filled.collectible-card{position:relative!important;overflow:hidden!important;padding:12px 38px 12px 25px!important;text-align:left!important}
+.shelf-cell.filled.collectible-card::before{content:""!important;position:absolute!important;display:block!important;left:10px!important;top:0!important;bottom:0!important;width:2px!important;height:auto!important;border:0!important;border-radius:0!important;background:#d7b6a6!important;z-index:2!important;pointer-events:none!important}
+.shelf-cell.filled.collectible-card>span{position:relative!important;display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;line-height:1.55!important}
+.shelf-cell.filled.collectible-card .shelf-actions{position:absolute!important;right:5px!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;margin:0!important;padding:0!important;z-index:5!important}
+.shelf-cell.filled.collectible-card .shelf-delete{position:static!important;display:grid!important;place-items:center!important;width:23px!important;height:23px!important;margin:0!important;padding:0!important;transform:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#92796d!important;font:16px/1 Arial,sans-serif!important}
+.shelf-cell.filled.collectible-card:hover .shelf-delete,.shelf-cell.filled.collectible-card:focus-within .shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+
+/* 扭蛋详情：纸条大小适中，文字整体居中，放回键固定在右下角。 */
+#paperModal .paper{position:relative!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:min(440px,calc(100vw - 40px))!important;min-width:min(320px,calc(100vw - 40px))!important;max-width:440px!important;min-height:235px!important;height:auto!important;padding:42px 42px 62px!important;margin:0!important;background:#fffdf8!important;border:1px solid #e8dfd3!important;border-radius:5px 8px 7px 5px!important;box-shadow:0 16px 42px #382c241f!important;text-align:center!important;transform:none!important}
+#paperModal .paper::before{content:none!important;display:none!important}
+#paperModal .paper h2{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;text-align:center!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font:500 clamp(21px,3vw,27px)/1.65 Georgia,"Songti SC",serif!important;color:#525e70!important;background:none!important;border:0!important;text-shadow:none!important}
+#paperModal .paper-actions{position:absolute!important;right:16px!important;bottom:13px!important;left:auto!important;align-self:auto!important;display:flex!important;justify-content:flex-end!important;width:auto!important;margin:0!important;padding:0!important}
+#paperModal .paper-actions button#returnIdea{position:relative!important;display:inline-grid!important;place-items:center!important;width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;opacity:.78!important}
+#paperModal .paper-actions button#returnIdea:hover{background:#f3ece3!important;opacity:1!important}
+
+
+/* 收藏册入口：直接复用扭蛋清单的图标，不保留旧书本图案。 */
+#navShelf{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;overflow:hidden!important}
+#navShelf::before,#navShelf::after{content:none!important;display:none!important}
+#navShelf .list-icon.shelf-list-icon{position:relative!important;display:grid!important;place-items:center!important;width:34px!important;height:34px!important;margin:0!important;padding:0!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}
+#navShelf .list-icon.shelf-list-icon::before,#navShelf .list-icon.shelf-list-icon::after{content:none!important;display:none!important}
+#navShelf .list-icon.shelf-list-icon svg{display:block!important;position:static!important;width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important;margin:0!important;padding:0!important;fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;transform:none!important;filter:none!important}
+
+/* 收藏册入口：彻底替换旧图案，只显示与清单一致的线描风格书签星标。 */
+#navShelf{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;overflow:hidden!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#navShelf::before,#navShelf::after,#navShelf *::before,#navShelf *::after{content:none!important;display:none!important;background:none!important;background-image:none!important;box-shadow:none!important}
+#navShelf .shelf-mark{display:grid!important;place-items:center!important;position:static!important;width:27px!important;height:27px!important;margin:0!important;padding:0!important;background:none!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#navShelf .shelf-mark svg{display:block!important;position:static!important;width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important;margin:0!important;padding:0!important;overflow:visible!important;fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important;transform:none!important}
+
+/* 快捷入口最终统一：收藏册与清单使用完全相同的圆形按钮外框和点击区域。 */
+.quick-dock{z-index:30!important;align-items:center!important;gap:12px!important}
+.quick-dock > button#openPool,
+.quick-dock > button#navShelf{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 43px!important;
+  width:43px!important;height:43px!important;
+  min-width:43px!important;min-height:43px!important;
+  margin:0!important;padding:0!important;
+  border:1px solid #e8ded2!important;
+  border-radius:50%!important;
+  background:#fffaf3ef!important;
+  box-shadow:0 5px 15px #65544213!important;
+  overflow:hidden!important;
+  transform:none!important;
+  cursor:pointer!important;
+}
+.quick-dock > button#openPool:hover,
+.quick-dock > button#navShelf:hover{transform:translateY(-2px)!important;background:#fff!important}
+.quick-dock > button#openPool:focus-visible,
+.quick-dock > button#navShelf:focus-visible{outline:2px solid #c9aa96!important;outline-offset:3px!important}
+#navShelf .shelf-mark{position:relative!important;display:grid!important;place-items:center!important;width:27px!important;height:27px!important;margin:0!important;padding:0!important;pointer-events:none!important}
+#navShelf .shelf-mark svg{display:block!important;width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;margin:0!important;pointer-events:none!important;fill:none!important;stroke:#a88c7d!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#openPool .list-icon,#openPool .list-icon svg{pointer-events:none!important}
+
+
+/* 详情纸条：根据文字长度适度变宽，并让文字在纸面内垂直居中。 */
+#paperModal .paper{
+  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  width:fit-content!important;
+  min-width:min(320px,calc(100vw - 34px))!important;
+  max-width:min(680px,calc(100vw - 34px))!important;
+  min-height:235px!important;height:auto!important;
+  padding:42px 46px 62px!important;
+}
+#paperModal .paper h2{
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 1 auto!important;
+  width:max-content!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;min-height:0!important;
+  margin:0 auto!important;padding:0!important;
+  text-align:center!important;vertical-align:middle!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+
+
+/* 收藏册纸条统一为单行，避免长文字撑高纸条并造成页面留白。 */
+.shelf-cell.filled.collectible-card{
+  box-sizing:border-box!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  padding:0 38px 0 25px!important;
+  display:flex!important;align-items:center!important;
+  overflow:hidden!important;
+}
+.shelf-cell.filled.collectible-card>span{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;max-height:none!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;overflow-wrap:normal!important;
+  line-height:1.4!important;
+}
+
+
+
+
+/* 本轮调整：收藏册每页容纳五条纸条；详情文字以整张纸条为中心。 */
+.shelf-spread{
+  height:390px!important;min-height:390px!important;max-height:390px!important;
+}
+.shelf-page{
+  height:390px!important;min-height:390px!important;max-height:390px!important;
+  padding:14px 13px 34px!important;gap:8px!important;
+}
+.shelf-cell.filled.collectible-card{
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  flex:0 0 54px!important;
+}
+.shelf-spread.is-empty{height:390px!important;min-height:390px!important;max-height:390px!important}
+#paperModal .paper{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  min-height:235px!important;height:auto!important;
+  padding:48px 46px!important;
+}
+#paperModal .paper h2{
+  display:block!important;flex:0 0 auto!important;
+  width:max-content!important;max-width:100%!important;
+  margin:0!important;padding:0!important;
+  text-align:center!important;
+}
+#paperModal .paper-actions{
+  position:absolute!important;right:16px!important;bottom:13px!important;
+}
+
+
+
+/* 返回首页 */
+.back-home{
+  position:fixed;
+  top:20px;
+  right:20px;
+  z-index:100;
+  width:32px;
+  height:32px;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  color:#9A8F86;
+  text-decoration:none;
+  font-size:18px;
+  line-height:1;
+}
+
+
+</style>
+</head>
+<body>
+
+
+<a
+  class="back-home"
+  href="../index.html"
+  title="返回首页"
+  aria-label="返回首页"
+>⌂</a>
+
+
+<div class="app">
+<div class="quick-dock" aria-label="快捷入口">
+<button id="openPool" aria-label="查看扭蛋清单" title="扭蛋清单"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 5.5h16a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2Z"/><path d="m10 12 1.5 1.5L14 10.5M16.5 12h6M10 20l1.5 1.5 2.5-3M16.5 20h6"/></svg></span></button>
+<button id="navShelf" aria-label="打开收藏册" title="收藏册"><span class="shelf-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path d="M10 5.5h12a2 2 0 0 1 2 2v19l-8-4.8-8 4.8v-19a2 2 0 0 1 2-2Z"/><path d="m16 10.2 1.55 3.15 3.48.5-2.52 2.45.6 3.46L16 18.13l-3.11 1.63.6-3.46-2.52-2.45 3.48-.5L16 10.2Z"/></svg></span></button>
+</div>
+
+<section class="page active" id="machinePage">
+<div class="hero"><div class="eyebrow">A RANDOM IDEA, A NEW POSSIBILITY</div><h1>今天，让灵感随机发生。</h1><p>把想法装进胶囊。转动一次，看看命运递给你什么。</p></div>
+<div class="stage"><div>
+<div class="machine-area"><div class="machine-shadow"></div><div class="machine" id="machine">
+<div class="machine-side"></div><div class="machine-top"><div class="top-logo">鸭鸭扭蛋机</div></div>
+<div class="globe-rim"><div class="globe"><div class="capsule-bed" id="capsuleBed"></div></div></div><div class="machine-belt"></div>
+<div class="body"><div class="body-inset"><div class="coin-hole"><div class="coin-slot"></div></div><div class="knob-ring"><div class="knob" id="knob"></div></div><div class="drop-slot"><div class="drop-inner"></div></div></div></div>
+<button class="side-hatch" id="openDrawer" title="打开侧边补充仓"></button><div class="machine-foot"></div></div></div>
+
+</div>
+<aside class="side-note"><div class="stat"><span>胶囊库存</span><b id="poolCount">0 颗</b></div><div class="stat"><span>已经打开</span><b id="favCount">0 颗</b></div><button class="spin-button" id="spinButton" aria-label="转动旋钮"></button></aside></div>
+</section>
+
+</div>
+<div class="modal" id="paperModal" role="dialog" aria-modal="true"><div class="paper"><h2 id="paperText"></h2><div class="paper-actions"><button id="returnIdea" aria-label="放回" title="放回">↶</button></div></div></div>
+<div class="shelf-backdrop" id="shelfBackdrop"><section class="shelf-pop" role="dialog" aria-modal="true" aria-label="收藏册"><div class="shelf-pop-head"><div><h2>收藏册</h2></div><button id="closeShelf" aria-label="关闭">×</button></div><div class="shelf-spread" id="shelfGrid"></div><div class="book-nav" id="shelfNav"><button id="shelfPrev" aria-label="上一页" title="上一页">‹</button><span class="book-page-number" id="shelfPageNumber">1 / 1</span><button id="shelfNext" aria-label="下一页" title="下一页">›</button></div></section></div>
+<div class="drawer-backdrop" id="drawerBackdrop"><aside class="drawer"><div class="drawer-head"><div><h2>扭蛋清单</h2><small><span id="drawerCount">0</span></small></div><button class="drawer-close" id="closeDrawer">×</button></div><div class="pool-summary"><div class="pool-list" id="poolList"></div><div class="pool-nav" id="poolNav"><button id="poolPrev" aria-label="上一页" title="上一页">‹</button><span class="pool-dots" id="poolDots"></span><button id="poolNext" aria-label="下一页" title="下一页">›</button></div></div></aside></div>
+<div class="add-backdrop" id="addBackdrop"><section class="add-pop" role="dialog" aria-modal="true" aria-label="添加扭蛋"><div class="add-entry"><textarea id="ideaInput" rows="5" aria-label="写下一条灵感" placeholder=""></textarea><button id="addIdeas" aria-label="放进扭蛋" title="放进扭蛋">＋</button></div></section></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY="gacha-atelier-ideas-v1";
+const defaults=[["一个只能在雨天出现的旧书店","世界观"],["两个互相交换梦境的人","关系"],["一座会记住访客名字的城市","世界观"],["角色每天醒来都会忘记一件重要的事","角色"],["一封寄给十年后自己的信","故事"],["深夜便利店里唯一不睡觉的店员","角色"],["如果影子有自己的生活","画面"],["一个关于错过与重逢的故事","故事"],["会把情绪变成天气的房间","世界观"],["陌生人之间短暂而真诚的善意","情绪"]];
+let ideas;try{ideas=JSON.parse(localStorage.getItem(KEY))||defaults.map((x,i)=>({id:i+1,text:x[0],category:x[1],fav:false,available:true}))}catch{ideas=defaults.map((x,i)=>({id:i+1,text:x[0],category:x[1],fav:false,available:true}))}
+ideas.forEach(x=>{if(x.available===undefined)x.available=true});let legacyDrawOrder=0;ideas.forEach(x=>{if(x.available===false&&x.drawOrder===undefined)x.drawOrder=++legacyDrawOrder;else if(Number.isFinite(Number(x.drawOrder)))legacyDrawOrder=Math.max(legacyDrawOrder,Number(x.drawOrder))});let current=null,lastDrawn=null,spinLock=false,shelfSpread=0,poolPage=0;const $=id=>document.getElementById(id);const persist=()=>localStorage.setItem(KEY,JSON.stringify(ideas));
+try{const savedLast=localStorage.getItem(KEY+"-last-drawn");lastDrawn=ideas.find(x=>String(x.id)===savedLast)||null}catch{}
+function toast(msg){}
+function showPage(name){if(name==="shelf"){renderShelf();$("shelfBackdrop").classList.add("show")}else{$("shelfBackdrop").classList.remove("show")}}
+function renderCapsules(){const colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const list=$("capsuleBed");list.innerHTML="";const stock=ideas.filter(x=>x.available!==false);const w=list.clientWidth||250,h=list.clientHeight||190;const count=stock.length;const size=Math.max(12,Math.min(35,Math.sqrt((w*h*.72)/Math.max(1,count*1.12))));const bw=size,bh=size*1.2,stepX=bw*.82,stepY=bh*.68;let placed=0,row=0;while(placed<count&&row<40){const capacity=Math.max(1,Math.floor((w-bw)/(stepX))+1);const rowCount=Math.min(capacity,count-placed);const offset=0;for(let j=0;j<rowCount;j++){const item=stock[placed++],c=document.createElement("i"),col=colors[(Number(item.id)||placed)%colors.length];c.className="cap";c.style.setProperty("--cap",col[0]);c.style.setProperty("--cap2",col[1]);c.style.width=bw+"px";c.style.height=bh+"px";const seed=(Number(String(item.id).replace(/\D/g,""))||placed)*17;const x=Math.max(0,Math.min(w-bw,(w-(rowCount-1)*stepX-bw)/2+j*stepX));const y=h-bh-row*stepY;c.style.transform=`translate(${x}px,${y}px)`;list.append(c)}row++}$("poolCount").textContent=count+" 颗";$("favCount").textContent=ideas.filter(x=>x.available===false).length+" 颗"}
+function makePageDots(targetId,total,currentPage){const target=$(targetId);target.innerHTML="";for(let i=0;i<total;i++){const dot=document.createElement("i");dot.className=i===currentPage?"active":"";target.append(dot)}}
+function renderDrawer(){const stock=ideas.filter(x=>x.available!==false);$("drawerCount").textContent=stock.length;const pageSize=8,total=Math.max(1,Math.ceil(stock.length/pageSize));poolPage=Math.min(poolPage,total-1);const items=stock.slice(poolPage*pageSize,(poolPage+1)*pageSize);const target=$("poolList");target.innerHTML="";if(!items.length){target.innerHTML='<div class="pool-empty-art" aria-hidden="true">✧</div>'}items.forEach(item=>{const card=document.createElement("article");card.className="pool-card";const title=document.createElement("span");title.textContent=item.text;const del=document.createElement("button");del.className="pool-delete";del.type="button";del.textContent="×";del.setAttribute("aria-label","删除这颗扭蛋");del.title="删除";del.onclick=e=>{e.stopPropagation();deleteIdea(item.id)};card.append(title,del);card.tabIndex=0;card.setAttribute("role","button");card.onclick=()=>{current=item;openPaper()};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();current=item;openPaper()}};target.append(card)});$("poolNav").style.display="flex";$("poolNav").style.visibility=total>1?"visible":"hidden";makePageDots("poolDots",total,poolPage);$("poolPrev").disabled=poolPage===0;$("poolNext").disabled=poolPage>=total-1}
+function renderShelf(){
+ const list=ideas.filter(x=>x.available===false).sort((a,b)=>(Number(a.drawOrder)||0)-(Number(b.drawOrder)||0));
+ const root=$("shelfGrid");root.innerHTML="";
+ root.classList.toggle("is-empty",list.length===0);
+ if(!list.length){
+  root.innerHTML='<div class="shelf-empty"><div class="shelf-empty-mark" aria-hidden="true">✧</div><strong>这本书还没有故事</strong><span>抽到喜欢的扭蛋后，可以把它留在这里。</span></div>';
+  const emptyLeft=document.createElement("span");emptyLeft.className="shelf-page-number left-page-number";emptyLeft.textContent="01";root.append(emptyLeft);
+  const emptyRight=document.createElement("span");emptyRight.className="shelf-page-number right-page-number";emptyRight.textContent="02";root.append(emptyRight);
+  shelfSpread=0;
+  $("shelfNav").style.display="flex";
+  $("shelfPrev").disabled=true;$("shelfNext").disabled=true;
+  $("shelfPageNumber").textContent="";
+  return;
+ }
+
+ // 先按实际文字高度排版。每一页放得下多少条，就放多少条。
+ const measure=document.createElement("div");
+ measure.className="shelf-measure";
+ const rootStyle=getComputedStyle(root);
+ const padLeft=parseFloat(rootStyle.paddingLeft)||44;
+ const padRight=parseFloat(rootStyle.paddingRight)||44;
+ const pageWidth=Math.max(150,(root.clientWidth-padLeft-padRight)/2);
+ const pageHeight=Math.max(240,root.clientHeight||350);
+ measure.style.cssText=`position:absolute;left:${padLeft}px;top:0;width:${pageWidth}px;visibility:hidden;pointer-events:none;`;
+ root.append(measure);
+ const pages=[];
+ let page=null;
+ const makePage=()=>{
+  const p=document.createElement("div");p.className="shelf-page";
+  p.style.width=pageWidth+"px";p.style.height=pageHeight+"px";
+  p.style.flex="none";p.style.boxSizing="border-box";
+  measure.append(p);pages.push(p);return p;
+ };
+ page=makePage();
+ list.forEach(item=>{
+  const cell=document.createElement("div");cell.className="shelf-cell filled collectible-card";
+  const title=document.createElement("span");title.textContent=item.text;title.title=item.text;
+  const actions=document.createElement("div");actions.className="shelf-actions";
+  const del=document.createElement("button");del.className="shelf-delete";del.type="button";del.textContent="×";
+  del.title="删除";del.setAttribute("aria-label","删除这颗扭蛋");
+  del.onclick=e=>{e.stopPropagation();deleteIdea(item.id)};
+  actions.append(del);cell.append(title,actions);
+  cell.tabIndex=0;cell.setAttribute("role","button");cell.setAttribute("aria-label","打开扭蛋内容");
+  cell.onclick=()=>{current=item;openPaper()};
+  cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();current=item;openPaper()}};
+  page.append(cell);
+  // 如果加入这一条后超出页面，就把它移到下一页。
+  if(page.scrollHeight>page.clientHeight+1 && page.children.length>1){
+   page.removeChild(cell);page=makePage();page.append(cell);
+  }
+ });
+ measure.remove();
+
+ // 每个书页单独编号。只显示当前左右两页。
+ pages.forEach((p,index)=>{
+  p.classList.add(index%2===0?"left-page":"right-page");
+  const pageNo=document.createElement("span");
+  pageNo.className="shelf-page-number "+(index%2===0?"left-page-number":"right-page-number");
+  pageNo.textContent=String(index+1).padStart(2,"0");p.append(pageNo);
+ });
+ const total=Math.max(1,Math.ceil(pages.length/2));
+ shelfSpread=Math.min(shelfSpread,total-1);
+ const first=shelfSpread*2;
+ [pages[first],pages[first+1]].forEach((p,index)=>{
+  if(!p){
+   const blank=document.createElement("div");blank.className="shelf-page "+(index===0?"left-page":"right-page");
+   blank.style.width=pageWidth+"px";blank.style.height=pageHeight+"px";
+   const no=document.createElement("span");no.className="shelf-page-number "+(index===0?"left-page-number":"right-page-number");
+   no.textContent=String(first+index+1).padStart(2,"0");blank.append(no);root.append(blank);
+  }else root.append(p);
+ });
+ $("shelfNav").style.display="flex";
+ $("shelfPageNumber").textContent="";
+ $("shelfPrev").disabled=shelfSpread===0;
+ $("shelfNext").disabled=shelfSpread>=total-1;
+}
+function renderShell(){}
+function renderAll(){renderCapsules();renderDrawer();renderShelf()}
+function openPaper(){if(!current)return;$("paperText").textContent=current.text;$("returnIdea").style.display=current.available===false?"inline-flex":"none";$("paperModal").classList.add("show")}
+function closePaper(){$("paperModal").classList.remove("show")}function openRefill(){poolPage=0;renderDrawer();$("drawerBackdrop").classList.add("show")}function closeRefill(){$("drawerBackdrop").classList.remove("show")}function openAdd(){$("addBackdrop").classList.add("show");setTimeout(()=>$ ("ideaInput").focus(),100)}function closeAdd(){$("addBackdrop").classList.remove("show")}
+function dropCapsule(){const slot=document.querySelector(".drop-slot");const b=slot.getBoundingClientRect();const ball=document.createElement("i");ball.className="cap flying-cap";const colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const col=colors[Math.floor(Math.random()*colors.length)];ball.style.setProperty("--cap",col[0]);ball.style.setProperty("--cap2",col[1]);ball.style.position="fixed";ball.style.zIndex="99";ball.style.left=(b.left+b.width/2-17)+"px";ball.style.top=(b.top+b.height/2-21)+"px";ball.style.width="35px";ball.style.height="42px";ball.style.margin="0";ball.style.animation="capsule-fall .72s cubic-bezier(.2,.65,.35,1) forwards";document.body.append(ball);setTimeout(()=>ball.remove(),760)}
+function dropIntoGlobe(){const bed=$("capsuleBed"),colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const c=document.createElement("i"),col=colors[Math.floor(Math.random()*colors.length)];c.className="cap globe-drop";c.style.setProperty("--cap",col[0]);c.style.setProperty("--cap2",col[1]);bed.append(c);setTimeout(()=>c.remove(),850)}
+function deleteIdea(id){const item=ideas.find(x=>String(x.id)===String(id));if(!item)return;ideas=ideas.filter(x=>String(x.id)!==String(id));if(String(lastDrawn?.id)===String(id)){lastDrawn=null;localStorage.removeItem(KEY+"-last-drawn")}if(String(current?.id)===String(id)){current=null;closePaper()}persist();renderAll()}
+function spin(){if(spinLock)return;const stock=ideas.filter(x=>x.available!==false);if(!stock.length){openRefill();toast("库存为空。请补充灵感。");return}spinLock=true;document.querySelector(".machine").classList.add("turning");setTimeout(()=>document.querySelector(".machine").classList.remove("turning"),950);lastDrawn=null;$("spinButton").disabled=true;$("spinButton").textContent="胶囊正在掉落…";const item=stock[Math.floor(Math.random()*stock.length)];item.available=false;item.drawOrder=Math.max(0,...ideas.map(x=>Number(x.drawOrder)||0))+1;current=item;lastDrawn=item;localStorage.setItem(KEY+"-last-drawn",String(item.id));persist();dropCapsule();renderCapsules();renderDrawer();setTimeout(()=>{$("spinButton").disabled=false;$("spinButton").textContent="投币 · 再转一次";spinLock=false;openPaper()},760)}
+$("openPool").onclick=openRefill;$("addBackdrop").onclick=e=>{if(e.target===$("addBackdrop"))closeAdd()};$("spinButton").onclick=spin;$("knob").onclick=spin;$("openDrawer").onclick=openAdd;$("closeDrawer").onclick=closeRefill;$("drawerBackdrop").onclick=e=>{if(e.target===$("drawerBackdrop"))closeRefill()};
+function addOneIdea(){const text=$("ideaInput").value.trim();if(!text)return;const item={id:(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():"idea-"+Date.now()+"-"+Math.random().toString(36).slice(2),text,fav:false,available:true};ideas.push(item);try{persist()}catch(err){ideas.pop();return}$("ideaInput").value="";renderAll();dropIntoGlobe();closeAdd();}
+$("addIdeas").onclick=addOneIdea;$("ideaInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();addOneIdea()}});
+$("poolPrev").onclick=()=>{poolPage=Math.max(0,poolPage-1);renderDrawer()};$("poolNext").onclick=()=>{poolPage++;renderDrawer()};$("shelfPrev").onclick=()=>{shelfSpread=Math.max(0,shelfSpread-1);renderShelf()};$("shelfNext").onclick=()=>{shelfSpread++;renderShelf()};
+
+
+$("returnIdea").onclick=()=>{if(!current)return;const item=ideas.find(x=>x.id===current.id);if(item){item.available=true;current=item;persist();renderAll();closePaper()}};$("paperModal").onclick=e=>{if(e.target===$("paperModal"))closePaper()};
+$("navShelf").onclick=()=>showPage("shelf");$("closeShelf").onclick=()=>showPage("machine");$("shelfBackdrop").onclick=e=>{if(e.target===$("shelfBackdrop"))showPage("machine")};document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePaper();closeRefill();closeAdd();showPage("machine")}});renderAll();
+</script></body></html>

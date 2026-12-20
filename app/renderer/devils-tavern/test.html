@@ -251,8 +251,8 @@ button {
 
 .editor-content img,
 .paper-text img {
-  max-width: 80%;
-  max-height: 360px;
+  max-width: 100%;
+  max-height: 500px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -660,38 +660,24 @@ button {
 
 
 /* 返回首页 */
-.back-home {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-
-  width: 32px;
-  height: 32px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: var(--ink-sub);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-
-  text-decoration: none;
-  font-size: 20px;
-  line-height: 1;
-
-  transition:
-    color .2s ease,
-    background .2s ease,
-    border-color .2s ease;
-}
-
-.back-home:hover {
-  color: var(--title-color, #C6B99F);
-  background: rgba(255,255,255,.04);
-  border-color: var(--board-border);
+.back-home{
+  position:fixed;
+  top:20px;
+  right:20px;
+  z-index:100;
+  width:32px;
+  height:32px;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  color:#9A8F86;
+  text-decoration:none;
+  font-size:18px;
+  line-height:1;
 }
 
 </style>
