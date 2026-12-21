@@ -2217,36 +2217,8 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 
 
 
-/* 大片真实云层 */
-.cloud-bank {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  left: 50%;
-  top: calc(50% + 75px);
-  transform: translateX(-50%);
-  width: min(110vw, 1000px);
-  height: 310px;
-  opacity: .9;
-  filter: blur(17px);
 
-  background:
-    radial-gradient(ellipse 25% 42% at 12% 68%, #fff 0%, #fff 38%, transparent 100%),
-    radial-gradient(ellipse 30% 48% at 30% 83%, #fff 0%, #fff 42%, transparent 100%),
-    radial-gradient(ellipse 28% 45% at 70% 82%, #fff 0%, #fff 40%, transparent 100%),
-    radial-gradient(ellipse 27% 43% at 89% 65%, #fff 0%, #fff 38%, transparent 100%),
-    radial-gradient(ellipse 45% 40% at 50% 100%, #fff 0%, #fff 45%, transparent 100%);
-}
 
-.cloud-bank::before {
-  content: "";
-  position: absolute;
-  inset: 35px 0 0;
-  background:
-    radial-gradient(ellipse at 20% 70%, #fff 0%, transparent 65%),
-    radial-gradient(ellipse at 80% 65%, #fff 0%, transparent 65%);
-  filter: blur(22px);
-}
 
 
 /* 深夜模式 */
@@ -2279,7 +2251,6 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 
   
 <div class="machine-area">
-  <div class="cloud-bank" aria-hidden="true"></div>
   <div class="machine-shadow"></div>
   <div class="machine" id="machine">
 
