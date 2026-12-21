@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>鸭鸭扭蛋机</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 :root{--ink:#3f4b60;--muted:#8c98aa;--red:#df7181;--cream:#fff8ee;--gold:#d7b77c;--line:#e9e2d9}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#fff 0,#f6f0e8 48%,#e9e4dd 100%);font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
@@ -24,7 +25,17 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1
 
 .machine-side{position:absolute;z-index:-1;right:-26px;top:122px;width:48px;height:365px;background:linear-gradient(90deg,#a94f60,#c96b79 55%,#9f485a);transform:skewY(-8deg);border-radius:0 15px 20px 0;border-right:5px solid #914454}
 .machine-top{position:absolute;top:0;left:28px;width:284px;height:48px;background:linear-gradient(#f6d8c9,#e8b6a6);border:5px solid #fff1e6;border-radius:22px 22px 12px 12px;box-shadow:inset 0 -5px 0 #d69a8d}
-.top-logo{position:absolute;top:12px;left:0;width:100%;text-align:center;color:#9f5360;font:bold 13px Georgia,serif;letter-spacing:3px}
+.top-logo {
+  position:absolute;
+  bottom:8px;
+  left:0;
+  width:100%;
+  text-align:center;
+  color:#9f5360;
+  font-size: bold 14px;
+  font-family: "ShanHaiXiaRiYanHuo", "Songti SC", "SimSun", serif;
+  letter-spacing:3px
+}
 .globe-rim{position:absolute;top:39px;left:19px;width:302px;height:258px;border-radius:18px 18px 13px 13px;background:linear-gradient(110deg,#fff,#e7d9cd 45%,#fff);padding:10px;box-shadow:inset 0 0 0 2px #fff,0 5px 10px #6f596022}
 .globe{position:relative;width:100%;height:100%;overflow:hidden;border-radius:10px 10px 7px 7px;border:3px solid #d5e4e5;background:linear-gradient(135deg,#ffffff30,#d9f2f01c 48%,#b9e1df30);backdrop-filter:blur(1.5px);box-shadow:inset 0 0 22px #557b7b45,inset 0 -16px 22px #4d737333}
 .globe:before{content:"";position:absolute;z-index:2;left:12%;top:8%;width:27%;height:65%;border-radius:50%;background:linear-gradient(90deg,#fff8,#fff1,transparent);transform:rotate(20deg);filter:blur(4px);pointer-events:none}.globe:after{content:"";position:absolute;z-index:2;inset:7px;border-radius:7px;border:1px solid #ffffff8c;pointer-events:none}
@@ -957,7 +968,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   position:fixed;
   top:20px;
   right:20px;
-  z-index:100;
+  z-index:10;
   width:32px;
   height:32px;
   margin:0;
@@ -1022,126 +1033,86 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   transform: none;
 }
 
-/* 关闭按钮 */
-.add-close {
-  position: absolute;
-  right: -8px;
-  top: -42px;
 
-  width: 34px;
-  height: 34px;
-
-  border: 0;
-  border-radius: 50%;
-
-  background: #fffaf2;
-  color: #a18e80;
-
-  font-size: 20px;
-  box-shadow: 0 3px 12px #493c3020;
-}
 
 /* 手写纸条 */
+
 .add-entry {
   position: relative;
   display: block;
-
   min-height: 190px;
-  padding: 18px 18px 14px 24px;
-
+  padding: 16px 18px 14px 24px;
   border: 1px solid #e8d7c7;
   border-radius: 5px 16px 15px 5px;
-
-  background: repeating-linear-gradient(
-    to bottom,
-    #fffdf8 0,
-    #fffdf8 31px,
-    #eadfd2 32px,
-    #fffdf8 33px
-  );
-
+  background: #fffdf8;
   box-shadow: 0 14px 35px #493c3028;
 }
 
-/* 纸条左侧装订线 */
 .add-entry::before {
   content: "";
   position: absolute;
   left: 13px;
   top: 0;
   bottom: 0;
-
   border-left: 1px solid #e9c9c1;
-
-  pointer-events: none;
 }
 
-/* 输入区域 */
 .add-entry textarea {
   display: block;
-
   width: 100%;
-  height: 180px;
-  min-height: 180px;
+  height: 160px;
+  min-height: 160px;
   max-height: 55vh;
-
-  padding: 0 4px 0 5px;
-
   resize: vertical;
-  overflow: auto;
-
   border: 0;
   outline: 0;
-  background: transparent;
-
+  padding: 0 0 0 5px;
+  font: 15px/32px Georgia, "Songti SC", serif;
   color: #596477;
-  font: 15px/2.05 Georgia, "Songti SC", serif;
+  line-height: 32px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 30px,
+    #eadfd2 30px,
+    #eadfd2 31px,
+    transparent 31px,
+    transparent 32px
+  );
+  overflow: auto
 }
+
 
 .add-entry textarea::placeholder {
   color: transparent;
 }
 
-/* 添加按钮 */
 .add-entry button {
   position: absolute;
-  right: -17px;
-  bottom: -17px;
-
+  right: -20px;
+  bottom: -20px;
   width: 43px;
   height: 43px;
-
   border: 3px solid #fffaf3;
   border-radius: 50%;
-
   background: linear-gradient(145deg, #e49aa0, #c46b7c);
   box-shadow: 0 5px 12px #9e59672b;
-
   font-size: 0;
   cursor: pointer;
 }
 
-/* 按钮上的小扭蛋 */
 .add-entry button::before {
   content: "";
   display: block;
-
   width: 17px;
   height: 21px;
   margin: auto;
-
   border: 1px solid #fff8ed;
   border-radius: 50% 50% 47% 47%;
-
-  background: linear-gradient(
-    to bottom,
-    #f8d8c4 0 47%,
-    #fff8ed 48% 53%,
-    #d98a91 54%
-  );
-
+  background: linear-gradient(to bottom, #f8d8c4 0 47%, #fff8ed 48% 53%, #d98a91 54%);
   transform: rotate(-12deg);
 }
+
 
 
 
@@ -1417,8 +1388,8 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   height: 390px;
   min-height: 390px;
   max-height: 390px;
-  padding: 14px 10px 25px;
-  gap: 8px;
+  padding: 14px 15px 25px;
+  gap: 12px;
   overflow: hidden;
 }
 
@@ -1480,7 +1451,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 }
 
 .book-nav button:hover {
-  background: #f4ede4;
   color: #886f60;
 }
 
@@ -1702,7 +1672,29 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 <script>
 
 
+const CAPSULE_COLORS = [
+  ["#ef9ba7", "#f4c4b8"],
+  ["#9fc6d1", "#c4e0dd"],
+  ["#e7c17e", "#f4dfb1"],
+  ["#a9a0c9", "#d4cde5"],
+  ["#d6a4b5", "#f0d0d7"],
+  ["#a9b58d", "#d8e0bb"]
+];
 
+const capsuleColors = new Map();
+
+function getCapsuleColor(item) {
+  const id = String(item.id);
+
+  if (!capsuleColors.has(id)) {
+    capsuleColors.set(
+      id,
+      Math.floor(Math.random() * CAPSULE_COLORS.length)
+    );
+  }
+
+  return CAPSULE_COLORS[capsuleColors.get(id)];
+}
   
 
 const DATA_FILE = "gacha/gacha.json";
@@ -1769,7 +1761,29 @@ function persist() {
 
 
 function showPage(name){if(name==="shelf"){renderShelf();$("shelfBackdrop").classList.add("show")}else{$("shelfBackdrop").classList.remove("show")}}
-function renderCapsules(){const colors=[["#ef9ba7","#f4c4b8"],["#9fc6d1","#c4e0dd"],["#e7c17e","#f4dfb1"],["#a9a0c9","#d4cde5"],["#d6a4b5","#f0d0d7"],["#a9b58d","#d8e0bb"]];const list=$("capsuleBed");list.innerHTML="";const stock=ideas.filter(x=>x.available!==false);const w=list.clientWidth||250,h=list.clientHeight||190;const count=stock.length;const size=Math.max(12,Math.min(35,Math.sqrt((w*h*.72)/Math.max(1,count*1.12))));const bw=size,bh=size*1.2,stepX=bw*.82,stepY=bh*.68;let placed=0,row=0;while(placed<count&&row<40){const capacity=Math.max(1,Math.floor((w-bw)/(stepX))+1);const rowCount=Math.min(capacity,count-placed);for(let j=0;j<rowCount;j++){const item=stock[placed++],c=document.createElement("i"),col=colors[(Number(item.id)||placed)%colors.length];c.className="cap";c.style.setProperty("--cap",col[0]);c.style.setProperty("--cap2",col[1]);c.style.width=bw+"px";c.style.height=bh+"px";const x=Math.max(0,Math.min(w-bw,(w-(rowCount-1)*stepX-bw)/2+j*stepX));const y=h-bh-row*stepY;c.style.transform=`translate(${x}px,${y}px)`;list.append(c)}row++}}
+function renderCapsules() {
+  const list=$("capsuleBed");list.innerHTML="";const stock=ideas.filter(x=>x.available!==false);
+  const w=list.clientWidth||250,h=list.clientHeight||190;
+  const count=stock.length;
+  const size=Math.max(12,Math.min(35,Math.sqrt((w*h*.72)/Math.max(1,count*1.12))));
+  const bw=size,bh=size*1.2,stepX=bw*.82,stepY=bh*.68;let placed=0,row=0;
+  while(placed<count&&row<40) {
+    const capacity=Math.max(1,Math.floor((w-bw)/(stepX))+1);
+    const rowCount=Math.min(capacity,count-placed);
+    for(let j=0;j<rowCount;j++) {
+      const item=stock[placed++],c=document.createElement("i"),col=getCapsuleColor(item);
+      c.className="cap";
+      c.style.setProperty("--cap",col[0]);
+      c.style.setProperty("--cap2",col[1]);
+      c.style.width=bw+"px";
+      c.style.height=bh+"px";
+      const x=Math.max(0,Math.min(w-bw,(w-(rowCount-1)*stepX-bw)/2+j*stepX));
+      const y=h-bh-row*stepY;c.style.transform=`translate(${x}px,${y}px)`;
+      list.append(c)
+    }
+    row++
+  }
+}
 function makePageDots(targetId,total,currentPage){const target=$(targetId);target.innerHTML="";for(let i=0;i<total;i++){const dot=document.createElement("i");dot.className=i===currentPage?"active":"";target.append(dot)}}
 function renderDrawer(){const stock=ideas.filter(x=>x.available!==false);$("drawerCount").textContent=stock.length;const pageSize=8,total=Math.max(1,Math.ceil(stock.length/pageSize));poolPage=Math.min(poolPage,total-1);const items=stock.slice(poolPage*pageSize,(poolPage+1)*pageSize);const target=$("poolList");target.innerHTML="";if(!items.length){target.innerHTML='<div class="pool-empty-art" aria-hidden="true">✧</div>'}items.forEach(item=>{const card=document.createElement("article");card.className="pool-card";const title=document.createElement("span");title.textContent=item.text;const del=document.createElement("button");del.className="pool-delete";del.type="button";del.textContent="×";del.setAttribute("aria-label","删除这颗扭蛋");del.title="删除";del.onclick=e=>{e.stopPropagation();deleteIdea(item.id)};card.append(title,del);card.tabIndex=0;card.setAttribute("role","button");card.onclick=()=>{current=item;openPaper()};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();current=item;openPaper()}};target.append(card)});$("poolNav").style.display="flex";$("poolNav").style.visibility=total>1?"visible":"hidden";makePageDots("poolDots",total,poolPage);$("poolPrev").disabled=poolPage===0;$("poolNext").disabled=poolPage>=total-1}
 function renderShelf(){
@@ -1858,16 +1872,7 @@ function dropCapsule(item) {
   const b = slot.getBoundingClientRect();
   const ball = document.createElement("i");
 
-  const colors = [
-    ["#ef9ba7","#f4c4b8"],
-    ["#9fc6d1","#c4e0dd"],
-    ["#e7c17e","#f4dfb1"],
-    ["#a9a0c9","#d4cde5"],
-    ["#d6a4b5","#f0d0d7"],
-    ["#a9b58d","#d8e0bb"]
-  ];
-
-  const col = colors[(Number(item.id) || 1) % colors.length];
+  const col = getCapsuleColor(item);
 
   ball.className = "cap flying-cap";
   ball.style.setProperty("--cap", col[0]);
@@ -1965,6 +1970,10 @@ function addOneIdea() {
     text,
     available: true
   };
+  capsuleColors.set(
+    String(item.id),
+    Math.floor(Math.random() * CAPSULE_COLORS.length)
+  );
   ideas.push(item);
   try {
     persist()

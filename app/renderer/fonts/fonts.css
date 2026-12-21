@@ -1,8 +1,14 @@
 @font-face {
   font-family: 'Carta-Magna-line';
-  src: url('Carta-Magna-line.woff2') format('woff2'),
-       url('Carta-Magna-line.woff') format('woff'),
-       url('Carta-Magna-line.ttf') format('truetype');
+  src: url('Carta-Magna-line.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ShanHaiXiaRiYanHuo';
+  src: url('ShanHaiXiaRiYanHuo.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
