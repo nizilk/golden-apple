@@ -61,9 +61,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1
 .view-card{max-width:840px;margin:26px auto;background:#fffcf7;border:1px solid #e8dfd3;border-radius:14px;padding:24px;box-shadow:0 12px 30px #75654a12}.view-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.view-head h2{font:500 25px Georgia,"Songti SC",serif;margin:0}.view-head p{font-size:12px;color:#9a9b98;margin:6px 0 0}.back{border:1px solid #e4d8c9;background:white;color:#8c8790;border-radius:20px;padding:9px 15px;font-size:12px}.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:13px}.shelf-item{border:1px solid #e9e0d5;background:linear-gradient(#fff,#fbf6ef);border-radius:10px;padding:17px 13px;text-align:center;position:relative;min-height:148px}.shelf-item .ball{font-size:36px}.shelf-item b{display:block;font-size:13px;line-height:1.6;margin:8px 0;color:#596477}.shelf-item small{font-size:10px;color:#b0a393}.shelf-item button{position:absolute;right:8px;top:7px;border:0;background:none;color:#b9a9a0}.empty{text-align:center;padding:45px 12px;color:#a5a096;font-size:13px;line-height:2}.empty span{font-size:38px;display:block}
 
 
-.drawer-backdrop{position:fixed;inset:0;z-index:30;background:#30374366;opacity:0;pointer-events:none;transition:.25s}.drawer-backdrop.show{opacity:1;pointer-events:auto}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(460px,94vw);background:#fffaf3;padding:25px 24px;box-shadow:-15px 0 45px #252c3822;transform:translateX(102%);transition:.3s;overflow:auto}.drawer-backdrop.show .drawer{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9dfd3;padding-bottom:17px;margin-bottom:18px}.drawer-head h2{font:500 22px Georgia,"Songti SC",serif;margin:0}.drawer-head small{display:block;color:#a49b8f;font-size:10px;letter-spacing:2px;margin-top:5px}.drawer-close{border:0;background:none;color:#928b83;font-size:23px}
-.form-label{font-size:12px;color:#7e7b75;display:block;margin:15px 0 7px}.drawer input,.drawer textarea,.drawer select{width:100%;border:1px solid #e6ddd1;border-radius:8px;padding:11px 12px;background:#fff;color:#4b5666;outline:none;font-size:13px}.drawer textarea{height:135px;resize:vertical;line-height:1.8}.drawer input:focus,.drawer textarea:focus,.drawer select:focus{border-color:#d28c97}.drawer-help{font-size:11px;color:#aaa196;line-height:1.7;margin:8px 0 16px}.drawer-actions{display:flex;gap:9px}.drawer-actions button{flex:1;padding:12px;border-radius:8px;border:0;background:#c96b7b;color:white;font-weight:700}.drawer-actions .secondary{background:#f0e8dd;color:#7f786f}.pool-summary{margin-top:20px;border-top:1px solid #e9dfd3;padding-top:15px}.pool-tabs{display:flex;gap:7px;margin-bottom:10px}.pool-tabs button{flex:1;border:1px solid #e7ded3;border-radius:7px;background:#fff;color:#8b857d;padding:9px 7px;font-size:12px}.pool-tabs button.active{background:#f4e5e2;border-color:#e6c6c5;color:#ad5e6d}.pool-search{margin:0 0 10px!important}.pool-list{display:grid;gap:7px;max-height:32vh;overflow:auto;padding-right:3px}.pool-row{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:7px;background:#fff;font-size:12px}.pool-row span{flex:1;line-height:1.5;overflow-wrap:anywhere}.pool-row button{border:0;background:none;color:#b36b78;white-space:nowrap;padding:5px}.pool-row button.danger{color:#b3a59c}.pool-empty{font-size:12px;color:#aaa;padding:10px;background:#fff;border-radius:7px}.globe-drop{position:absolute;z-index:5;top:-45px;left:50%;width:35px;height:42px;animation:refill-drop .8s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}@keyframes refill-drop{0%{transform:translate(-50%,-20px) rotate(-20deg);opacity:0}12%{opacity:1}65%{transform:translate(calc(-50% + 14px),145px) rotate(155deg)}82%{transform:translate(calc(-50% - 8px),178px) rotate(230deg)}100%{transform:translate(calc(-50% + 5px),195px) rotate(285deg);opacity:0}}
-
 .machine.turning .knob{transform:rotate(720deg)}
 @keyframes capsule-fall{0%{transform:translate(0,-12px) rotate(-8deg) scale(.82);opacity:0}12%{opacity:1}68%{transform:translate(5px,118px) rotate(105deg) scale(1);opacity:1}84%{transform:translate(-3px,158px) rotate(165deg) scale(.98);opacity:1}100%{transform:translate(2px,190px) rotate(190deg) scale(.94);opacity:0}}
 
@@ -86,7 +83,8 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .globe{background:linear-gradient(135deg,#ffffff18,#e6ffff0c 52%,#bce9e51c);border-color:#dff5f2a8;box-shadow:inset 0 0 28px #d9ffff35,inset 0 -16px 22px #4d737315,0 0 0 1px #ffffff55}
 .side-note{display:none}.machine-area{width:100%}.machine{cursor:default}.knob{cursor:pointer}.side-hatch{width:38px;right:-32px}.side-hatch:before{left:12px}
 .shell-button{width:54px;height:54px;padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center}.open-capsule{position:relative;display:block;width:43px;height:34px;filter:drop-shadow(0 4px 3px #6c5d4b30)}.open-capsule:before,.open-capsule:after{content:"";position:absolute;width:20px;height:27px;top:4px;border:2px solid #fff8e9;background:linear-gradient(145deg,#f4a6ad,#d96f82);border-radius:12px 12px 8px 8px}.open-capsule:before{left:0;transform:rotate(-27deg);clip-path:polygon(0 0,100% 0,72% 100%,0 84%)}.open-capsule:after{right:0;transform:rotate(27deg);clip-path:polygon(0 0,100% 0,100% 84%,28% 100%)}.open-capsule i{position:absolute;z-index:2;left:15px;top:1px;width:13px;height:16px;border-radius:50%;background:#fff3dc;border:1px solid #d6b8a5;transform:rotate(-18deg)}.open-capsule b{position:absolute;z-index:3;left:17px;top:16px;width:10px;height:12px;border-radius:50%;background:#fff8e9;transform:rotate(25deg)}.open-capsule em{position:absolute;z-index:4;left:19px;top:17px;width:5px;height:6px;border-radius:50%;background:#e9c77f}
-.drawer{overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(circle at 80% 0,#fff,#fff8ef 55%,#f7eee3)}.drawer-head{flex:none}.drawer-head h2{font-size:21px}.drawer textarea{height:92px;min-height:92px;resize:none;background:#fffdf9;border-radius:13px;border-color:#eee1d4;box-shadow:inset 0 2px 5px #7c62400a}.drawer-actions{margin-top:10px;flex:none}.drawer-actions button{border-radius:12px}.pool-summary{display:flex;flex-direction:column;min-height:0;flex:1;margin-top:17px;border:0;padding-top:0}.pool-tabs{flex:none;gap:10px;margin-bottom:12px}.pool-tabs button{border:0;border-radius:18px;background:#f0e8df;padding:10px 15px}.pool-tabs button.active{background:#d97786;color:white;box-shadow:0 4px 10px #c56b7a30}.pool-search{flex:none;border-radius:18px!important;background:#fffdf9!important}.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;max-height:none;min-height:0;flex:1;overflow:auto;padding:3px 3px 15px}.pool-card{position:relative;display:flex;align-items:center;gap:9px;min-height:82px;padding:12px 9px;border-radius:15px;background:linear-gradient(145deg,#fff,#f7eee6);border:1px solid #eee2d7;box-shadow:0 4px 12px #806a4a0b}.pool-ball{position:relative;flex:none;width:28px;height:34px;border:1.5px solid #ffffffc9;border-radius:50%;background:linear-gradient(to bottom,var(--cap) 0 47%,#fff8ed 48% 52%,var(--cap2) 53%);box-shadow:0 3px 6px #5b505020,inset -3px -2px 4px #46535a18}.pool-card>span{font-size:12px;line-height:1.5;flex:1;overflow-wrap:anywhere;color:#596477}.pool-action{border:0;background:#f4e7e3;color:#b96373;border-radius:50%;width:27px;height:27px;flex:none}.pool-delete{position:absolute;right:7px;bottom:3px;border:0;background:transparent;color:#b4a79a;font-size:9px;padding:2px}.pool-card:has(.pool-delete){padding-bottom:18px}#shelfPage{height:calc(100svh - 60px);overflow-y:auto}#shelfPage>.hero{padding:10px 0 0}#shelfPage .view-card{margin:12px auto 24px}
+
+#shelfPage{height:calc(100svh - 60px);overflow-y:auto}#shelfPage>.hero{padding:10px 0 0}#shelfPage .view-card{margin:12px auto 24px}
 
 
 
@@ -103,11 +101,7 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 
 
 .shelf-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:13px}.shelf-item{flex:1 1 190px;max-width:calc(50% - 7px);min-height:132px;padding:16px 17px 14px;border:1px solid #eadbca;border-radius:13px 17px 14px 16px;background:linear-gradient(135deg,#fffefa,#f8eee2);box-shadow:0 5px 13px #806a4a0c;transform:rotate(var(--tilt,0deg));transition:transform .2s,box-shadow .2s;cursor:pointer}.shelf-item:nth-child(3n+1){--tilt:-1.2deg}.shelf-item:nth-child(3n+2){--tilt:1deg}.shelf-item:hover{transform:translateY(-4px) rotate(0);box-shadow:0 10px 20px #806a4a18}.shelf-item .ball{font-size:19px;color:#d38b83}.shelf-item b{font-family:Georgia,"Songti SC",serif;font-weight:500;text-align:left;font-size:14px;line-height:1.7;margin:7px 0 8px}.shelf-item small{display:block;text-align:left;color:#b49b83}.shelf-item button{font-size:17px}
-/* 补给站更像随手投递，不像填写表单 */
-.drawer-head{border:0;margin-bottom:12px}.drawer-head small{letter-spacing:0;font-size:11px;color:#b4a18e}.drawer textarea{height:118px;min-height:118px;padding:17px 18px;border:1px dashed #dfc9b8;border-radius:18px;background:repeating-linear-gradient(#fffdf9 0,#fffdf9 30px,#f1e8dd 31px);font-family:Georgia,"Songti SC",serif;font-size:14px;line-height:2;box-shadow:0 5px 16px #806a4a0c}.drawer textarea::placeholder{color:#b9aa9b}.drawer-actions button:first-child{background:linear-gradient(135deg,#d9858d,#bd6576);border-radius:22px}.drawer-actions .secondary{border-radius:22px;background:#f1e8dc}
-/* 清单像散落的胶囊纸签；点开卡片可阅读 */
-.pool-list{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;padding:7px 4px 18px}.pool-card{flex:1 1 100%;min-height:65px;padding:10px 13px;border-radius:17px 12px 16px 13px;cursor:pointer;transition:transform .2s,box-shadow .2s}.pool-card:nth-child(4n+1){transform:rotate(-.6deg)}.pool-card:nth-child(4n+2){transform:rotate(.5deg)}
-.pool-card>span{font-family:Georgia,"Songti SC",serif;font-size:13px;line-height:1.6}.pool-action{font-size:17px}.pool-delete{right:8px;bottom:2px}.last-ticket{position:relative;display:block;width:43px;height:40px;border-radius:12px;background:#fff8ed;border:1px solid #e5d2bd;box-shadow:0 4px 10px #65544222;transform:rotate(-8deg)}.last-ticket:before{content:"";position:absolute;left:8px;right:8px;top:9px;height:2px;background:#d7a18c;box-shadow:0 6px #e2c7ac,0 12px #e2c7ac}.last-ticket:after{content:"✦";position:absolute;right:4px;bottom:0;color:#d37e86;font-size:13px}.last-ticket i{position:absolute;left:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:#f1e7db;border:1px solid #ddcdbd}.last-ticket b{position:absolute;right:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:#f1e7db;border:1px solid #ddcdbd}
+
 
 
 
@@ -118,10 +112,7 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-items:stretch}
 .shelf-item{max-width:none;min-height:145px;transform:none!important;border-radius:15px;background:#fffdf9;box-shadow:0 4px 12px #806a4a0b}
 .shelf-item:hover{transform:translateY(-2px)!important;box-shadow:0 9px 20px #806a4a16}
-.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pool-card{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transform:none!important;border:1px solid #eee3d8;border-radius:14px;background:#fffdf9}
 
-.pool-card>span{font-family:Georgia,"Songti SC",serif;font-size:13px;line-height:1.6}
 
 
 
@@ -131,7 +122,6 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 /* 细节调整：图标、卡片、手写添加区与弹窗层级 */
 #paperModal{z-index:100}
 #shelfBackdrop{z-index:40}
-#drawerBackdrop{z-index:35}
 #addBackdrop{z-index:45}
 
 
@@ -141,9 +131,7 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .book-icon:before{left:0}.book-icon:after{right:0}
 .book-icon i{left:15px;top:2px;height:24px;border-left:1px solid #b9876b}
 .book-icon b{left:4px;top:8px;width:7px;height:1px;background:#b9876b;box-shadow:0 4px #b9876b,16px 0 #b9876b,16px 4px #b9876b}
-#openPool .list-icon{display:block;width:25px;height:24px;font-size:0;position:relative}
-#openPool .list-icon:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border:1.6px solid #a88c7d;border-radius:5px;background:linear-gradient(#fffdf8,#f4e8dc)}
-#openPool .list-icon:after{content:"";position:absolute;left:8px;top:8px;width:10px;height:1.5px;background:#b48d7c;box-shadow:0 5px #b48d7c,0 10px #b48d7c}
+
 
 .shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
 .shelf-item{min-height:142px;padding:17px 15px 15px;border:1px solid #eee1d4;border-radius:16px;background:linear-gradient(150deg,#fff,#fbf5ed);box-shadow:0 4px 14px #806a4a0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .18s,box-shadow .18s}
@@ -151,32 +139,7 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .shelf-item .ball{display:block;width:35px;height:42px;border:1.5px solid #fff;border-radius:50% 50% 47% 47%;position:relative;background:linear-gradient(to bottom,var(--cap,#e99ba4) 0 47%,#fff7ec 48% 52%,var(--cap2,#d87989) 53%);box-shadow:inset -4px -3px 7px #46535a18,0 3px 6px #66513b20;font-size:0}
 .shelf-item .ball:before{content:"";position:absolute;left:7px;top:4px;width:10px;height:19px;border-radius:50%;background:#ffffff9c;transform:rotate(22deg)}
 .shelf-item b{font:500 13px/1.65 Georgia,"Songti SC",serif;color:#596477;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pool-summary{margin-top:10px}
-.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:8px 3px 18px}
-.pool-card{min-height:132px;padding:15px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px solid #eee2d6;border-radius:17px;background:linear-gradient(150deg,#fffefa,#f8f0e8);box-shadow:0 4px 14px #806a4a0b;transform:none!important;cursor:pointer;transition:transform .18s,box-shadow .18s}
 
-.pool-ball{width:37px;height:44px;border:1.5px solid #ffffffd9;border-radius:50% 50% 47% 47%;box-shadow:inset -4px -3px 7px #46535a18,0 3px 7px #66513b20}
-.pool-ball:before{content:"";position:absolute;left:7px;top:4px;width:10px;height:20px;border-radius:50%;background:#ffffff9c;transform:rotate(22deg)}
-.pool-card>span{font:500 13px/1.65 Georgia,"Songti SC",serif;color:#596477;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-
-
-
-
-
-/* 清单像一格格待抽取的小纸匣，不再用大扭蛋图 */
-.drawer{background:linear-gradient(145deg,#fffdf9,#f7efe6)}
-.drawer-head{padding-bottom:13px;border-bottom:1px solid #eee4da}
-.drawer-head h2{font:500 22px Georgia,"Songti SC",serif;color:#6b5e59}
-.pool-summary{margin-top:13px}
-.pool-search{height:38px;border:1px solid #eee4da!important;border-radius:12px!important;padding-left:13px!important}
-.pool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:4px 3px 18px}
-.pool-card{position:relative;min-height:95px;padding:15px 23px 13px 13px;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;border:1px solid #eee4da;border-radius:12px;background:linear-gradient(135deg,#fffefa,#faf4ec);box-shadow:0 3px 9px #806a4a08}
-
-.pool-ball{position:relative;flex:0 0 17px;width:17px;height:21px;margin-top:2px;border:1px solid #fff;border-radius:50% 50% 47% 47%;box-shadow:0 1px 3px #5b505018,inset -2px -1px 3px #46535a12}
-.pool-ball:before{left:4px;top:2px;width:5px;height:10px}
-.pool-card>span{display:block;flex:1;min-width:0;font:500 12px/1.65 Georgia,"Songti SC",serif;color:#596477;overflow:visible;display:block;-webkit-line-clamp:unset;-webkit-box-orient:unset;overflow-wrap:anywhere;white-space:pre-wrap}
-.pool-delete{position:absolute;right:5px;top:4px;bottom:auto;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;font:16px/1 sans-serif;color:#b7a69b;padding:0;opacity:.72}
-.pool-delete:hover{background:#f2e5dc;color:#b45e6d;opacity:1}
 
 
 /* 收藏册摊开成书页 */
@@ -205,15 +168,6 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .shelf-item b{display:-webkit-box;width:100%;max-height:100%;margin:0;font:500 11px/1.55 Georgia,"Songti SC",serif;color:#596477;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;-webkit-line-clamp:5;-webkit-box-orient:vertical}
 .shelf-delete{position:absolute;right:4px;top:4px;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:#f3ece4;color:#aa9688;font:13px/17px Arial,sans-serif;opacity:.7}
 .shelf-delete:hover{opacity:1;color:#b45e6d}
-.pool-list{display:flex;flex-direction:column;gap:7px;padding:5px 4px 18px}
-.pool-card{position:relative;display:block;min-height:0;padding:12px 31px 12px 42px;border:1px solid #eee4d9;border-radius:5px 11px 11px 5px;background:linear-gradient(100deg,#fffefa,#fbf6ef);box-shadow:0 2px 7px #806a4a08;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
-.pool-card::before{content:attr(data-index);position:absolute;left:13px;top:50%;transform:translateY(-50%);font:10px/1 Georgia,serif;letter-spacing:1px;color:#c4ad98}
-.pool-card::after{content:"";position:absolute;left:32px;top:10px;bottom:10px;border-left:1px solid #f0dfd7}
-
-.pool-card>span{display:block;width:100%;padding:0;margin:0;font:500 12px/1.65 Georgia,"Songti SC",serif;color:#596477;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
-.pool-ball{display:none!important}
-.pool-delete{position:absolute;right:6px;top:5px;bottom:auto;width:19px;height:19px;padding:0;border:0;border-radius:50%;background:transparent;color:#b7a69b;font:16px/19px Arial,sans-serif;opacity:.65}
-.pool-delete:hover{background:#f2e5dc;color:#b45e6d;opacity:1}
 
 
 /* 重新设计：收藏册是左右摊开的两页；每页 4×4 小卡片 */
@@ -224,42 +178,17 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .shelf-cell>span{display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:500 12px/1.5 Georgia,"Songti SC",serif;color:#596477;-webkit-line-clamp:5;-webkit-box-orient:vertical}
 .shelf-delete{position:absolute;right:3px;top:2px;width:17px;height:17px;border:0;border-radius:50%;background:#f4ece3;color:#a99485;font:14px/17px Arial,sans-serif;opacity:0;transition:opacity .15s}
 .shelf-cell.filled:hover .shelf-delete,.shelf-delete:focus{opacity:1}
-.book-nav,.pool-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0}
-.book-nav button,.pool-nav button{width:28px;height:28px;border:1px solid #e5d7c8;border-radius:50%;background:#fffaf3;color:#9b8171;font:24px/20px Georgia,serif;display:grid;place-items:center;padding:0}
-.book-dots,.pool-dots{display:flex;align-items:center;gap:6px}
-.book-dots i,.pool-dots i{width:5px;height:5px;border-radius:50%;background:#d8c8b8}
-.book-dots i.active,.pool-dots i.active{background:#bd7b7b;transform:scale(1.35)}
-/* 清单改成抽屉里的纸签格。短预览，点开看全文；删除只在悬停时出现。 */
-.drawer{width:min(500px,96vw);padding:24px 22px;background:linear-gradient(150deg,#fffdf9,#f6eee5)}
-.drawer-head{margin-bottom:15px;padding-bottom:12px}
-.drawer-head h2{font-size:20px;color:#75645b}
-.drawer-head small{display:none}
-.pool-summary{margin:0;min-height:0;flex:1;display:flex;flex-direction:column}
-.pool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(76px,1fr));gap:9px;align-content:stretch;flex:1;overflow:hidden;padding:4px 3px}
-.pool-card{position:relative;min-width:0;min-height:76px;max-height:116px;display:flex;align-items:center;justify-content:center;padding:13px 15px;border:1px solid #eadfd2;border-radius:7px 12px 8px 7px;background:linear-gradient(145deg,#fffefa,#faf3e9);box-shadow:0 2px 7px #79614b0b;cursor:pointer;overflow:hidden}
-.pool-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#e7c9b9;opacity:.7}
-.pool-card>span{display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:500 12px/1.55 Georgia,"Songti SC",serif;color:#596477;-webkit-line-clamp:4;-webkit-box-orient:vertical}
-
-.pool-delete{right:3px;top:3px;bottom:auto;width:18px;height:18px;border-radius:50%;font:15px/18px Arial,sans-serif;opacity:0;background:#f4ece3;color:#a99485;z-index:2}
-.pool-card:hover .pool-delete,.pool-delete:focus{opacity:1}
-.pool-nav{margin:10px auto 0;flex:none}
-.pool-empty-art{grid-column:1/-1;display:grid;place-items:center;min-height:180px;color:#d7c5b5;font:28px Georgia,serif}
+.book-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0}
+.book-nav button{width:28px;height:28px;border:1px solid #e5d7c8;border-radius:50%;background:#fffaf3;color:#9b8171;font:24px/20px Georgia,serif;display:grid;place-items:center;padding:0}
+.book-dots{display:flex;align-items:center;gap:6px}
+.book-dots i{width:5px;height:5px;border-radius:50%;background:#d8c8b8}
+.book-dots i.active{background:#bd7b7b;transform:scale(1.35)}
 
 
 
 
 
-/* 清单取消竖线装饰，文字不再被线条切开 */
-.pool-card:after{display:none!important;content:none!important;}
-.pool-card:before{left:12px;color:#c4ad98;}
-.pool-card{padding-left:34px;}
 
-
-
-/* 本轮微调：清单文字清楚居中，收藏册更像收集到的纪念卡册 */
-.pool-card{padding:12px 22px!important;justify-content:center!important;text-align:center!important;border-radius:13px!important;background:#fffefa;}
-.pool-card:before,.pool-card:after{display:none!important;content:none!important;}
-.pool-card>span{width:100%;text-align:center!important;font:500 14px/1.65 Georgia,"Songti SC",serif!important;display:-webkit-box!important;-webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;overflow:hidden!important;}
 
 
 
@@ -437,14 +366,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 .book-page-number{display:none!important}
 
-/* 清单分页区始终保留高度，避免有无分页时内容跳动 */
-.pool-nav{display:flex!important;visibility:hidden;flex:none!important;height:42px!important;min-height:42px!important;margin:8px 0 0!important;align-items:center!important;justify-content:center!important}
-.pool-nav button{flex:none!important}
-
-/* 两个入口采用同一线条风格，但图案不同：清单是横线，收藏册是打开的书 */
-#openPool .list-icon{position:relative!important;width:25px!important;height:24px!important;font-size:0!important}
-#openPool .list-icon:before{content:"";position:absolute;left:4px;top:4px;width:17px;height:16px;border:1.5px solid #a88c7d;border-radius:3px;background:transparent}
-#openPool .list-icon:after{content:"";position:absolute;left:8px;top:9px;width:10px;height:1.4px;background:#b48d7c;box-shadow:0 4px #b48d7c,0 8px #b48d7c}
 #navShelf .shelf-list-icon{position:relative!important;display:block!important;width:27px!important;height:23px!important}
 #navShelf .shelf-list-icon:before{content:"";position:absolute;left:2px;top:4px;width:10px;height:15px;border:1.5px solid #a88c7d;border-right:0;border-radius:3px 0 0 3px;transform:skewY(-7deg)}
 #navShelf .shelf-list-icon:after{content:"";position:absolute;right:2px;top:4px;width:11px;height:15px;border:1.5px solid #a88c7d;border-left:1px solid #a88c7d;border-radius:0 3px 3px 0;transform:skewY(7deg);background:linear-gradient(90deg,transparent 0 30%,#f4e9dc 31%)}
@@ -455,10 +376,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   .machine-area{transform:translateY(34px)!important}
 }
 
-
-
-/* 收藏册和清单窗口都不显示右上角关闭按钮 */
-#closeShelf,#closeDrawer{display:none!important}
 
 /* 明确的打开书本图案。与清单保持相同线条和颜色。 */
 #navShelf .shelf-list-icon{
@@ -475,8 +392,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 
 
-/* 收藏册与清单不显示右上角关闭按钮。 */
-#closeShelf,#closeDrawer{display:none!important}
 
 /* 机器视觉中心向下调整，避免整体偏上。 */
 .machine-area{
@@ -566,34 +481,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 
 
-/* 两个入口都居中。清单是纸张清单，收藏册是摊开的书页。 */
-
-
-#openPool .list-icon{
-  position:relative!important;
-  display:block!important;
-  width:27px!important;
-  height:27px!important;
-  font-size:0!important;
-}
-#openPool .list-icon:before{
-  content:""!important;
-  position:absolute!important;
-  left:5px!important;top:2px!important;
-  width:17px!important;height:22px!important;
-  border:1.6px solid #a88c7d!important;
-  border-radius:3px!important;
-  background:#fffaf3!important;
-  box-shadow:3px 2px 0 -1px #e7d8c9!important;
-}
-#openPool .list-icon:after{
-  content:""!important;
-  position:absolute!important;
-  left:9px!important;top:8px!important;
-  width:10px!important;height:1.5px!important;
-  background:#b48d7c!important;
-  box-shadow:0 5px #b48d7c,0 10px #b48d7c!important;
-}
 #navShelf .list-icon.shelf-list-icon{
   position:relative!important;
   display:block!important;
@@ -734,16 +621,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   fill:none!important;stroke:#a88c7d!important;
   stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-#openPool .list-icon{
-  width:30px!important;height:30px!important;
-  display:grid!important;place-items:center!important;
-}
-#openPool .list-icon svg{
-  width:29px!important;height:29px!important;
-  display:block!important;fill:none!important;
-  stroke:#a88c7d!important;stroke-width:1.65!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
-}
+
 
 /* 机器严格位于屏幕中心，不再向下偏移。 */
 #machinePage .machine{top:0!important;transform:none!important}
@@ -755,7 +633,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 
 /* 图标：彻底关闭旧伪元素，避免遮住 SVG。 */
-#openPool .list-icon,
+
 #navShelf .list-icon{
   position:relative!important;
   display:grid!important;
@@ -765,15 +643,10 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   overflow:visible!important;
   background:none!important;
 }
-#openPool .list-icon:before,#openPool .list-icon:after,
 #navShelf .list-icon:before,#navShelf .list-icon:after{
   content:none!important;display:none!important;
 }
-#openPool .list-icon svg{
-  display:block!important;width:27px!important;height:27px!important;
-  fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
-}
+
 #navShelf .list-icon svg{
   display:block!important;width:34px!important;height:30px!important;
   fill:none!important;stroke:#a88c7d!important;stroke-width:1.7!important;
@@ -852,26 +725,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 
 
-/* 清单删除键：默认隐藏，鼠标经过卡片时才出现。 */
-.pool-card .pool-delete{
-  display:grid;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-}
-.pool-card:hover .pool-delete{
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-}
-.pool-card .pool-delete:hover{opacity:1;visibility:visible;}
 
-.pool-card .pool-delete,
-.pool-card .pool-delete:hover,
-.pool-card .pool-delete:focus {
-  background: transparent;
-  box-shadow: none;
-}
 
 
 
@@ -893,7 +747,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 /* 快捷入口：两个按钮统一外观 */
 
-.quick-dock > button#openPool,
 .quick-dock > button#navShelf {
   appearance: none !important;
   -webkit-appearance: none !important;
@@ -926,7 +779,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 }
 
 /* 两个按钮统一悬停颜色 */
-.quick-dock > button#openPool:hover,
 .quick-dock > button#navShelf:hover {
   transform: translateY(-2px) !important;
 }
@@ -952,11 +804,6 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   pointer-events: none !important;
 }
 
-/* 清单图标 */
-#openPool .list-icon,
-#openPool .list-icon svg {
-  pointer-events: none !important;
-}
 
 
 
@@ -1178,7 +1025,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 /* 扭蛋内容文字 */
 #paperModal .paper h2 {
   display: block;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   box-sizing: border-box;
 
   width: max-content;
@@ -1640,7 +1487,7 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 <div class="app">
 <div class="quick-dock" aria-label="快捷入口">
-<button id="openPool" aria-label="查看扭蛋清单" title="扭蛋清单"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 5.5h16a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2Z"/><path d="m10 12 1.5 1.5L14 10.5M16.5 12h6M10 20l1.5 1.5 2.5-3M16.5 20h6"/></svg></span></button>
+<!-- <button id="openPool" aria-label="查看扭蛋清单" title="扭蛋清单"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 5.5h16a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2Z"/><path d="m10 12 1.5 1.5L14 10.5M16.5 12h6M10 20l1.5 1.5 2.5-3M16.5 20h6"/></svg></span></button> -->
 <button id="navShelf" aria-label="打开收藏册" title="收藏册"><span class="shelf-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path d="M10 5.5h12a2 2 0 0 1 2 2v19l-8-4.8-8 4.8v-19a2 2 0 0 1 2-2Z"/><path d="m16 10.2 1.55 3.15 3.48.5-2.52 2.45.6 3.46L16 18.13l-3.11 1.63.6-3.46-2.52-2.45 3.48-.5L16 10.2Z"/></svg></span></button>
 
 </div>
@@ -1666,8 +1513,8 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 
 </div>
 <div class="modal" id="paperModal" role="dialog" aria-modal="true"><div class="paper"><h2 id="paperText"></h2><div class="paper-actions"><button id="returnIdea" aria-label="放回" title="放回">↶</button></div></div></div>
-<div class="shelf-backdrop" id="shelfBackdrop"><section class="shelf-pop" role="dialog" aria-modal="true" aria-label="收藏册"><div class="shelf-pop-head"><div><h2>收藏册</h2></div><button id="closeShelf" aria-label="关闭">×</button></div><div class="shelf-spread" id="shelfGrid"></div><div class="book-nav" id="shelfNav"><button id="shelfPrev" aria-label="上一页" title="上一页">‹</button><span class="book-page-number" id="shelfPageNumber">1 / 1</span><button id="shelfNext" aria-label="下一页" title="下一页">›</button></div></section></div>
-<div class="drawer-backdrop" id="drawerBackdrop"><aside class="drawer"><div class="drawer-head"><div><h2>扭蛋清单</h2><small><span id="drawerCount">0</span></small></div><button class="drawer-close" id="closeDrawer">×</button></div><div class="pool-summary"><div class="pool-list" id="poolList"></div><div class="pool-nav" id="poolNav"><button id="poolPrev" aria-label="上一页" title="上一页">‹</button><span class="pool-dots" id="poolDots"></span><button id="poolNext" aria-label="下一页" title="下一页">›</button></div></div></aside></div>
+<div class="shelf-backdrop" id="shelfBackdrop"><section class="shelf-pop" role="dialog" aria-modal="true" aria-label="收藏册"><div class="shelf-pop-head"><div><h2>收藏册</h2></div></div><div class="shelf-spread" id="shelfGrid"></div><div class="book-nav" id="shelfNav"><button id="shelfPrev" aria-label="上一页" title="上一页">‹</button><span class="book-page-number" id="shelfPageNumber">1 / 1</span><button id="shelfNext" aria-label="下一页" title="下一页">›</button></div></section></div>
+
 <div class="add-backdrop" id="addBackdrop"><section class="add-pop" role="dialog" aria-modal="true" aria-label="添加扭蛋"><div class="add-entry"><textarea id="ideaInput" rows="5" aria-label="写下一条灵感" placeholder=""></textarea><button id="addIdeas" aria-label="放进扭蛋" title="放进扭蛋">＋</button></div></section></div>
 <script>
 
@@ -1706,7 +1553,6 @@ let current = null;
 let lastDrawn = null;
 let spinLock = false;
 let shelfSpread = 0;
-let poolPage = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -1785,7 +1631,10 @@ function renderCapsules() {
   }
 }
 function makePageDots(targetId,total,currentPage){const target=$(targetId);target.innerHTML="";for(let i=0;i<total;i++){const dot=document.createElement("i");dot.className=i===currentPage?"active":"";target.append(dot)}}
-function renderDrawer(){const stock=ideas.filter(x=>x.available!==false);$("drawerCount").textContent=stock.length;const pageSize=8,total=Math.max(1,Math.ceil(stock.length/pageSize));poolPage=Math.min(poolPage,total-1);const items=stock.slice(poolPage*pageSize,(poolPage+1)*pageSize);const target=$("poolList");target.innerHTML="";if(!items.length){target.innerHTML='<div class="pool-empty-art" aria-hidden="true">✧</div>'}items.forEach(item=>{const card=document.createElement("article");card.className="pool-card";const title=document.createElement("span");title.textContent=item.text;const del=document.createElement("button");del.className="pool-delete";del.type="button";del.textContent="×";del.setAttribute("aria-label","删除这颗扭蛋");del.title="删除";del.onclick=e=>{e.stopPropagation();deleteIdea(item.id)};card.append(title,del);card.tabIndex=0;card.setAttribute("role","button");card.onclick=()=>{current=item;openPaper()};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();current=item;openPaper()}};target.append(card)});$("poolNav").style.display="flex";$("poolNav").style.visibility=total>1?"visible":"hidden";makePageDots("poolDots",total,poolPage);$("poolPrev").disabled=poolPage===0;$("poolNext").disabled=poolPage>=total-1}
+
+
+
+
 function renderShelf(){
  const list=ideas.filter(x=>x.available===false).sort((a,b)=>(Number(a.drawOrder)||0)-(Number(b.drawOrder)||0));
  const root=$("shelfGrid");root.innerHTML="";
@@ -1862,9 +1711,33 @@ function renderShelf(){
  $("shelfNext").disabled=shelfSpread>=total-1;
 }
 
-function renderAll(){renderCapsules();renderDrawer();renderShelf()}
-function openPaper(){if(!current)return;$("paperText").textContent=current.text;$("returnIdea").style.display=current.available===false?"inline-flex":"none";$("paperModal").classList.add("show")}
-function closePaper(){$("paperModal").classList.remove("show")}function openRefill(){poolPage=0;renderDrawer();$("drawerBackdrop").classList.add("show")}function closeRefill(){$("drawerBackdrop").classList.remove("show")}function openAdd(){$("addBackdrop").classList.add("show");setTimeout(()=>$ ("ideaInput").focus(),100)}function closeAdd(){$("addBackdrop").classList.remove("show")}
+function renderAll() {
+  renderCapsules();
+  renderShelf()
+}
+
+function openPaper() {
+  if(!current)return;
+  $("paperText").textContent=current.text;
+  $("returnIdea").style.display="inline-flex";
+
+  if (current.available === false) {
+    $("returnIdea").textContent = "↶";
+    $("returnIdea").title = "放回";
+    $("returnIdea").setAttribute("aria-label", "放回");
+  } else {
+    $("returnIdea").textContent = "⇧";
+    $("returnIdea").title = "取出";
+    $("returnIdea").setAttribute("aria-label", "取出");
+  }
+  $("paperModal").classList.add("show")
+}
+
+function closePaper(){$("paperModal").classList.remove("show")}
+
+function openAdd(){$("addBackdrop").classList.add("show");setTimeout(()=>$ ("ideaInput").focus(),100)}
+
+function closeAdd(){$("addBackdrop").classList.remove("show")}
 
 
 function dropCapsule(item) {
@@ -1919,7 +1792,6 @@ function spin() {
   const stock = ideas.filter(x => x.available !== false);
 
   if (!stock.length) {
-    openRefill();
     return;
   }
 
@@ -1934,20 +1806,19 @@ function spin() {
 
   const item = stock[Math.floor(Math.random() * stock.length)];
 
-  item.available = false;
-  item.drawOrder = Math.max(
-    0,
-    ...ideas.map(x => Number(x.drawOrder) || 0)
-  ) + 1;
+  // item.available = false;
+  // item.drawOrder = Math.max(
+  //   0,
+  //   ...ideas.map(x => Number(x.drawOrder) || 0)
+  // ) + 1;
 
   current = item;
   lastDrawn = item;
 
-  persist();
+  // persist();
 
   dropCapsule(item);
-  renderCapsules();
-  renderDrawer();
+  renderAll();
 
   setTimeout(() => {
     spinLock = false;
@@ -1957,7 +1828,10 @@ function spin() {
 
 
 
-$("openPool").onclick=openRefill;$("addBackdrop").onclick=e=>{if(e.target===$("addBackdrop"))closeAdd()};$("knob").onclick=spin;$("openDrawer").onclick=openAdd;$("closeDrawer").onclick=closeRefill;$("drawerBackdrop").onclick=e=>{if(e.target===$("drawerBackdrop"))closeRefill()};
+$("addBackdrop").onclick=e=>{if(e.target===$("addBackdrop"))closeAdd()};
+$("knob").onclick=spin;
+$("openDrawer").onclick=openAdd;
+
 
 
 function addOneIdea() {
@@ -1987,14 +1861,38 @@ function addOneIdea() {
 
 
 
-$("addIdeas").onclick=addOneIdea;$("ideaInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();addOneIdea()}});
-$("poolPrev").onclick=()=>{poolPage=Math.max(0,poolPage-1);renderDrawer()};$("poolNext").onclick=()=>{poolPage++;renderDrawer()};$("shelfPrev").onclick=()=>{shelfSpread=Math.max(0,shelfSpread-1);renderShelf()};$("shelfNext").onclick=()=>{shelfSpread++;renderShelf()};
+$("addIdeas").onclick=addOneIdea;
+$("ideaInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();addOneIdea()}});
+
+$("shelfPrev").onclick=()=>{shelfSpread=Math.max(0,shelfSpread-1);renderShelf()};
+$("shelfNext").onclick=()=>{shelfSpread++;renderShelf()};
 
 
-$("returnIdea").onclick=()=>{if(!current)return;const item=ideas.find(x=>x.id===current.id);if(item){item.available=true;current=item;persist();renderAll();closePaper()}};$("paperModal").onclick=e=>{if(e.target===$("paperModal"))closePaper()};
+$("returnIdea").onclick = () => {
+  if(!current) return;
+  const item = ideas.find( x=>x.id===current.id );
+  if (!item)  return;
+
+  if (item.available) {
+    item.available = false;
+    item.drawOrder = Math.max(
+      0,
+      ...ideas.map(x => Number(x.drawOrder) || 0)
+    ) + 1;
+  }  
+  else {
+    item.available=true;
+    delete item.drawOrder;
+  }
+  current=item;
+  persist();
+  renderAll();
+  closePaper();
+};
+
+$("paperModal").onclick=e=>{if(e.target===$("paperModal"))closePaper()};
 
 $("navShelf").onclick=()=>showPage("shelf");
-$("closeShelf").onclick=()=>showPage("machine");
 $("shelfBackdrop").onclick=e=>{if(e.target===$("shelfBackdrop"))showPage("machine")};
 
 
