@@ -170,52 +170,6 @@ html,body{height:100%;overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollba
 .shelf-delete:hover{opacity:1;color:#b45e6d}
 
 
-/* 重新设计：收藏册是左右摊开的两页；每页 4×4 小卡片 */
-
-.shelf-cell{position:relative;aspect-ratio:1/1;min-width:0;min-height:0;border:1px solid #eadfd2;border-radius:5px 9px 7px 5px;background:linear-gradient(145deg,#fffefa,#faf4eb);box-shadow:0 2px 5px #6f5b4610;overflow:hidden}
-.shelf-cell.filled{display:flex;align-items:center;justify-content:center;padding:8px;cursor:pointer;transition:transform .16s,box-shadow .16s}
-.shelf-cell.filled:hover{transform:translateY(-2px);box-shadow:0 5px 12px #6f5b461b}
-.shelf-cell>span{display:-webkit-box;width:100%;max-height:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:500 12px/1.5 Georgia,"Songti SC",serif;color:#596477;-webkit-line-clamp:5;-webkit-box-orient:vertical}
-.shelf-delete{position:absolute;right:3px;top:2px;width:17px;height:17px;border:0;border-radius:50%;background:#f4ece3;color:#a99485;font:14px/17px Arial,sans-serif;opacity:0;transition:opacity .15s}
-.shelf-cell.filled:hover .shelf-delete,.shelf-delete:focus{opacity:1}
-.book-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0}
-.book-nav button{width:28px;height:28px;border:1px solid #e5d7c8;border-radius:50%;background:#fffaf3;color:#9b8171;font:24px/20px Georgia,serif;display:grid;place-items:center;padding:0}
-.book-dots{display:flex;align-items:center;gap:6px}
-.book-dots i{width:5px;height:5px;border-radius:50%;background:#d8c8b8}
-.book-dots i.active{background:#bd7b7b;transform:scale(1.35)}
-
-
-
-
-
-
-
-
-
-/* 收藏册作为摆在机器旁边的一本实体小书 */
-.book-display{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px auto 0;padding:5px 12px 8px;border:0;background:transparent;color:#8c7469;}
-.book-cover{position:relative;display:block;width:72px;height:88px;border:2px solid #b98568;border-radius:5px 9px 9px 5px;background:linear-gradient(125deg,#e9b9a0 0,#cf8e7c 55%,#b96e69 100%);box-shadow:4px 5px 0 #9e655e,7px 9px 13px #6c51402b,inset 4px 0 0 #f6d6bd,inset 0 0 0 4px #ffffff30;transform:rotate(-4deg);transition:transform .2s,filter .2s;}
-.book-cover:before{content:"";position:absolute;left:10px;right:9px;top:11px;bottom:11px;border:1px solid #f7dfc9a8;border-radius:3px;}
-.book-cover:after{content:"✧";position:absolute;left:0;right:0;top:29px;text-align:center;color:#fff0d8;font:27px Georgia,serif;text-shadow:0 2px 4px #8f575055;}
-.book-cover i{position:absolute;left:8px;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#9e625b,#f2c8aa,#b9786c);border-radius:3px 0 0 3px;}
-.book-cover b{position:absolute;left:18px;right:16px;bottom:20px;border-top:1px solid #f7dfc9a8;}
-.book-caption{font:500 12px/1 Georgia,"Songti SC",serif;letter-spacing:3px;color:#9d7d70;}
-.book-display:hover .book-cover{transform:rotate(0) translateY(-4px);filter:brightness(1.05);}
-.book-display:focus-visible{outline:2px solid #c88b7e;outline-offset:4px;border-radius:10px;}
-
-
-
-
-/* 收藏册实体书入口：放在机器旁，不受隐藏侧栏影响 */
-.stage{position:relative;}
-.book-display{position:absolute;z-index:12;right:20px;top:52%;transform:translateY(-50%);display:flex!important;flex-direction:column;align-items:center;gap:10px;width:116px;min-height:142px;margin:0;padding:10px 12px 12px;border:0;background:transparent;color:#8c7469;cursor:pointer;}
-.book-cover{width:82px;height:104px;border:2px solid #a96f60;border-radius:6px 12px 12px 6px;background:linear-gradient(125deg,#f0c7a7 0%,#d99880 48%,#b96e69 100%);box-shadow:4px 5px 0 #985b57,8px 12px 20px #6c514033,inset 5px 0 0 #f7ddc4,inset 0 0 0 4px #ffffff38;transform:rotate(-5deg);transition:transform .2s,filter .2s;}
-.book-cover:before{left:11px;right:10px;top:12px;bottom:12px;border:1px solid #f9e5cebd;border-radius:3px;}
-.book-cover:after{top:33px;font-size:32px;}
-.book-cover i{left:8px;width:6px;}
-.book-cover b{left:20px;right:18px;bottom:23px;}
-.book-caption{font-size:13px;letter-spacing:4px;color:#9d756b;}
-.book-display:hover .book-cover{transform:rotate(0) translateY(-5px);filter:brightness(1.06);}
 
 
 
@@ -1325,19 +1279,18 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
 .shelf-cell.filled.collectible-card {
   position: relative;
   display: flex;
-  flex: 0 0 54px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: flex-start;
   box-sizing: border-box;
 
   width: 100%;
   min-width: 0;
-  height: 54px;
-  min-height: 54px;
-  max-height: 54px;
+  height: auto;
+  max-height: none;
 
   margin: 0;
-  padding: 0 38px 0 25px;
+  padding: 15px 38px 15px 25px;
 
   overflow: hidden;
 
@@ -1389,13 +1342,13 @@ shelf-delete{opacity:1!important;visibility:visible!important;pointer-events:aut
   padding: 0;
 
   color: #625b56;
-  font: 500 13px/1.4 Georgia, "Songti SC", serif;
+  font: 500 13px/1.8 Georgia, "Songti SC", serif;
 
   text-align: left;
-  white-space: nowrap;
+  white-space: pre-wrap;
   overflow: hidden;
-  overflow-wrap: normal;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
 }
 
 /* 悬停效果 */
