@@ -841,6 +841,404 @@ button {
 }
 
 </style>
+
+
+
+
+
+<!-- =========================
+     私人书架 CSS
+========================= -->
+<style>
+
+
+/* 三栏布局：公告板始终位于页面中心 */
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 900px minmax(150px, 1fr);
+  align-items: start;
+  width: 100%;
+  margin: 0;
+}
+
+
+.bookcase {
+  position: fixed;
+  top: 30px;
+  left: 16px;
+  z-index: 100;
+  width: 232px;
+  height: calc(100vh - 56px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.bookshelf {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-height: 100%;
+  padding: 14px 4px 14px;
+}
+
+.book-shelf-row {
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  justify-content: center;
+  align-items: end;
+  gap: 7px;
+  width: 100%;
+  min-height: 116px;
+  border-bottom: 7px solid #44382c;
+  box-shadow: 0 4px 5px rgba(0,0,0,.25);
+}
+
+.book-spine,
+.book-add-button {
+  position: relative;
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 128px;
+  min-height: 128px;
+  /* padding: 8px 4px 0; */
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  color: #eee5d6;
+  font-family: "ZhaoHuaTypewriter", "Songti SC", serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 0 3px rgba(255,255,255,.15),
+    inset -3px 0 6px rgba(0,0,0,.35),
+    2px 2px 4px rgba(0,0,0,.2);
+  transition: transform .2s, filter .2s;
+}
+
+.book-spine::before,
+.book-spine::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 1px;
+  background: rgba(255,255,255,.25);
+}
+
+.book-spine::before {
+  top: 5px;
+}
+
+.book-spine::after {
+  bottom: 5px;
+}
+
+.book-spine:hover,
+.book-add-button:hover {
+  transform: translateY(-4px);
+  filter: brightness(1.15);
+}
+
+.book-spine.selected {
+  transform: translateY(-5px);
+  filter: brightness(1.2);
+}
+
+.book-spine.b1 { background: #28313e; color: #dde0dc; }
+.book-spine.b2 { background: #657d91; color: #dde0dc; }
+.book-spine.b3 { background: #a0a7b0; color: #515358; }
+.book-spine.b4 { background: #756b83; color: #dde0dc; }
+.book-spine.b5 { background: #dde0dc; color: #28313e; }
+
+
+.book-add-button {
+  border: 1px dashed #75634f;
+  background: transparent;
+  color: #b9a58b;
+  font-size: 15px;
+  box-shadow: none;
+}
+
+.book-add-button:hover {
+  color: #e5d3b6;
+  border-color: #b99a70;
+  background: rgba(255,255,255,.04);
+}
+
+
+/* 中间公告板固定 900px */
+.board-layout > .physical-board {
+  grid-column: 2;
+  width: 900px;
+  max-width: 900px;
+  margin: 0;
+}
+
+/* 右栏留白 */
+.board-layout::after {
+  content: "";
+  grid-column: 3;
+}
+
+
+
+
+/* =========================
+   2. 阅读器
+========================= */
+
+
+/* 书本窗口 */
+.book-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background: rgba(0, 0, 0, .82);
+}
+
+/* 确保隐藏状态有效 */
+.book-overlay[hidden] {
+  display: none !important;
+}
+
+
+.book-reader {
+  position: relative;
+  width: 650px;
+  height: min(760px, 82vh);
+  min-height: 420px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.book-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e9dfca;
+}
+
+
+
+.book-cover,
+.book-intro,
+.book-content-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #493d30;
+  background: #e9dfca;
+}
+
+.book-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px;
+}
+
+.cover-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.cover-title {
+  width: 85%;
+  padding: 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #59432e;
+  font-family: "ZhaoHuaTypewriter", "Songti SC", serif;
+  font-size: 29px;
+  line-height: 1.6;
+  text-align: center;
+  letter-spacing: 5px;
+}
+
+.book-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 45px 58px 55px;
+}
+
+.intro-image {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  max-width: 90%;
+  max-height: 320px;
+  margin: 0 auto 28px;
+  object-fit: contain;
+}
+
+#bookIntroText {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #493d30;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  line-height: 2.1;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+
+.book-content-page {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 58px 55px;
+}
+
+.book-paper-content {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #493d30;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  line-height: 2.05;
+  letter-spacing: 1px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.book-page-status {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  z-index: 11;
+  color: #8c7658;
+  font: 12px Georgia, serif;
+  text-align: center;
+}
+
+
+
+.book-corner {
+  position: absolute;
+  z-index: 10;
+  bottom: 0;
+  width: 95px;
+  height: 95px;
+  cursor: pointer;
+}
+
+.book-corner-left {
+  left: 0;
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+.book-corner-right {
+  right: 0;
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+
+
+.book-reader-tools {
+  position: absolute;
+  right: -8px;
+  bottom: -62px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-reader-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  /* border: 1px solid rgba(220,190,145,.35); */
+  /* border-radius: 2px; */
+  /* background: #3b2b20; */
+  color: #e5d3b6;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.book-reader-tools button:hover {
+  color: #60452e;
+}
+
+#bookDeletePage {
+  color: #d8a49a;
+}
+
+#bookDeleteBook {
+  color: #d88d83;
+}
+
+#bookDeleteBook:hover {
+  color: #ffaaa0;
+}
+
+
+#bookConfirmEdit {
+  background: #735537;
+  color: #fff0d6;
+}
+
+#bookChooseImage {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border: 1px solid rgba(125,96,62,.4);
+  background: transparent;
+  color: #8b7252;
+  cursor: pointer;
+}
+
+
+
+
+</style>
+
+
+
+
+
 </head>
 
 <body>
@@ -853,6 +1251,45 @@ button {
 >⌂</a>
 
 
+<div class="board-layout">
+<!-- =========================
+     书架
+========================= -->
+<div class="bookcase">
+  <div class="bookshelf" id="bookshelf">
+  <button
+    class="book-add-button"
+    id="bookAddBook"
+    type="button"
+  >＋</button>
+</div>
+  <!-- <div class="bookshelf">
+    <button class="book-spine b1" data-book="0">
+      雨夜渡口志异
+    </button>
+
+    <button class="book-spine b2" data-book="1">
+      第七号当铺残卷
+    </button>
+
+    <button class="book-spine b3" data-book="2">
+      失眠者观察手记
+    </button>
+
+    <button class="book-spine b4" data-book="3">
+      旧日回声集
+    </button>
+
+    <button class="book-spine b5" data-book="4">
+      雾夜行舟录
+    </button>
+  </div> -->
+</div>
+
+
+<!-- =========================
+     公告板
+========================= -->
 <div class="physical-board">
 
   <div class="nail tl"></div>
@@ -882,6 +1319,80 @@ button {
   <div class="pagination" id="pagination"></div>
 
 </div>
+
+
+<div class="board-layout-right"></div>
+
+</div>
+
+
+<!-- =========================
+     书本
+========================= -->
+
+<div class="book-overlay" id="bookOverlay" hidden>
+  <div class="book-reader">
+
+    
+<div class="book-page" id="bookPage">
+
+  <section class="book-cover" id="bookCover">
+    <div class="cover-frame">
+      <input
+        id="bookTitleInput"
+        class="cover-title"
+        value=""
+        readonly
+      >
+    </div>
+  </section>
+
+  <section class="book-intro" id="bookIntro" hidden>
+    <img id="bookIntroImage" class="intro-image" hidden>
+    <button id="bookChooseImage" type="button" hidden>
+      选择头图
+    </button>
+    <textarea
+      id="bookIntroText"
+      readonly
+      spellcheck="false"
+    ></textarea>
+  </section>
+
+  <section class="book-content-page" id="bookContentPage" hidden>
+    <textarea
+      class="book-paper-content"
+      id="bookPageText"
+      spellcheck="false"
+      readonly
+    ></textarea>
+  </section>
+
+  <div class="book-corner book-corner-left" id="bookPrevPage" title="上一页"></div>
+  <div class="book-corner book-corner-right" id="bookNextPage" title="下一页"></div>
+
+  <div class="book-page-status" id="bookPageStatus"></div>
+</div>
+
+
+    <div class="book-reader-tools">
+        <button id="bookDeleteBook" type="button" title="删除整本书">⌫</button>
+      <button id="bookDeletePage" type="button" title="删除空白页" hidden>×</button>
+      <button id="bookAddPage" type="button" title="增加下一页">＋</button>
+      <button id="bookEditPage" type="button" title="编辑">✎</button>
+      <button id="bookConfirmEdit" type="button" title="保存" hidden>✓</button>
+    </div>
+
+    <input type="file" id="bookIntroImageInput" accept="image/*" hidden>
+  </div>
+</div>
+
+
+
+
+
+
+
 
 <!-- 编辑窗口 -->
 
@@ -1928,6 +2439,727 @@ init();
 
 })();
 </script>
+
+
+
+
+<!-- =========================
+     私人书架 JavaScript
+========================= -->
+
+
+<script>
+
+
+(() => {
+  "use strict";
+
+  const BOOKS_DIR = "devils-tavern/books";
+  const BOOK_DATA_DIR = `${BOOKS_DIR}/book-data`;
+  const IMAGE_DIR = `${BOOKS_DIR}/images`;
+  const INDEX_PATH = `${BOOKS_DIR}/index.json`;
+
+  const $ = id => document.getElementById(id);
+
+  const bookshelf = $("bookshelf");
+  const addBookButton = $("bookAddBook");
+
+  const overlay = $("bookOverlay");
+  const cover = $("bookCover");
+  const intro = $("bookIntro");
+  const contentPage = $("bookContentPage");
+
+  const titleInput = $("bookTitleInput");
+  const introText = $("bookIntroText");
+  const introImage = $("bookIntroImage");
+  const introImageInput = $("bookIntroImageInput");
+  const chooseImageButton = $("bookChooseImage");
+
+  const textarea = $("bookPageText");
+  const pageStatus = $("bookPageStatus");
+  const prevButton = $("bookPrevPage");
+  const nextButton = $("bookNextPage");
+  const addPageButton = $("bookAddPage");
+  const deletePageButton = $("bookDeletePage");
+  const deleteBookButton = $("bookDeleteBook");
+  const editButton = $("bookEditPage");
+  const confirmButton = $("bookConfirmEdit");
+
+  let bookIds = [];
+  let books = new Map();
+  let currentBookId = null;
+  let currentPage = -2;
+  let editing = false;
+  let composing = false;
+
+  function makeId(prefix) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+
+  function makeBook(id, title = "") {
+    return {
+      id,
+      title,
+      intro: {
+        text: "",
+        image: ""
+      },
+      pages: [
+        {
+          id: makeId("page"),
+          text: ""
+        }
+      ]
+    };
+  }
+
+  function getBookPath(id) {
+    return `${BOOK_DATA_DIR}/${id}.json`;
+  }
+
+  function getCurrentBook() {
+    return books.get(currentBookId);
+  }
+
+  async function saveIndex() {
+    if (!window.electronAPI) return;
+
+    await window.electronAPI.writeDataFile(
+      INDEX_PATH,
+      JSON.stringify({ bookIds }, null, 2)
+    );
+  }
+
+  async function saveBook(id = currentBookId) {
+    if (!window.electronAPI || !id) return;
+
+    const book = books.get(id);
+    if (!book) return;
+
+    await window.electronAPI.writeDataFile(
+      getBookPath(id),
+      JSON.stringify(book, null, 2)
+    );
+  }
+
+  async function loadBooks() {
+    if (!window.electronAPI) {
+      console.warn("书架需要在 Electron 程序中运行。");
+      return;
+    }
+
+    await window.electronAPI.createDataDirectory("devils-tavern");
+    await window.electronAPI.createDataDirectory(BOOKS_DIR);
+    await window.electronAPI.createDataDirectory(BOOK_DATA_DIR);
+    await window.electronAPI.createDataDirectory(IMAGE_DIR);
+
+    try {
+      const raw = await window.electronAPI.readDataFile(INDEX_PATH);
+      const data = JSON.parse(raw || "{}");
+
+      bookIds = Array.isArray(data.bookIds)
+        ? data.bookIds
+        : [];
+    } catch {
+      bookIds = [];
+      await saveIndex();
+    }
+
+    books.clear();
+
+    for (const id of bookIds) {
+      try {
+        const raw = await window.electronAPI.readDataFile(
+          getBookPath(id)
+        );
+
+        const book = JSON.parse(raw);
+
+        if (
+          !book ||
+          book.id !== id ||
+          !Array.isArray(book.pages)
+        ) {
+          throw new Error(`书本数据格式错误：${id}`);
+        }
+
+        book.intro ??= { text: "", image: "" };
+        book.intro.text ??= "";
+        book.intro.image ??= "";
+
+        books.set(id, book);
+      } catch (error) {
+        console.error("读取书本失败：", id, error);
+      }
+    }
+
+    // 删除索引中不存在的书本记录。
+    bookIds = bookIds.filter(id => books.has(id));
+
+    await saveIndex();
+    renderBookshelf();
+  }
+
+
+  function renderBookshelf() {
+    bookshelf.innerHTML = "";
+
+    const items = bookIds
+      .map((id, index) => {
+        const book = books.get(id);
+        if (!book) return null;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = `book-spine b${index % 5 + 1}`;
+        button.dataset.bookId = id;
+        button.textContent = book.title;
+
+        if (id === currentBookId) {
+          button.classList.add("selected");
+        }
+
+        return button;
+      })
+      .filter(Boolean);
+
+    items.push(addBookButton);
+
+    for (let i = 0; i < items.length; i += 5) {
+      const row = document.createElement("div");
+      row.className = "book-shelf-row";
+
+      items.slice(i, i + 5).forEach(item => {
+        row.appendChild(item);
+      });
+
+      bookshelf.appendChild(row);
+    }
+  }
+
+  
+  async function createBook() {
+    const id = makeId("book");
+    const book = makeBook(id, "");
+
+    books.set(id, book);
+    bookIds.push(id);
+
+    try {
+      await saveBook(id);
+      await saveIndex();
+
+      renderBookshelf();
+      openBook(id);
+
+      // 新书打开后，直接进入封面编辑状态。
+      editing = true;
+      await renderPage();
+      titleInput.focus();
+      titleInput.select();
+
+    } catch (error) {
+      books.delete(id);
+      bookIds = bookIds.filter(item => item !== id);
+
+      console.error("创建书本失败：", error);
+      alert("创建书本失败。");
+    }
+  }
+
+
+  async function deleteCurrentBook() {
+    const book = getCurrentBook();
+    if (!book) return;
+
+    const title = book.title || "未命名";
+
+    if (!confirm(`确定删除《${title}》吗？此操作无法恢复。`)) {
+      return;
+    }
+
+    const id = currentBookId;
+    const imagePath = book.intro?.image;
+
+    try {
+      // 先更新书架索引。
+      bookIds = bookIds.filter(bookId => bookId !== id);
+      books.delete(id);
+
+      await saveIndex();
+
+      // 删除书本 JSON。
+      if (window.electronAPI?.deleteDataFile) {
+        await window.electronAPI.deleteDataFile(getBookPath(id));
+
+        // 删除这本书的头图。
+        if (imagePath) {
+          try {
+            await window.electronAPI.deleteDataFile(imagePath);
+          } catch (error) {
+            console.warn("删除头图失败：", error);
+          }
+        }
+      }
+
+      currentBookId = null;
+      currentPage = -2;
+      editing = false;
+
+      overlay.hidden = true;
+      renderBookshelf();
+
+    } catch (error) {
+      console.error("删除书本失败：", error);
+      alert("删除失败。请检查本地文件权限。");
+    }
+  }
+
+  deleteBookButton.addEventListener("click", deleteCurrentBook);
+
+  async function showIntroImage() {
+    const book = getCurrentBook();
+    const path = book?.intro?.image;
+
+    if (!path || !window.electronAPI?.readDataURL) {
+      introImage.hidden = true;
+      introImage.removeAttribute("src");
+      return;
+    }
+
+    try {
+      introImage.src = await window.electronAPI.readDataURL(path);
+      introImage.hidden = false;
+    } catch (error) {
+      introImage.hidden = true;
+      introImage.removeAttribute("src");
+      console.warn("读取扉页头图失败：", error);
+    }
+  }
+
+  function updateButtons() {
+    const book = getCurrentBook();
+    if (!book) return;
+
+    const lastPage = book.pages.length - 1;
+
+    prevButton.style.pointerEvents =
+      currentPage <= -2 ? "none" : "auto";
+
+    nextButton.style.pointerEvents =
+      currentPage >= lastPage ? "none" : "auto";
+
+    deletePageButton.hidden =
+      currentPage < 0 ||
+      book.pages.length <= 1 ||
+      book.pages[currentPage]?.text !== "";
+
+    addPageButton.hidden = currentPage < 0;
+    editButton.hidden = editing;
+    confirmButton.hidden = !editing;
+
+    deleteBookButton.hidden = currentPage !== -2;
+
+    pageStatus.textContent =
+      currentPage === -1
+        ? "扉页"
+        : currentPage >= 0
+          ? `${currentPage + 1}/${book.pages.length}`
+          : "";
+  }
+
+  async function renderPage() {
+    const book = getCurrentBook();
+    if (!book) return;
+
+    cover.hidden = currentPage !== -2;
+    intro.hidden = currentPage !== -1;
+    contentPage.hidden = currentPage < 0;
+
+    titleInput.value = book.title;
+    introText.value = book.intro.text;
+
+    titleInput.toggleAttribute(
+      "readonly",
+      !(editing && currentPage === -2)
+    );
+
+    introText.toggleAttribute(
+      "readonly",
+      !(editing && currentPage === -1)
+    );
+
+    if (currentPage === -1) {
+      await showIntroImage();
+      chooseImageButton.hidden = !editing;
+    }
+
+    if (currentPage >= 0) {
+      textarea.value = book.pages[currentPage]?.text ?? "";
+      textarea.readOnly = !editing;
+    }
+
+    updateButtons();
+  }
+
+  function openBook(id) {
+    if (!books.has(id)) return;
+
+    currentBookId = id;
+    currentPage = -2;
+    editing = false;
+    composing = false;
+
+    renderPage();
+    overlay.hidden = false;
+    renderBookshelf();
+  }
+
+  async function closeBook() {
+    if (editing) {
+      await saveCurrent();
+    }
+
+    editing = false;
+    overlay.hidden = true;
+    currentBookId = null;
+    currentPage = -2;
+
+    renderBookshelf();
+  }
+
+  async function saveCurrent() {
+    const book = getCurrentBook();
+    if (!book) return;
+
+    if (currentPage === -2) {
+      book.title = titleInput.value.trim() || "未命名";
+    } else if (currentPage === -1) {
+      book.intro.text = introText.value;
+    } else if (currentPage >= 0) {
+      book.pages[currentPage].text = textarea.value;
+    }
+
+    try {
+      await saveBook();
+      renderBookshelf();
+    } catch (error) {
+      console.error("保存书本失败：", error);
+      alert("保存失败。请检查酒馆数据目录。");
+    }
+  }
+
+  function fitsPage(value) {
+    const test = document.createElement("textarea");
+    const style = getComputedStyle(textarea);
+
+    Object.assign(test.style, {
+      position: "fixed",
+      left: "-10000px",
+      top: "0",
+      width: textarea.clientWidth + "px",
+      height: textarea.clientHeight + "px",
+      padding: style.padding,
+      border: style.border,
+      boxSizing: style.boxSizing,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing,
+      whiteSpace: "pre-wrap",
+      overflowWrap: "break-word",
+      wordBreak: "break-word",
+      overflow: "hidden",
+      visibility: "hidden"
+    });
+
+    document.body.appendChild(test);
+    test.value = value;
+
+    const fits = test.scrollHeight <= test.clientHeight + 1;
+    test.remove();
+
+    return fits;
+  }
+
+  function getFittingText(inserted, before, after) {
+    const chars = Array.from(inserted);
+    let low = 0;
+    let high = chars.length;
+
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      const candidate =
+        before + chars.slice(0, middle).join("") + after;
+
+      if (fitsPage(candidate)) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    return chars.slice(0, low).join("");
+  }
+
+  function clampCurrentText() {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const value = textarea.value;
+
+    if (fitsPage(value)) return;
+
+    const fitting = getFittingText(value, "", "");
+    textarea.value = fitting;
+
+    textarea.setSelectionRange(
+      Math.min(start, fitting.length),
+      Math.min(end, fitting.length)
+    );
+  }
+
+  
+  async function startEdit() {
+    editing = true;
+
+    await renderPage();
+
+    chooseImageButton.hidden = currentPage !== -1;
+
+    if (currentPage === -2) {
+      titleInput.removeAttribute("readonly");
+      titleInput.focus();
+      titleInput.select();
+    } else if (currentPage === -1) {
+      introText.removeAttribute("readonly");
+      introText.focus();
+    } else {
+      textarea.removeAttribute("readonly");
+      textarea.focus();
+    }
+  }
+
+  async function finishEdit() {
+    await saveCurrent();
+    editing = false;
+    await renderPage();
+  }
+
+  addBookButton.addEventListener("click", createBook);
+
+  bookshelf.addEventListener("click", event => {
+    const button = event.target.closest(".book-spine");
+    if (!button) return;
+
+    openBook(button.dataset.bookId);
+  });
+
+  prevButton.addEventListener("click", async () => {
+    if (!currentBookId || currentPage <= -2) return;
+
+    if (editing) await finishEdit();
+
+    currentPage--;
+    await renderPage();
+  });
+
+  nextButton.addEventListener("click", async () => {
+    const book = getCurrentBook();
+    if (!book || currentPage >= book.pages.length - 1) return;
+
+    if (editing) await finishEdit();
+
+    currentPage++;
+    await renderPage();
+  });
+
+  addPageButton.addEventListener("click", async () => {
+    const book = getCurrentBook();
+    if (!book || currentPage < 0) return;
+
+    if (editing) await finishEdit();
+
+    const insertAt = currentPage + 1;
+
+    book.pages.splice(insertAt, 0, {
+      id: makeId("page"),
+      text: ""
+    });
+
+    currentPage = insertAt;
+
+    await saveBook();
+    await renderPage();
+  });
+
+  deletePageButton.addEventListener("click", async () => {
+    const book = getCurrentBook();
+
+    if (!book || currentPage < 0) return;
+    if (book.pages.length <= 1) return;
+    if (book.pages[currentPage]?.text !== "") return;
+
+    book.pages.splice(currentPage, 1);
+    currentPage = Math.min(currentPage, book.pages.length - 1);
+
+    editing = false;
+
+    await saveBook();
+    await renderPage();
+  });
+
+  editButton.addEventListener("click", startEdit);
+  confirmButton.addEventListener("click", finishEdit);
+
+  titleInput.addEventListener("input", () => {
+    if (!editing || currentPage !== -2) return;
+
+    const book = getCurrentBook();
+    if (!book) return;
+
+    book.title = titleInput.value;
+    renderBookshelf();
+  });
+
+  introText.addEventListener("input", () => {
+    if (!editing || currentPage !== -1) return;
+
+    const book = getCurrentBook();
+    if (!book) return;
+
+    book.intro.text = introText.value;
+    saveBook();
+  });
+
+  textarea.addEventListener("beforeinput", event => {
+    if (!editing || composing) return;
+    if (event.inputType.startsWith("delete")) return;
+    if (event.inputType === "insertFromPaste") return;
+    if (event.inputType === "insertFromDrop") return;
+    if (typeof event.data !== "string") return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    const candidate =
+      textarea.value.slice(0, start) +
+      event.data +
+      textarea.value.slice(end);
+
+    if (!fitsPage(candidate)) event.preventDefault();
+  });
+
+  textarea.addEventListener("paste", event => {
+    if (!editing) return;
+
+    event.preventDefault();
+
+    const pasted =
+      event.clipboardData?.getData("text/plain") || "";
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    const before = textarea.value.slice(0, start);
+    const after = textarea.value.slice(end);
+
+    const inserted = getFittingText(pasted, before, after);
+
+    textarea.setRangeText(
+      inserted,
+      start,
+      end,
+      "end"
+    );
+
+    saveCurrent();
+  });
+
+  textarea.addEventListener("compositionstart", () => {
+    composing = true;
+  });
+
+  textarea.addEventListener("compositionend", () => {
+    composing = false;
+    clampCurrentText();
+    saveCurrent();
+  });
+
+  textarea.addEventListener("input", () => {
+    if (!editing || composing) return;
+    saveCurrent();
+  });
+
+  chooseImageButton.addEventListener("click", () => {
+    if (editing && currentPage === -1) {
+      introImageInput.click();
+    }
+  });
+
+  introImageInput.addEventListener("change", async () => {
+    const file = introImageInput.files?.[0];
+
+    if (!file || !file.type.startsWith("image/")) return;
+
+    const extension = ({
+      "image/png": "png",
+      "image/jpeg": "jpg",
+      "image/webp": "webp",
+      "image/gif": "gif"
+    })[file.type];
+
+    if (!extension) {
+      alert("图片格式不支持。请使用 PNG、JPG、WEBP 或 GIF。");
+      return;
+    }
+
+    if (!window.electronAPI?.writeDataBinary) {
+      alert("保存头图需要在 Electron 程序中运行。");
+      return;
+    }
+
+    const book = getCurrentBook();
+    if (!book) return;
+
+    const path =
+      `${IMAGE_DIR}/${currentBookId}-intro.${extension}`;
+
+    try {
+      await window.electronAPI.writeDataBinary(path, file);
+
+      book.intro.image = path;
+
+      await saveBook();
+      await showIntroImage();
+    } catch (error) {
+      console.error("保存头图失败：", error);
+      alert("头图保存失败。");
+    }
+
+    introImageInput.value = "";
+  });
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeBook();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !overlay.hidden) {
+      closeBook();
+    }
+  });
+
+  loadBooks().catch(error => {
+    console.error("书架初始化失败：", error);
+  });
+})();
+
+
+</script>
+
+
 
 
 
